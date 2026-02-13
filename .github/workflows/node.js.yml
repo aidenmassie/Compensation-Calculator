@@ -29,5 +29,5 @@ jobs:
     - name: Runs All Vitest Tests
       run: |
         npm ci
-        pnpm vitest
+        npm vitest
     # - run: npm run build --if-present
