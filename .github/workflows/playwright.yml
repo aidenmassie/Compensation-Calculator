@@ -18,9 +18,7 @@ jobs:
     - name: Install Playwright Browsers
       run: pnpm exec playwright install --with-deps
     - name: Run Build
-      run: | 
-        pnpm run build
-        pnpm run start
+      run: pnpm run build
     - name: Run Playwright tests
       run: pnpm exec playwright test
     - uses: actions/upload-artifact@v4
