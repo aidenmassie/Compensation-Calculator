@@ -1,4 +1,4 @@
-import GridLinks from '@/app/ui/dashboard/grid';
+import GridNotes from "@/app/ui/dashboard/grid"
 
 export default function Page() {
     return (
@@ -12,7 +12,7 @@ export default function Page() {
             </button> */}
 
             <div className="grid grid-cols-3 grid-rows-3 gap-6">
-                <GridLinks/>
+                <GridNotes/>
             </div>
         </div>
     )

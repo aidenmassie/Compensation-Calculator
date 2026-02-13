@@ -11,8 +11,8 @@ export default function Page() {
               <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
                 {/* <Upload className="w-6 h-6 text-indigo-600" /> */}
                 Report Management
-                <ReportManagement/>
               </h2>
+              <ReportManagement/>
             </div>
             <div className="bg-white rounded-lg shadow p-6">
               <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
