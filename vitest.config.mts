@@ -8,7 +8,7 @@ export default defineConfig({
   define: {'process.env': process.env},
   test: {
     environment: 'jsdom',
-    exclude: ['e2e/**','node_modules/**'],
+    exclude: ['**/e2e/**','**/node_modules/**'],
     browser: {
       provider: playwright(),
       enabled: true,
