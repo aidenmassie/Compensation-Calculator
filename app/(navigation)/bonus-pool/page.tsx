@@ -1,3 +1,13 @@
 export default function Page() {
-    return <p>Bonus Pool Page</p>
+    return (
+        <div className="container mx-auto p-6 space-y-6 flex justify-between items-center">
+            <h2 className="text-3xl font-bold text-gray-800">Bonus Pool</h2>
+            {/* <button
+            onClick={() => console.log()}
+            className="bg-indigo-600 text-white px-6 py-3 rounded-lg hover:bg-indigo-700 font-semibold flex items-center gap-2"
+            >
+            <span className="text-xl">+</span> Log Payment
+            </button> */}
+        </div>
+    )
 }

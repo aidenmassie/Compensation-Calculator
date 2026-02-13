@@ -14,22 +14,22 @@ const links = [
 ];
 
 export default function NavLinks() {
-    const pathname = usePathname();
-    return (
+  const pathname = usePathname();
+  return (
     <>
-        {links.map((link) => {
+      {links.map((link) => {
         return (
-            <Link
-                key={link.name}
-                href={link.href}
-                className={clsx(
+          <Link
+              key={link.name}
+              href={link.href}
+              className={clsx(
                 "px-4 py-2 rounded",
                 {
                     'bg-indigo-700': pathname === link.href,
                 },
-                )}
-            >
-            <p className="hidden md:block">{link.name}</p>
+              )}
+          >
+          <p className="hidden md:block">{link.name}</p>
           </Link>
         );
       })}
