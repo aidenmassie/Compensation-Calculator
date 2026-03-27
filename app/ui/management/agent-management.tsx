@@ -1,30 +1,7 @@
+import { fetchActiveAgents } from "@/app/lib/data"; 
 
-const agents = [
-        { 
-          id: 'A001', 
-          name: 'John Smith', 
-          tier: 'Junior', 
-          reserveBalance: 500,  // Only $500 in reserve - needs more withholding
-          ytdPC: 45000, 
-          qtdPC: 12000,
-          hireDate: '2024-08-01',  // 5 months ago - should be at 25% phase
-          status: 'Active',
-          terminationDate: null
-        },
-        { 
-          id: 'A002', 
-          name: 'Sarah Johnson', 
-          tier: 'Senior', 
-          reserveBalance: 1200,  // Only $1,200 in reserve - needs more withholding
-          ytdPC: 68000, 
-          qtdPC: 18000,
-          hireDate: '2024-06-01',  // 7 months ago - should be at 25% phase
-          status: 'Active',
-          terminationDate: null
-        }
-      ];
-
-export default function AgentManagement() {
+export default async function AgentManagement() {
+    const agents = await fetchActiveAgents();
     return (
         <>
         <div className="overflow-x-auto">

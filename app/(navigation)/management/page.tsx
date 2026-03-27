@@ -1,6 +1,7 @@
 import DataManagement from "@/app/ui/management/data-management";
 import AgentManagement from "@/app/ui/management/agent-management";
 import ReportManagement from "@/app/ui/management/report-management";
+import { CreateAgent } from '@/app/ui/management/buttons';
 
 export default function Page() {
     return (
@@ -15,9 +16,12 @@ export default function Page() {
               <ReportManagement/>
             </div>
             <div className="bg-white rounded-lg shadow p-6">
-              <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
+              <div className="flex justify-between items-center mb-4">
+              <h2 className="text-2xl font-bold mb-4">
                 Agent Management
               </h2>
+              <CreateAgent/>
+              </div>
               <AgentManagement/>
             </div>
             <div className="bg-white rounded-lg shadow p-6">
