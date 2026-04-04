@@ -19,17 +19,38 @@ const FormSchema = z.object({
     ? "Please enter a tier." 
     : "Not a string." 
   }),
+  reserveBalance: z.coerce.number().gt(0, {
+    message: 'Please enter an amount greater than $0.'
+  }),
+  ytdPC: z.coerce.number().gt(0, {
+    message: 'Please enter an amount greater than $0.'
+  }),
+  qtdPC: z.coerce.number().gt(0, {
+    message: 'Please enter an amount greater than $0.'
+  }),
   hireDate: z.coerce.date(),
+  status: z.enum(['Active', 'Terminated'],{
+    error: (issue) => issue.input === undefined 
+    ? "Please enter a status." 
+    : "Not a string." 
+  }),
+  terminationDate: z.coerce.date(),
 });
 
 const CreateAgent = FormSchema.omit({ });
+const UpdateAgent = FormSchema.omit({ });
 
 export type State = {
   errors?: {
     id?: string[];
     name?: string[];
     tier?: string[];
+    reserveBalance?: string[];
+    ytdPC?: string[];
+    qtdPC?: string[];
     hireDate?: string[];
+    status?: string[];
+    terminationDate?: string[];
   };
   message?: string | null;
 };
@@ -42,9 +63,6 @@ export async function createAgent(prevState: State, formData: FormData) {
         tier: formData.get('tier'),
         hireDate: formData.get('hireDate'),
     });
-
-    console.log(FormData)
-    console.log(validatedFields)
     
     // If form validation fails, return errors early. Otherwise, continue.
     if (!validatedFields.success) {
@@ -74,4 +92,40 @@ export async function createAgent(prevState: State, formData: FormData) {
     // Revalidate the cache for the invoices page and redirect the user.
     revalidatePath('/management');
     redirect('/management');
+}
+
+export async function updateAgent(originalId: string, prevState: State, formData: FormData) {
+  console.log(originalId)
+  console.log(formData)
+  const validatedFields  = UpdateAgent.safeParse({
+    id: formData.get('id'),
+    name: formData.get('name'),
+    tier: formData.get('tier'),
+    reserveBalance: formData.get('reserveBalance'),
+    status: formData.get('status'),
+  });
+
+  if (!validatedFields.success) {
+    return {
+      errors: validatedFields.error.flatten().fieldErrors,
+      message: 'Missing Fields. Failed to Update Agent.',
+    };
+  }
+ 
+  const { id, name, tier, reserveBalance, status } = validatedFields.data;
+ 
+  try {
+  await sql`
+    UPDATE agents
+    SET id = ${id}, name = ${name}, tier = ${tier}, "reserveBalance" = ${reserveBalance}, status = ${status}
+    WHERE id = ${originalId}
+  `;
+    } catch (error) {
+      console.log(error)
+    return {
+      message: 'Database Error: Failed to Update Agent.',
+    };
+  }
+  revalidatePath('/management');
+  redirect('/management');
 }

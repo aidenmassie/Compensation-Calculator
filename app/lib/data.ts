@@ -14,3 +14,31 @@ export async function fetchActiveAgents() {
     throw new Error('Failed to fetch user data.');
   }
 } 
+
+export async function fetchAgentById(id: string) {
+  try {
+    const data = await sql<Agents[]>`
+      SELECT
+        agents.id,
+        agents.name,
+        agents.tier,
+        agents."reserveBalance",
+        agents."ytdPC",
+        agents."qtdPC",
+        agents."hireDate",
+        agents.status,
+        agents."terminationDate"
+      FROM agents
+      WHERE agents.id = ${id};
+    `;
+
+    const agent = data.map((agent) => ({
+      ...agent,
+    }));
+
+    return agent[0];
+  } catch (error) {
+    console.error('Database Error:', error);
+    throw new Error('Failed to fetch agent.');
+  }
+}

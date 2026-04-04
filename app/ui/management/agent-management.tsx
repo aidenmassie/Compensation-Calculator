@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { fetchActiveAgents } from "@/app/lib/data"; 
 
 export default async function AgentManagement() {
@@ -34,13 +35,13 @@ export default async function AgentManagement() {
                         <td className="px-4 py-3">{agent.qtdPC.toLocaleString()}</td>
                         <td className="px-4 py-3">
                           <div className="flex gap-2">
-                            {/* <button
-                              onClick={() => handleEditAgent(agent)}
+                            <Link
+                              href={`/management/${agent.id}/edit/`}
                               className="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700"
                             >
-                              Edit
-                            </button>
-                            <button
+                              <span className="">Edit</span>
+                            </Link>
+                            {/* <button
                               onClick={() => setSelectedAgentForReport(agent)}
                               className="bg-indigo-600 text-white px-3 py-1 rounded text-sm hover:bg-indigo-700"
                             >

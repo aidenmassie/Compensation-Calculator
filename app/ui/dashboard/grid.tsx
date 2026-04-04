@@ -1,18 +1,22 @@
 import { UserIcon, ArrowTrendingUpIcon, TrophyIcon, DocumentTextIcon } from '@heroicons/react/24/outline';
+import { fetchActiveAgents } from "@/app/lib/data"; 
 
-const notes = [
-    { name: 'Total Agents', color: 'blue', icon: UserIcon },
-    { name: 'YTD Production', color: 'green', icon: ArrowTrendingUpIcon },
-    { name: 'QTD Production', color: 'purple', icon: ArrowTrendingUpIcon },
-    { name: 'Total Comissions', color: 'emerald', icon: TrophyIcon },
-    { name: 'Reserve Held', color: 'indigo', icon: DocumentTextIcon },
-    { name: 'Bonus Pool', color: 'amber', icon: TrophyIcon },
-    { name: 'Avg. PC per Agent', color: 'cyan', icon: ArrowTrendingUpIcon },
-    { name: 'Total Pay Periods', color: 'teal', icon: DocumentTextIcon },
-    { name: 'Bonus Qualifiers', color: 'pink', icon: TrophyIcon }
-];
+export default async function GridNotes() {
+    const agents = await fetchActiveAgents();
+    const numAgents = agents.length
 
-export default function GridNotes() {
+    const notes = [
+        { name: 'Total Agents', color: 'blue', icon: UserIcon, data: numAgents, text: `${numAgents} Active`},
+        { name: 'YTD Production', color: 'green', icon: ArrowTrendingUpIcon, data: '', text: ''},
+        { name: 'QTD Production', color: 'purple', icon: ArrowTrendingUpIcon, data: '', text: ''},
+        { name: 'Total Comissions', color: 'emerald', icon: TrophyIcon, data: '', text: ''},
+        { name: 'Reserve Held', color: 'indigo', icon: DocumentTextIcon, data: '', text: ''},
+        { name: 'Bonus Pool', color: 'amber', icon: TrophyIcon, data: '', text: ''},
+        { name: 'Avg. PC per Agent', color: 'cyan', icon: ArrowTrendingUpIcon, data: '', text: ''},
+        { name: 'Total Pay Periods', color: 'teal', icon: DocumentTextIcon, data: '', text: ''},
+        { name: 'Bonus Qualifiers', color: 'pink', icon: TrophyIcon, data: '', text: ''}
+    ];
+
     return (
         <>
             {notes.map((note) => {
@@ -22,11 +26,11 @@ export default function GridNotes() {
                             <note.icon className="w-12 h-12 opacity-80" />
                             <div className="text-right">
                                 <p className="text-sm font-semibold opacity-90">{note.name}</p>
-                                <p className="text-4xl font-bold">2</p>
+                                <p className="text-4xl font-bold">{note.data}</p>
                             </div>
                         </div>
                         <div className="flex justify-between items-center pt-4 border-t border-blue-400">
-                            <span className="text-sm font-medium">2 Active</span>
+                            <span className="text-sm font-medium">{note.text}</span>
                             <span className="text-xs font-semibold">View All →</span>
                         </div>
                     </div>

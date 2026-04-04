@@ -7,5 +7,5 @@ export type Agents = {
   qtdPC: number;
   hireDate: Date;
   status: 'Active' | 'Terminated';
-  terminationDate: string | null;
+  terminationDate: Date | null;
 };
