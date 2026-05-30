@@ -16,19 +16,6 @@ export default function Form({agent,}: {agent: Agents;}) {
               <h3 className="text-xl font-bold mb-4">Edit Agent</h3>
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium mb-1">Agent ID</label>
-                  <input
-                    id="id"
-                    name="id"
-                    type="text"
-                    defaultValue={agent.id}
-                    className="w-full border rounded px-3 py-2"
-                  />
-                  <p className="text-xs text-amber-600 mt-1">
-                    ⚠️ Warning: Changing Agent ID will NOT update existing transactions
-                  </p>
-                </div>
-                <div>
                   <label className="block text-sm font-medium mb-1">Full Name</label>
                   <input
                     id="name"
@@ -76,21 +63,6 @@ export default function Form({agent,}: {agent: Agents;}) {
                     <option value="Terminated">Terminated</option>
                   </select>
                 </div>
-                {/* {agent.status === 'Terminated' && (
-                  <div>
-                    <label className="block text-sm font-medium mb-1">Termination Date</label>
-                    <input
-                      id="terminationDate"
-                      name="terminationDate"
-                      type="date"
-                      defaultValue={agent.terminationDate.toDateString()}
-                      className="w-full border rounded px-3 py-2"
-                    />
-                    <p className="text-xs text-gray-500 mt-1">
-                      Reserve payout: 50% after 6 months, remaining 50% after 12 months
-                    </p>
-                  </div>
-                )} */}
               </div>
               <div className="flex gap-3 mt-6">
                 <button

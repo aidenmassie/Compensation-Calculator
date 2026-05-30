@@ -35,20 +35,24 @@ describe('options describe link', () => {
         const { getByRole } = await render(<NavLinks/>)
         await expect.element(getByRole('link', {name: 'Management'})).toHaveAttribute('href', '/management')
     })
-    test('management option links to management route', async () => {
+    test('dashboard option links to management route', async () => {
         const { getByRole } = await render(<NavLinks/>)
-        await expect.element(getByRole('link', {name: 'Management'})).toHaveAttribute('href', '/management')
+        await expect.element(getByRole('link', {name: 'Dashboard'})).toHaveAttribute('href', '/dashboard')
     })
-    test('management option links to management route', async () => {
+    test('reports option links to management route', async () => {
         const { getByRole } = await render(<NavLinks/>)
-        await expect.element(getByRole('link', {name: 'Management'})).toHaveAttribute('href', '/management')
+        await expect.element(getByRole('link', {name: 'Reports'})).toHaveAttribute('href', '/reports')
     })
-    test('management option links to management route', async () => {
+    test('bonus pool option links to management route', async () => {
         const { getByRole } = await render(<NavLinks/>)
-        await expect.element(getByRole('link', {name: 'Management'})).toHaveAttribute('href', '/management')
+        await expect.element(getByRole('link', {name: 'Bonus Pool'})).toHaveAttribute('href', '/bonus-pool')
     })
-    test('management option links to management route', async () => {
+    test('payment log option links to management route', async () => {
         const { getByRole } = await render(<NavLinks/>)
-        await expect.element(getByRole('link', {name: 'Management'})).toHaveAttribute('href', '/management')
+        await expect.element(getByRole('link', {name: 'Payment Log'})).toHaveAttribute('href', '/payment-log')
+    })
+    test('reserve payouts option links to management route', async () => {
+        const { getByRole } = await render(<NavLinks/>)
+        await expect.element(getByRole('link', {name: 'Reserve Payouts'})).toHaveAttribute('href', '/reserve-payouts')
     })
 })

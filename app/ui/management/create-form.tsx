@@ -22,25 +22,6 @@ export default function Form() {
                 <h3 className="text-xl font-bold mb-4">Add New Agent</h3>
                 <div className="space-y-4">
                     <div>
-                        <label className="block text-sm font-medium mb-1">Agent ID</label>
-                        <input
-                            id="id"
-                            name="id"
-                            type="text"
-                            className="w-full border rounded px-3 py-2"
-                            placeholder="e.g., A8709004"
-                            aria-describedby="id-error"
-                        />
-                    </div>
-                    <div id="id-error" aria-live="polite" aria-atomic="true">
-                        {state.errors?.id &&
-                        state.errors.id.map((error: string) => (
-                            <p className="mt-2 text-sm text-red-500" key={error}>
-                            {error}
-                            </p>
-                        ))}
-                    </div>
-                    <div>
                         <label className="block text-sm font-medium mb-1">Full Name</label>
                         <input
                             id="name"
@@ -77,24 +58,6 @@ export default function Form() {
                     <div id="tier-error" aria-live="polite" aria-atomic="true">
                         {state.errors?.tier &&
                         state.errors.tier.map((error: string) => (
-                            <p className="mt-2 text-sm text-red-500" key={error}>
-                            {error}
-                            </p>
-                        ))}
-                    </div>
-                    <div>
-                        <label className="block text-sm font-medium mb-1">Hire Date</label>
-                        <input
-                            id="date"
-                            name="hireDate"
-                            type="date"
-                            className="w-full border rounded px-3 py-2"
-                            aria-describedby="date-error"
-                        />
-                    </div>
-                    <div id="date-error" aria-live="polite" aria-atomic="true">
-                        {state.errors?.hireDate &&
-                        state.errors.hireDate.map((error: string) => (
                             <p className="mt-2 text-sm text-red-500" key={error}>
                             {error}
                             </p>

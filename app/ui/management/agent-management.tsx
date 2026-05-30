@@ -41,12 +41,12 @@ export default async function AgentManagement() {
                             >
                               <span className="">Edit</span>
                             </Link>
-                            {/* <button
-                              onClick={() => setSelectedAgentForReport(agent)}
+                            <Link
+                              href={`/management/${agent.id}/view/`}
                               className="bg-indigo-600 text-white px-3 py-1 rounded text-sm hover:bg-indigo-700"
                             >
-                              View Report
-                            </button> */}
+                              <span className="">View Report</span>
+                            </Link>
                           </div>
                         </td>
                       </tr>

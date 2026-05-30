@@ -9,3 +9,34 @@ export type Agents = {
   status: 'Active' | 'Terminated';
   terminationDate: Date | null;
 };
+
+export type Payments = {
+  id: string;
+  agentId: string;
+  payPeriodId: string | null;
+  amount: number;
+  paymentDate: Date;
+  paymentMethod: 'Direct Deposit' | 'Check' | 'Wire Transfer' | 'Cash' | 'Other';
+  notes: string | null;
+};
+
+export type PaymentsTable = {
+  id: string;
+  agentId: string;
+  agentName: string;
+  payPeriodId: string | null;
+  payPeriodLabel: string | null;
+  amount: number;
+  paymentDate: Date;
+  paymentMethod: 'Direct Deposit' | 'Check' | 'Wire Transfer' | 'Cash' | 'Other';
+  notes: string | null;
+};
+
+export type PayPeriods = {
+  id: string;
+  startDate: Date;
+  endDate: Date;
+  payDate: Date;
+  label: string | null;
+  creationDate: Date;
+};

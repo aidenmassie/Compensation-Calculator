@@ -1,9 +1,19 @@
 import postgres from 'postgres';
 import {
-  Agents,
+  Agents,PaymentsTable
 } from '@/app/lib/definitions';
 
 const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require' });
+
+export async function fetchAgents() {
+  try {
+    const data = await sql<Agents[]>`SELECT * FROM agents`;
+    return data;
+  } catch (error) {
+    console.error('Database Error:', error);
+    throw new Error('Failed to fetch agent data.');
+  }
+} 
 
 export async function fetchActiveAgents() {
   try {
@@ -11,7 +21,7 @@ export async function fetchActiveAgents() {
     return data;
   } catch (error) {
     console.error('Database Error:', error);
-    throw new Error('Failed to fetch user data.');
+    throw new Error('Failed to fetch agent data.');
   }
 } 
 
@@ -42,3 +52,13 @@ export async function fetchAgentById(id: string) {
     throw new Error('Failed to fetch agent.');
   }
 }
+
+export async function fetchPayments() {
+  try {
+    const data = await sql<PaymentsTable[]>`SELECT * FROM payments`;
+    return data;
+  } catch (error) {
+    console.error('Database Error:', error);
+    throw new Error('Failed to fetch payment data.');
+  }
+} 

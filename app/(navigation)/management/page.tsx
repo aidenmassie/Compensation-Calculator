@@ -1,7 +1,7 @@
 import DataManagement from "@/app/ui/management/data-management";
 import AgentManagement from "@/app/ui/management/agent-management";
 import ReportManagement from "@/app/ui/management/report-management";
-import { CreateAgent } from '@/app/ui/management/buttons';
+import { CreateAgent } from '@/app/ui/buttons';
 
 export default function Page() {
     return (
