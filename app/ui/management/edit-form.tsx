@@ -2,11 +2,11 @@
 
 import { Agents } from '@/app/lib/definitions';
 import Link from 'next/link';
-import { updateAgent, State } from '@/app/lib/actions';
+import { updateAgent, AgentState } from '@/app/lib/actions';
 import { useActionState } from 'react'
 
 export default function Form({agent,}: {agent: Agents;}) {
-    const initialState: State = { message: null, errors: {} };
+    const initialState: AgentState = { message: null, errors: {} };
     const updateAgentWithId = updateAgent.bind(null, agent.id);
     const [state, formAction] = useActionState(updateAgentWithId, initialState);
 

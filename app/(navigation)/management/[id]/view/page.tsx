@@ -1,6 +1,7 @@
 
 import { fetchAgentById } from '@/app/lib/data';
 import AgentInformation from '@/app/ui/management/agent-information';
+import AgentSummary from '@/app/ui/management/agent-summary';
 
 export default async function Page(props: { params: Promise<{ id: string }> }) {
     const params = await props.params;
@@ -11,6 +12,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
     return (
         <div className="container mx-auto p-6 space-y-6">
             <AgentInformation agent={agent}/>
+            <AgentSummary agent={agent}/>
         </div>
     );
 }

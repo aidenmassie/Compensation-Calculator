@@ -1,6 +1,6 @@
 import postgres from 'postgres';
 import {
-  Agents,PaymentsTable
+  Agents,PaymentsTable,PayPeriods
 } from '@/app/lib/definitions';
 
 const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require' });
@@ -55,10 +55,43 @@ export async function fetchAgentById(id: string) {
 
 export async function fetchPayments() {
   try {
-    const data = await sql<PaymentsTable[]>`SELECT * FROM payments`;
+    const data = await sql<PaymentsTable[]>`
+      SELECT
+        payments.id,
+        agents.name,
+        "payPeriods".label,
+        payments.amount,
+        payments."paymentDate",
+        payments."paymentMethod",
+        payments.notes
+      FROM payments
+      LEFT JOIN agents ON agents.id = payments."agentId"
+      LEFT JOIN "payPeriods" ON "payPeriods".id = payments."payPeriodId"
+    `;
     return data;
   } catch (error) {
     console.error('Database Error:', error);
     throw new Error('Failed to fetch payment data.');
+  }
+}
+
+export async function fetchPayPeriods() {
+  try {
+    const data = await sql<PayPeriods[]>`
+      SELECT
+        payments.id,
+        payments."paymentDate",
+        payments."paymentMethod",
+        payments.notes,
+        agents.name,
+        "payPeriods".label
+      FROM payments
+      JOIN agents ON agents.id = payments."agentId"
+      JOIN "payPeriods" ON payPeriods.id = payments."payPeriodId"
+    `;
+    return data;
+  } catch (error) {
+    console.error('Database Error:', error);
+    throw new Error('Failed to fetch pay period data.');
   }
 } 

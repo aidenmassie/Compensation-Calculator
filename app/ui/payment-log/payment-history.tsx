@@ -1,9 +1,10 @@
 import { DocumentTextIcon } from '@heroicons/react/24/outline';
 import { fetchPayments } from "@/app/lib/data"; 
+import { formatDateToLocal } from "@/app/lib/utils"
 
 export default async function PaymentHistory() {
     const payments = await fetchPayments();
-
+    console.log(payments)
     return(
         <div className="bg-white rounded-lg shadow-lg p-6">
               <h3 className="text-xl font-bold mb-4">Payment History</h3>
@@ -32,7 +33,7 @@ export default async function PaymentHistory() {
                     <tbody className="divide-y">
                     {payments?.map(payment => (
                         <tr key={payment.id} className="hover:bg-gray-50">
-                              <td className="px-4 py-3 text-sm">{payment.paymentDate.toString()}</td>
+                              <td className="px-4 py-3 text-sm">{formatDateToLocal(payment.paymentDate.toString())}</td>
                               <td className="px-4 py-3 text-sm font-semibold">
                                 {payment.agentName}
                               </td>

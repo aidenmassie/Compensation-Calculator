@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { createAgent, State } from '@/app/lib/actions';
+import { createAgent, AgentState } from '@/app/lib/actions';
 import { useActionState } from 'react';
 
 const tiers = [
@@ -12,7 +12,7 @@ const tiers = [
 ];
 
 export default function Form() {
-    const initialState: State = { message: null, errors: {} };
+    const initialState: AgentState = { message: null, errors: {} };
     const [state, formAction] = useActionState(createAgent, initialState);
 
     return (
