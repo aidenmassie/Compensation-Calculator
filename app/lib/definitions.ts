@@ -40,3 +40,7 @@ export type PayPeriods = {
   label: string | null;
   creationDate: Date;
 };
+
+export type Transactions = {
+  id: string;
+};

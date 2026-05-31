@@ -18,7 +18,7 @@ export default async function AgentManagement() {
                     </tr>
                   </thead>
                   <tbody>
-                    {agents.map(agent => (
+                    {agents?.map(agent => (
                       <tr key={agent.id} className="border-t">
                         <td className="px-4 py-3">{agent.id}</td>
                         <td className="px-4 py-3">{agent.name}</td>
