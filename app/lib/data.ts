@@ -25,6 +25,16 @@ export async function fetchActiveAgents() {
   }
 }
 
+export async function fetchTerminatedAgents() {
+  try {
+    const data = await sql<Agents[]>`SELECT * FROM agents WHERE status LIKE '%Terminated%'`;
+    return data;
+  } catch (error) {
+    console.error('Database Error:', error);
+    throw new Error('Failed to fetch agent data.');
+  }
+}
+
 export async function fetchSortedActiveAgents() {
   try {
     const data = await sql<Agents[]>`SELECT * FROM agents WHERE status LIKE '%Active%' ORDER BY agents."ytdPC" ASC`;

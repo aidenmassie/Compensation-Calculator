@@ -8,6 +8,10 @@ export type Agents = {
   hireDate: Date;
   status: 'Active' | 'Terminated';
   terminationDate: Date | null;
+  firstReservePayoutPaid: boolean;
+  firstReservePayoutDate: Date;
+  secondReservePayoutPaid: boolean;
+  secondReservePayoutDate: Date;
 };
 
 export type Payments = {
