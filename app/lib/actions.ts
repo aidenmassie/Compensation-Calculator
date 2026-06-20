@@ -33,6 +33,12 @@ const AgentFormSchema = z.object({
     : "Not a string." 
   }),
   terminationDate: z.coerce.date(),
+  firstReservePayment: z.coerce.number(),
+  firstReservePayoutPaid: z.coerce.boolean(),
+  firstReservePayoutDate: z.coerce.date(),
+  secondReservePayment: z.coerce.number(),
+  secondReservePayoutPaid: z.coerce.boolean(),
+  secondReservePayoutDate: z.coerce.date(),
 });
 
 const PaymentFormSchema = z.object({
@@ -51,8 +57,14 @@ const PaymentFormSchema = z.object({
   notes: z.string(),
 });
 
-const CreateAgent = AgentFormSchema.omit({ id: true, reserveBalance: true, ytdPC: true, qtdPC: true, hireDate: true, status: true, terminationDate: true });
-const UpdateAgent = AgentFormSchema.omit({ id: true, ytdPC: true, qtdPC: true, hireDate: true, terminationDate: true });
+const CreateAgent = AgentFormSchema.omit({ id: true, reserveBalance: true, ytdPC: true, qtdPC: true, hireDate: true, status: true, 
+  terminationDate: true, firstReservePayment: true,  firstReservePayoutPaid: true, firstReservePayoutDate: true,
+  secondReservePayment: true,  secondReservePayoutPaid: true, secondReservePayoutDate: true, });
+const UpdateAgent = AgentFormSchema.omit({ id: true, ytdPC: true, qtdPC: true, hireDate: true, 
+  terminationDate: true, firstReservePayment: true,  firstReservePayoutPaid: true, firstReservePayoutDate: true,
+  secondReservePayment: true,  secondReservePayoutPaid: true, secondReservePayoutDate: true,
+ });
+const PayoutAgent = AgentFormSchema.omit({ id: true, ytdPC: true, qtdPC: true, hireDate: true, terminationDate: true });
 const CreatePayment = PaymentFormSchema.omit({ id: true, paymentDate: true });
 
 export type AgentState = {
@@ -84,13 +96,12 @@ export type PaymentState = {
 }
 
 export async function createAgent(prevState: AgentState, formData: FormData) {
-    // Validate form using Zod
+
     const validatedFields = CreateAgent.safeParse({
         name: formData.get('name'),
         tier: formData.get('tier'),
     });
     
-    // If form validation fails, return errors early. Otherwise, continue.
     if (!validatedFields.success) {
       return {
         errors: validatedFields.error.flatten().fieldErrors,
@@ -98,24 +109,20 @@ export async function createAgent(prevState: AgentState, formData: FormData) {
       };
     }
 
-    // Prepare data for insertion into the database
     const { name, tier } = validatedFields.data;
     const date = new Date().toISOString().split('T')[0];
 
-    // Insert data into the database
     try {
       await sql`
       INSERT INTO agents (name, tier, "hireDate")
       VALUES (${name}, ${tier}, ${date})
       `;
     } catch (error) {
-      // If a database error occurs, return a more specific error.
       return {
         message: 'Database Error: Failed to Create Agent.',
       };
     }
-    
-    // Revalidate the cache for the invoices page and redirect the user.
+
     revalidatePath('/management');
     redirect('/management');
 }
@@ -154,8 +161,37 @@ export async function updateAgent(id: string, prevState: AgentState, formData: F
   redirect('/management');
 }
 
+export async function payoutAgent(id: string, payout: number, prevState: AgentState) {
+
+  const date = new Date().toISOString().split('T')[0];
+ 
+  try {
+    if (payout == 1) {
+      await sql`
+      UPDATE agents
+      SET "firstReservePayoutPaid" = 'true', "firstReservePayoutDate" = ${date}
+      WHERE id = ${id}
+    `;
+    }
+    else {
+      await sql`
+      UPDATE agents
+      SET "secondReservePayoutPaid" = 'true', "secondReservePayoutDate" = ${date}
+      WHERE id = ${id}
+      `;
+    }
+  } catch (error) {
+    console.log(error)
+    return {
+      message: 'Database Error: Failed to Pay Agent.',
+    };
+  }
+  revalidatePath('/reserve-payouts');
+  redirect('/reserve-payouts');
+}
+
 export async function createPayment(prevState: PaymentState, formData: FormData) {
-    // Validate form using Zod
+
     const validatedFields = CreatePayment.safeParse({
         agentId: formData.get('agentId'),
         payPeriodId: formData.get('payPeriodId'),
@@ -164,7 +200,6 @@ export async function createPayment(prevState: PaymentState, formData: FormData)
         notes: formData.get('notes'),
     });
 
-    // If form validation fails, return errors early. Otherwise, continue.
     if (!validatedFields.success) {
       return {
         errors: validatedFields.error.flatten().fieldErrors,
@@ -172,26 +207,22 @@ export async function createPayment(prevState: PaymentState, formData: FormData)
       };
     }
 
-    // Prepare data for insertion into the database
     const { agentId, payPeriodId, amount, paymentMethod, notes } = validatedFields.data;
     const payId = (payPeriodId == '' ? null : payPeriodId);
     const payNotes = (notes == '' ? null : notes);
     const date = new Date().toISOString().split('T')[0];
 
-    // Insert data into the database
     try {
       await sql`
       INSERT INTO payments ("agentId", "payPeriodId", amount, "paymentDate", "paymentMethod", notes)
       VALUES (${agentId}, ${payId}, ${amount}, ${date}, ${paymentMethod}, ${payNotes})
       `;
     } catch (error) {
-      // If a database error occurs, return a more specific error.
       return {
         message: 'Database Error: Failed to Create Payment.',
       };
     }
-    
-    // Revalidate the cache for the invoices page and redirect the user.
+
     revalidatePath('/payment-log');
     redirect('/payment-log');
 }

@@ -11,3 +11,31 @@ export const formatDateToLocal = (
   const formatter = new Intl.DateTimeFormat(locale, options);
   return formatter.format(date);
 };
+
+export const getFirstPayoutDate = (
+  terminationDate: Date,
+) => {
+  const firstPayoutDate = new Date(terminationDate);
+  firstPayoutDate.setMonth(firstPayoutDate.getMonth() + 6);
+
+  return firstPayoutDate
+};
+
+export const getSecondPayoutDate = (
+  terminationDate: Date,
+) => {
+  const secondPayoutDate = new Date(terminationDate);
+  secondPayoutDate.setMonth(terminationDate.getMonth() + 12);
+
+  return secondPayoutDate
+};
+
+export const getDaysUntilDate = (
+  date: Date,
+) => {
+  const today = new Date();
+  const diff = (date.valueOf() - today.valueOf())
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+
+  return days
+};
