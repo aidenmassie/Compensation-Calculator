@@ -64,8 +64,10 @@ const UpdateAgent = AgentFormSchema.omit({ id: true, ytdPC: true, qtdPC: true, h
   terminationDate: true, firstReservePayment: true,  firstReservePayoutPaid: true, firstReservePayoutDate: true,
   secondReservePayment: true,  secondReservePayoutPaid: true, secondReservePayoutDate: true,
  });
-const PayoutAgent = AgentFormSchema.omit({ id: true, ytdPC: true, qtdPC: true, hireDate: true, terminationDate: true });
+
+
 const CreatePayment = PaymentFormSchema.omit({ id: true, paymentDate: true });
+const UpdatePayment = PaymentFormSchema.omit({ id: true, agentId: true, payPeriodId: true,  paymentDate: true });
 
 export type AgentState = {
   errors?: {
@@ -225,4 +227,36 @@ export async function createPayment(prevState: PaymentState, formData: FormData)
 
     revalidatePath('/payment-log');
     redirect('/payment-log');
+}
+
+export async function updatePayment(id: string, prevState: PaymentState, formData: FormData) {
+  const validatedFields  = UpdatePayment.safeParse({
+    amount: formData.get('amount'),
+    paymentMethod: formData.get('paymentMethod'),
+    notes: formData.get('notes'),
+  });
+
+  if (!validatedFields.success) {
+    return {
+      errors: validatedFields.error.flatten().fieldErrors,
+      message: 'Missing Fields. Failed to Update Payment.',
+    };
+  }
+
+  const { amount, paymentMethod, notes } = validatedFields.data;
+ 
+  try {
+    await sql`
+      UPDATE payments
+      SET amount = ${amount}, "paymentMethod" = ${paymentMethod}, notes = ${notes}
+      WHERE id = ${id}
+    `;
+  } catch (error) {
+    console.log(error)
+    return {
+      message: 'Database Error: Failed to Update Payment.',
+    };
+  }
+  revalidatePath('/payment-log');
+  redirect('/payment-log');
 }
