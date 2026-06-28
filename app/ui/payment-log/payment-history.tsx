@@ -1,4 +1,5 @@
 import { DocumentTextIcon } from '@heroicons/react/24/outline';
+import Link from 'next/link';
 import { fetchPayments } from "@/app/lib/data"; 
 import { formatDateToLocal } from "@/app/lib/utils"
 
@@ -53,23 +54,13 @@ export default async function PaymentHistory() {
                               </td>
                               <td className="px-4 py-3 text-center">
                                 <div className="flex gap-2 justify-center">
-                                  {/* <button
-                                    onClick={() => {
-                                      setEditingPayment({ ...payment, index: idx });
-                                      setNewPayment({
-                                        agentId: payment.agentId,
-                                        payPeriodId: payment.payPeriodId,
-                                        amount: payment.amount,
-                                        paymentDate: payment.paymentDate,
-                                        paymentMethod: payment.paymentMethod,
-                                        notes: payment.notes
-                                      });
-                                      setShowPaymentModal(true);
-                                    }}
+                                  <Link
+                                    href={`/payment-log/${payment.id}/edit/`}
                                     className="text-blue-600 hover:text-blue-800 font-semibold text-sm"
                                   >
-                                    Edit
-                                  </button>
+                                    <span className="">Edit</span>
+                                  </Link>
+                                  {/* 
                                   <button
                                     onClick={() => {
                                       setConfirmAction({
