@@ -7,10 +7,10 @@ export default function Page() {
           <div className="text-center mb-8">
             <h1 className="text-3xl font-bold">Platinum Commission Calculator</h1>
           </div>
-          <div className="space-y-4">
+          <div>
             <Link
-              href="/management"
-              className="w-full bg-indigo-600 text-white py-3 px-4 rounded-lg hover:bg-indigo-700 flex items-center justify-center gap-2"
+              href="/login"
+              className="space-y-4 w-full bg-indigo-600 text-white py-3 px-4 rounded-lg hover:bg-indigo-700 flex items-center justify-center gap-2"
             >Login</Link>
           </div>
         </div>

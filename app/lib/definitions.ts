@@ -1,3 +1,11 @@
+export type Users = {
+  id: string;
+  name: string;
+  email: string;
+  password: string;
+  type: 'Agent' | 'Management';
+};
+
 export type Agents = {
   id: string;
   name: string;

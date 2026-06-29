@@ -4,13 +4,14 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import clsx from 'clsx';
 
+
 const links = [
-    {name: 'Management', href: '/management'},
-    {name: 'Dashboard', href: '/dashboard'},
-    {name: 'Reports', href: '/reports'},
-    {name: 'Bonus Pool', href: '/bonus-pool'},
-    {name: 'Payment Log', href: '/payment-log'},
-    {name: 'Reserve Payouts', href: '/reserve-payouts'}
+    {name: 'Management', href: '/compensation/management'},
+    {name: 'Dashboard', href: '/compensation/dashboard'},
+    {name: 'Reports', href: '/compensation/reports'},
+    {name: 'Bonus Pool', href: '/compensation/bonus-pool'},
+    {name: 'Payment Log', href: '/compensation/payment-log'},
+    {name: 'Reserve Payouts', href: '/compensation/reserve-payouts'}
 ];
 
 export default function NavLinks() {
@@ -33,6 +34,7 @@ export default function NavLinks() {
           </Link>
         );
       })}
+
     </>
   );
 }

@@ -1,4 +1,5 @@
 import NavLinks from '@/app/ui/navigation/nav-links';
+import { signOut } from '@/auth';
 
 export default function Nav({ name }: any) {
     return (
@@ -8,6 +9,16 @@ export default function Nav({ name }: any) {
                     </h1>
                     <div className="flex gap-4">
                         <NavLinks />
+                        <form
+                            action={async () => {
+                            'use server';
+                            await signOut({ redirectTo: '/' });
+                            }}
+                        >
+                        <button className="px-4 py-2 rounded">
+                            <div className="hidden md:block">Sign Out</div>
+                        </button>
+                        </form>
                     </div>
                 </div>
     );
