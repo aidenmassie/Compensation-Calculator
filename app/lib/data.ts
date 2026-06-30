@@ -124,16 +124,7 @@ export async function fetchPayments() {
 export async function fetchPayPeriods() {
   try {
     const data = await sql<PayPeriods[]>`
-      SELECT
-        payments.id,
-        payments."paymentDate",
-        payments."paymentMethod",
-        payments.notes,
-        agents.name,
-        "payPeriods".label
-      FROM payments
-      JOIN agents ON agents.id = payments."agentId"
-      JOIN "payPeriods" ON payPeriods.id = payments."payPeriodId"
+      SELECT * FROM "payPeriods"
     `;
     return data;
   } catch (error) {

@@ -102,7 +102,7 @@ export default function Form({ agents, payPeriods }: { agents: Agents[], payPeri
                     Add Payment
                     </button>
                     <Link
-                        href="/payment-log"
+                        href="/compensation/payment-log"
                         className="flex-1 bg-gray-200 px-4 py-2 rounded hover:bg-gray-300"
                     >Cancel</Link>
                 </div>

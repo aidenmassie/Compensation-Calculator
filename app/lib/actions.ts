@@ -128,8 +128,8 @@ export async function createAgent(prevState: AgentState, formData: FormData) {
       };
     }
 
-    revalidatePath('/management');
-    redirect('/management');
+    revalidatePath('/compensation/management');
+    redirect('/compensation/management');
 }
 
 export async function updateAgent(id: string, prevState: AgentState, formData: FormData) {
@@ -162,8 +162,8 @@ export async function updateAgent(id: string, prevState: AgentState, formData: F
       message: 'Database Error: Failed to Update Agent.',
     };
   }
-  revalidatePath('/management');
-  redirect('/management');
+  revalidatePath('/compensation/management');
+  redirect('/compensation/management');
 }
 
 export async function payoutAgent(id: string, payout: number, prevState: AgentState) {
@@ -191,8 +191,7 @@ export async function payoutAgent(id: string, payout: number, prevState: AgentSt
       message: 'Database Error: Failed to Pay Agent.',
     };
   }
-  revalidatePath('/reserve-payouts');
-  redirect('/reserve-payouts');
+  revalidatePath('/compensation/reserve-payouts');
 }
 
 export async function createPayment(prevState: PaymentState, formData: FormData) {
@@ -228,8 +227,13 @@ export async function createPayment(prevState: PaymentState, formData: FormData)
       };
     }
 
-    revalidatePath('/payment-log');
-    redirect('/payment-log');
+    revalidatePath('/compensation/payment-log');
+    redirect('/compensation/payment-log');
+}
+
+export async function deletePayment(id: string) {
+  await sql`DELETE FROM payments WHERE id = ${id}`;
+  revalidatePath('/compensation/payment-log');
 }
 
 export async function updatePayment(id: string, prevState: PaymentState, formData: FormData) {
@@ -260,8 +264,8 @@ export async function updatePayment(id: string, prevState: PaymentState, formDat
       message: 'Database Error: Failed to Update Payment.',
     };
   }
-  revalidatePath('/payment-log');
-  redirect('/payment-log');
+  revalidatePath('/compensation/payment-log');
+  redirect('/compensation/payment-log');
 }
 
 export async function authenticate(

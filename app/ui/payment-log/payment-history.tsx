@@ -2,10 +2,12 @@ import { DocumentTextIcon } from '@heroicons/react/24/outline';
 import Link from 'next/link';
 import { fetchPayments } from "@/app/lib/data"; 
 import { formatDateToLocal } from "@/app/lib/utils"
+import { DeletePayment } from '@/app/ui/buttons';
+
 
 export default async function PaymentHistory() {
     const payments = await fetchPayments();
-    console.log(payments)
+
     return(
         <div className="bg-white rounded-lg shadow-lg p-6">
               <h3 className="text-xl font-bold mb-4">Payment History</h3>
@@ -55,26 +57,13 @@ export default async function PaymentHistory() {
                               <td className="px-4 py-3 text-center">
                                 <div className="flex gap-2 justify-center">
                                   <Link
-                                    href={`/payment-log/${payment.id}/edit/`}
+                                    href={`/compensation/payment-log/${payment.id}/edit/`}
                                     className="text-blue-600 hover:text-blue-800 font-semibold text-sm"
                                   >
                                     <span className="">Edit</span>
                                   </Link>
-                                  {/* 
-                                  <button
-                                    onClick={() => {
-                                      setConfirmAction({
-                                        title: 'Delete Payment Record',
-                                        message: `Are you sure you want to delete this payment record for ${agent?.name || payment.agentId} ($${parseFloat(payment.amount).toLocaleString()})?`,
-                                        onConfirm: () => {
-                                          setPayments(payments.filter((_, i) => i !== idx));
-                                        }
-                                      });
-                                    }}
-                                    className="text-red-600 hover:text-red-800 font-semibold text-sm"
-                                  >
-                                    Delete
-                                  </button> */}
+                                  
+                                  <DeletePayment id={payment.id}/>
                                 </div>
                               </td>
                             </tr>

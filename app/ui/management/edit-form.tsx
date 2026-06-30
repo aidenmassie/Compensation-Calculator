@@ -72,7 +72,7 @@ export default function Form({agent,}: {agent: Agents;}) {
                   Save Changes
                 </button>
                 <Link
-                    href="/management"
+                    href="/compensation/management"
                     className="flex-1 bg-gray-200 px-4 py-2 rounded hover:bg-gray-300"
                 >
                   Cancel

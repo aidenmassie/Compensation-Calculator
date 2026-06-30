@@ -36,7 +36,7 @@ export default async function AgentManagement() {
                         <td className="px-4 py-3">
                           <div className="flex gap-2">
                             <Link
-                              href={`/management/${agent.id}/edit/`}
+                              href={`/compensation/management/${agent.id}/edit/`}
                               className="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700"
                             >
                               <span className="">Edit</span>
