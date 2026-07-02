@@ -1,38 +1,28 @@
 
-export default function ReportManagement() {
+import { fetchPayPeriods } from "@/app/lib/data";
+
+
+export default async function ReportManagement() {
+    const payPeriods = await fetchPayPeriods();
+  
     return (
         <>
             <div className="mb-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
                 <label className="block text-sm font-semibold text-gray-700 mb-2">
                   📅 Select Pay Period
                 </label>
-                {(
-                  <div className="mb-3 p-3 bg-indigo-50 border border-indigo-200 rounded">
-                    <p className="text-sm text-indigo-800 mb-2">
-                      🚀 <strong>Quick Setup:</strong> Generate all 52 weekly pay periods for 2026 (Thu-Wed schedule)
-                    </p>
-                    {/* <button
-                      onClick={generate2026PayPeriods}
-                      className="w-full bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700 font-semibold"
-                    >
-                      Generate 2026 Pay Periods
-                    </button> */}
-                  </div>
-                )}
                 <div className="flex gap-2">
-                  {/* <select
-                    value={selectedPayPeriod}
-                    onChange={(e) => setSelectedPayPeriod(e.target.value)}
+                  <select
                     className="flex-1 border border-gray-300 rounded px-3 py-2 bg-white"
                   >
-                    <option value="">-- Select or Create Pay Period --</option>
-                    {payPeriods.map(pp => (
-                      <option key={pp.id} value={pp.id}>
-                        {pp.label}
+                    <option value="">-- Select Pay Period --</option>
+                    {payPeriods.map(payPeriod => (
+                      <option key={payPeriod.id} value={payPeriod.id}>
+                        {payPeriod.label}
                       </option>
                     ))}
                   </select>
-                  <button
+                  {/* <button
                     onClick={() => setShowPayPeriodModal(true)}
                     className="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700 whitespace-nowrap"
                   >
@@ -52,26 +42,25 @@ export default function ReportManagement() {
                     ⚠️ Please select or create a pay period above before uploading
                   </div>
                 )} */}
-                {/* <input 
+                <input 
                   type="file" 
                   accept=".xlsx,.xls" 
                   className="hidden" 
-                  id="file-upload"
-                  onChange={handleFileUpload}
-                  disabled={!selectedPayPeriod}
+                  id="fileUpload"
+                  // onChange={handleUpload}
                 />
                 <label 
                   htmlFor="file-upload" 
-                  className={selectedPayPeriod ? "cursor-pointer" : "cursor-not-allowed"}
+                  className={"cursor-pointer"}
                 >
-                  <Upload className={`w-12 h-12 mx-auto mb-4 ${selectedPayPeriod ? 'text-gray-400' : 'text-gray-300'}`} />
-                  <p className={selectedPayPeriod ? "text-gray-600" : "text-gray-400"}>
+                  {/* <Upload className={`w-12 h-12 mx-auto mb-4 text-gray-300`} /> */}
+                  <p className="text-gray-600">
                     Click to upload your weekly Allstate report
                   </p>
-                  <p className={`text-sm mt-2 ${selectedPayPeriod ? 'text-gray-500' : 'text-gray-400'}`}>
+                  <p className={`text-sm mt-2 'text-gray-400`}>
                     Excel (.xlsx, .xls) files
                   </p>
-                </label> */}
+                </label>
               </div>
               {/* {(
                 <div className={`mt-4 p-3 rounded ${

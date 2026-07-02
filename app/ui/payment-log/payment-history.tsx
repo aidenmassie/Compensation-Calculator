@@ -7,7 +7,7 @@ import { DeletePayment } from '@/app/ui/buttons';
 
 export default async function PaymentHistory() {
     const payments = await fetchPayments();
-
+  
     return(
         <div className="bg-white rounded-lg shadow-lg p-6">
               <h3 className="text-xl font-bold mb-4">Payment History</h3>
@@ -38,7 +38,7 @@ export default async function PaymentHistory() {
                         <tr key={payment.id} className="hover:bg-gray-50">
                               <td className="px-4 py-3 text-sm">{formatDateToLocal(payment.paymentDate.toString())}</td>
                               <td className="px-4 py-3 text-sm font-semibold">
-                                {payment.agentName}
+                                {payment.name}
                               </td>
                               <td className="px-4 py-3 text-sm">
                                 {payment.payPeriodLabel ? payment.payPeriodLabel : 'N/A'}

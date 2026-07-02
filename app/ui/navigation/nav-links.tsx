@@ -1,21 +1,23 @@
+// A component that displays links a manager user can access.
+
 'use client'
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import clsx from 'clsx';
 
-
 const links = [
-    {name: 'Management', href: '/compensation/management'},
-    {name: 'Dashboard', href: '/compensation/dashboard'},
-    {name: 'Reports', href: '/compensation/reports'},
-    {name: 'Bonus Pool', href: '/compensation/bonus-pool'},
-    {name: 'Payment Log', href: '/compensation/payment-log'},
-    {name: 'Reserve Payouts', href: '/compensation/reserve-payouts'}
+  {name: 'Management', href: '/compensation/management'},
+  {name: 'Dashboard', href: '/compensation/dashboard'},
+  {name: 'Reports', href: '/compensation/reports'},
+  {name: 'Bonus Pool', href: '/compensation/bonus-pool'},
+  {name: 'Payment Log', href: '/compensation/payment-log'},
+  {name: 'Reserve Payouts', href: '/compensation/reserve-payouts'},
 ];
 
 export default function NavLinks() {
   const pathname = usePathname();
+
   return (
     <>
       {links.map((link) => {

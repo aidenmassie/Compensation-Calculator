@@ -104,6 +104,7 @@ export async function fetchPayments() {
     const data = await sql<PaymentsTable[]>`
       SELECT
         payments.id,
+        payments."agentId",
         agents.name,
         "payPeriods".label,
         payments.amount,

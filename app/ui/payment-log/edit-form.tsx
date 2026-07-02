@@ -71,7 +71,7 @@ export default function Form({payment,}: {payment: Payments;}) {
                     Save Changes
                 </button>
                 <Link
-                  href="/payment-log"
+                  href="/compensation/payment-log"
                   className="flex-1 bg-gray-200 px-4 py-2 rounded hover:bg-gray-300"
                 >
                   Cancel

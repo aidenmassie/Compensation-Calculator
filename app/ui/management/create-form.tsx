@@ -63,6 +63,23 @@ export default function Form() {
                             </p>
                         ))}
                     </div>
+                    <div>
+                        <label className="block text-sm font-medium mb-1">Reserve Balance</label>
+                        <input
+                            id="reserveBalance"
+                            name="reserveBalance"
+                            type="number"
+                            className="w-full border rounded px-3 py-2"
+                        />
+                    </div>
+                    <div id="name-error" aria-live="polite" aria-atomic="true">
+                        {state.errors?.reserveBalance &&
+                        state.errors.reserveBalance.map((error: string) => (
+                            <p className="mt-2 text-sm text-red-500" key={error}>
+                            {error}
+                            </p>
+                        ))}
+                    </div>
                 </div>
                 <div id="agent-error" aria-live="polite" aria-atomic="true">
                 {state.message &&

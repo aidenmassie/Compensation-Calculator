@@ -20,8 +20,8 @@ const AgentFormSchema = z.object({
     ? "Please select a tier." 
     : "Not a string." 
   }),
-  reserveBalance: z.coerce.number().gt(-1, {
-    message: 'Please enter a non-negative amount.'
+  reserveBalance: z.coerce.number().gt(1, {
+    message: 'Please enter a non-negative amount greater than 1.'
   }),
   ytdPC: z.coerce.number().gt(-1, {
     message: 'Please enter a non-negative amount.'
@@ -60,7 +60,7 @@ const PaymentFormSchema = z.object({
   notes: z.string(),
 });
 
-const CreateAgent = AgentFormSchema.omit({ id: true, reserveBalance: true, ytdPC: true, qtdPC: true, hireDate: true, status: true, 
+const CreateAgent = AgentFormSchema.omit({ id: true, ytdPC: true, qtdPC: true, hireDate: true, status: true, 
   terminationDate: true, firstReservePayment: true,  firstReservePayoutPaid: true, firstReservePayoutDate: true,
   secondReservePayment: true,  secondReservePayoutPaid: true, secondReservePayoutDate: true, });
 const UpdateAgent = AgentFormSchema.omit({ id: true, ytdPC: true, qtdPC: true, hireDate: true, 
@@ -105,6 +105,7 @@ export async function createAgent(prevState: AgentState, formData: FormData) {
     const validatedFields = CreateAgent.safeParse({
         name: formData.get('name'),
         tier: formData.get('tier'),
+        reserveBalance: formData.get('reserveBalance'),
     });
     
     if (!validatedFields.success) {
@@ -114,13 +115,14 @@ export async function createAgent(prevState: AgentState, formData: FormData) {
       };
     }
 
-    const { name, tier } = validatedFields.data;
+    const { name, tier, reserveBalance } = validatedFields.data;
     const date = new Date().toISOString().split('T')[0];
+    const reservePayment = reserveBalance * 0.5;
 
     try {
       await sql`
-      INSERT INTO agents (name, tier, "hireDate")
-      VALUES (${name}, ${tier}, ${date})
+      INSERT INTO agents (name, tier, "hireDate", "reserveBalance", "firstReservePayment", "secondReservePayment")
+      VALUES (${name}, ${tier}, ${date}, ${reserveBalance}, ${reservePayment}, ${reservePayment})
       `;
     } catch (error) {
       return {

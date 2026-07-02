@@ -1,3 +1,6 @@
+// A component of the navigation bar.
+// The amount of accessible links is dependent on if the user is a manager or agent.
+
 import NavLinks from '@/app/ui/navigation/nav-links';
 import { signOut } from '@/auth';
 
@@ -16,7 +19,7 @@ export default function Nav({ name }: any) {
                             }}
                         >
                         <button className="px-4 py-2 rounded">
-                            <div className="hidden md:block">Sign Out</div>
+                            <div className="hidden md:block">Logout</div>
                         </button>
                         </form>
                     </div>

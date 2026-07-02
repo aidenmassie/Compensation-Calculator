@@ -7,7 +7,7 @@ const notes = [
     { name: 'Agents Paid', text: 'Unique Agents', color: 'amber', icon: UserIcon, value: 0},
 ];
 
-export default function GridNotes() {
+export default async function GridNotes() {
     return (
         <>
             {notes.map((note) => {

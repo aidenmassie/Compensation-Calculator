@@ -37,7 +37,7 @@ export type Payments = {
 export type PaymentsTable = {
   id: string;
   agentId: string;
-  agentName: string;
+  name: string;
   payPeriodId: string | null;
   payPeriodLabel: string | null;
   amount: number;
