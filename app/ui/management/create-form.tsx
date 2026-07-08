@@ -80,6 +80,24 @@ export default function Form() {
                             </p>
                         ))}
                     </div>
+                    <div>
+                        <label className="block text-sm font-medium mb-1">Hire Date</label>
+                        <input
+                            id="hireDate"
+                            name="hireDate"
+                            type="date"
+                            className="w-full border rounded px-3 py-2"
+                            aria-describedby="date-error"
+                        />
+                    </div>
+                    <div id="date-error" aria-live="polite" aria-atomic="true">
+                        {state.errors?.hireDate &&
+                        state.errors.hireDate.map((error: string) => (
+                            <p className="mt-2 text-sm text-red-500" key={error}>
+                            {error}
+                            </p>
+                        ))}
+                    </div>
                 </div>
                 <div id="agent-error" aria-live="polite" aria-atomic="true">
                 {state.message &&

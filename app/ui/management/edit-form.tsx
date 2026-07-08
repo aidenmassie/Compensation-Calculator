@@ -3,12 +3,17 @@
 import { Agents } from '@/app/lib/definitions';
 import Link from 'next/link';
 import { updateAgent, AgentState } from '@/app/lib/actions';
-import { useActionState } from 'react'
+import { useState, useActionState } from 'react'
 
 export default function Form({agent,}: {agent: Agents;}) {
     const initialState: AgentState = { message: null, errors: {} };
     const updateAgentWithId = updateAgent.bind(null, agent.id);
     const [state, formAction] = useActionState(updateAgentWithId, initialState);
+
+    const [agentTerminated, setAgentTerminated] = useState(false);
+    function handleChange(e) {
+        setAgentTerminated(e.target.value == 'Terminated' ? true : false);
+    }
 
     return ( <form action={formAction}>
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
@@ -52,17 +57,42 @@ export default function Form({agent,}: {agent: Agents;}) {
                   <p className="text-xs text-gray-500 mt-1">Current reserve account balance</p>
                 </div>
                 <div>
+                    <label className="block text-sm font-medium mb-1">Hire Date</label>
+                      <input
+                        id="hireDate"
+                        name="hireDate"
+                        type="date"
+                        defaultValue={agent.hireDate.toISOString().split('T')[0]}
+                        className="w-full border rounded px-3 py-2"
+                        aria-describedby="date-error"
+                    />
+                </div>
+                <div>
                   <label className="block text-sm font-medium mb-1">Status</label>
                   <select
                     id="status"
                     name="status"
                     defaultValue={agent.status}
                     className="w-full border rounded px-3 py-2"
+                    onChange={e => handleChange(e)}
                   >
                     <option value="Active">Active</option>
                     <option value="Terminated">Terminated</option>
                   </select>
                 </div>
+                { agentTerminated && 
+                <div>
+                    <label className="block text-sm font-medium mb-1">Termination Date</label>
+                      <input
+                        id="terminationDate"
+                        name="terminationDate"
+                        type="date"
+                        defaultValue={agent.terminationDate ? agent.terminationDate.toISOString().split('T')[0] : ''}
+                        className="w-full border rounded px-3 py-2"
+                        aria-describedby="date-error"
+                    />
+                </div>
+                }
               </div>
               <div className="flex gap-3 mt-6">
                 <button

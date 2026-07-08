@@ -1,10 +1,16 @@
+'use client';
 
+import { ChangeEvent } from "react";
 import { fetchPayPeriods } from "@/app/lib/data";
 
+export default function ReportManagement() {
+    const payPeriods = [{}];
 
-export default async function ReportManagement() {
-    const payPeriods = await fetchPayPeriods();
-  
+    const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+      console.log(1);
+		  console.log(e.target.files[0]);
+	  };
+
     return (
         <>
             <div className="mb-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
@@ -43,11 +49,8 @@ export default async function ReportManagement() {
                   </div>
                 )} */}
                 <input 
-                  type="file" 
-                  accept=".xlsx,.xls" 
-                  className="hidden" 
-                  id="fileUpload"
-                  // onChange={handleUpload}
+                  type="file"
+                  onChange={handleFileChange}
                 />
                 <label 
                   htmlFor="file-upload" 

@@ -60,10 +60,10 @@ const PaymentFormSchema = z.object({
   notes: z.string(),
 });
 
-const CreateAgent = AgentFormSchema.omit({ id: true, ytdPC: true, qtdPC: true, hireDate: true, status: true, 
+const CreateAgent = AgentFormSchema.omit({ id: true, ytdPC: true, qtdPC: true, status: true, 
   terminationDate: true, firstReservePayment: true,  firstReservePayoutPaid: true, firstReservePayoutDate: true,
   secondReservePayment: true,  secondReservePayoutPaid: true, secondReservePayoutDate: true, });
-const UpdateAgent = AgentFormSchema.omit({ id: true, ytdPC: true, qtdPC: true, hireDate: true, 
+const UpdateAgent = AgentFormSchema.omit({ id: true, ytdPC: true, qtdPC: true,
   terminationDate: true, firstReservePayment: true,  firstReservePayoutPaid: true, firstReservePayoutDate: true,
   secondReservePayment: true,  secondReservePayoutPaid: true, secondReservePayoutDate: true,
  });
@@ -106,6 +106,7 @@ export async function createAgent(prevState: AgentState, formData: FormData) {
         name: formData.get('name'),
         tier: formData.get('tier'),
         reserveBalance: formData.get('reserveBalance'),
+        hireDate: formData.get('hireDate'),
     });
     
     if (!validatedFields.success) {
@@ -115,14 +116,13 @@ export async function createAgent(prevState: AgentState, formData: FormData) {
       };
     }
 
-    const { name, tier, reserveBalance } = validatedFields.data;
-    const date = new Date().toISOString().split('T')[0];
+    const { name, tier, reserveBalance, hireDate } = validatedFields.data;
     const reservePayment = reserveBalance * 0.5;
 
     try {
       await sql`
       INSERT INTO agents (name, tier, "hireDate", "reserveBalance", "firstReservePayment", "secondReservePayment")
-      VALUES (${name}, ${tier}, ${date}, ${reserveBalance}, ${reservePayment}, ${reservePayment})
+      VALUES (${name}, ${tier}, ${hireDate}, ${reserveBalance}, ${reservePayment}, ${reservePayment})
       `;
     } catch (error) {
       return {
@@ -139,6 +139,7 @@ export async function updateAgent(id: string, prevState: AgentState, formData: F
     name: formData.get('name'),
     tier: formData.get('tier'),
     reserveBalance: formData.get('reserveBalance'),
+    hireDate: formData.get('hireDate'),
     status: formData.get('status'),
   });
 
@@ -149,13 +150,13 @@ export async function updateAgent(id: string, prevState: AgentState, formData: F
     };
   }
 
-  const { name, tier, reserveBalance, status } = validatedFields.data;
-  const date = (status == 'Terminated' ? new Date().toISOString().split('T')[0] : null);
+  const { name, tier, reserveBalance, hireDate, status } = validatedFields.data;
+  const terminationDate = (status == 'Terminated' ? new Date().toISOString().split('T')[0] : null);
  
   try {
     await sql`
       UPDATE agents
-      SET name = ${name}, tier = ${tier}, "reserveBalance" = ${reserveBalance}, status = ${status}, "terminationDate" = ${date}
+      SET name = ${name}, tier = ${tier}, "reserveBalance" = ${reserveBalance}, "hireDate" = ${hireDate}, status = ${status}, "terminationDate" = ${terminationDate}
       WHERE id = ${id}
     `;
   } catch (error) {
