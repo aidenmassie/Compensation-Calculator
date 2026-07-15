@@ -9,10 +9,10 @@ export default function Form({agent,}: {agent: Agents;}) {
     const initialState: AgentState = { message: null, errors: {} };
     const updateAgentWithId = updateAgent.bind(null, agent.id);
     const [state, formAction] = useActionState(updateAgentWithId, initialState);
-
     const [agentTerminated, setAgentTerminated] = useState(false);
+
     function handleChange(e) {
-        setAgentTerminated(e.target.value == 'Terminated' ? true : false);
+      setAgentTerminated(e.target.value == 'Terminated' ? true : false);
     }
 
     return ( <form action={formAction}>

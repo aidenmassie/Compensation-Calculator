@@ -1,7 +1,8 @@
 
 export default function DataManagement() {
   return (
-    <>
+    <div className="bg-white rounded-lg shadow p-6">
+      <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">Data Management</h2>
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
           <h3 className="font-semibold text-blue-900 mb-2">💾 Saved Data</h3>
@@ -35,6 +36,6 @@ export default function DataManagement() {
                       </button> */}
         </div>
       </div>
-    </>
+    </div>
   );
 }

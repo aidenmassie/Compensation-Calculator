@@ -271,6 +271,33 @@ export async function updatePayment(id: string, prevState: PaymentState, formDat
   redirect('/compensation/payment-log');
 }
 
+export async function createTransaction(id: string, formData) {
+
+    const agent_id = formData[1];
+    const client_id = formData[0];
+    const transaction_type = formData[4];
+    console.log(formData[5])
+    console.log(formData[6])
+    const trade_date = new Date().toISOString().split('T')[0]
+    const post_date = new Date().toISOString().split('T')[0]
+
+    // const reservePayment = reserveBalance * 0.5;
+
+    try {
+      await sql`
+      INSERT INTO transactions (pay_period_id, agent_id, client_id, transaction_type, post_date, trade_date)
+      VALUES (${id}, ${agent_id}, ${client_id}, ${transaction_type}, ${post_date}, ${trade_date})
+      `;
+    } catch (error) {
+      return {
+        message: 'Database Error: Failed to Create Transaction.',
+      };
+    }
+
+    // revalidatePath('/compensation/management');
+    // redirect('/compensation/management');
+}
+
 export async function authenticate(
   prevState: string | undefined,
   formData: FormData,

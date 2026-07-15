@@ -1,7 +1,7 @@
 
 import { fetchAgentById } from '@/app/lib/data';
-import AgentInformation from '@/app/ui/management/agent-information';
-import AgentSummary from '@/app/ui/management/agent-summary';
+import AgentInformation from '@/app/ui/management/agents/agent-information';
+import AgentSummary from '@/app/ui/management/agents/agent-summary';
 
 export default async function Page(props: { params: Promise<{ id: string }> }) {
     const params = await props.params;
