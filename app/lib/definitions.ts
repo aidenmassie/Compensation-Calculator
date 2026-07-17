@@ -9,12 +9,12 @@ export type Users = {
 export type Agents = {
   id: string;
   name: string;
-  tier: 'Junior' | 'Senior' | 'Agent' | 'Executive';
+  tier: string;
   reserveBalance: number;
   ytdPC: number;
   qtdPC: number;
   hireDate: Date;
-  status: 'Active' | 'Terminated';
+  status: string;
   terminationDate: Date | null;
   firstReservePayment: number;
   firstReservePayoutPaid: boolean;
@@ -56,5 +56,15 @@ export type PayPeriods = {
 };
 
 export type Transactions = {
-  id: string;
+  transaction_id: string;
+  pay_period_id: string;
+  client_id: string;
+  agent_id: string;
+  transaction_type: string;
+  trade_date: Date;
+  post_date: Date;
+  description: string;
+  gdc: number;
+  earned_amount: number;
+  pc: number;
 };

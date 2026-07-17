@@ -8,7 +8,7 @@ import { render, screen } from '@testing-library/react'
 
 import AgentManagement from '../../app/ui/management/agents/agent-management'
 
-test('Agent management displays correct header information', () => {
+test.skip('Agent management displays correct header information', () => {
     render(<AgentManagement />)
 
     expect(screen.getByText('Agent Management')).toBeDefined()

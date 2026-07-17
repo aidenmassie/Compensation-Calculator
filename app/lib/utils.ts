@@ -1,3 +1,5 @@
+import { Agents, Transactions } from "./definitions";
+
 export const formatDateToLocal = (
   dateStr: string,
   locale: string = 'en-US',
@@ -38,4 +40,16 @@ export const getDaysUntilDate = (
   const days = Math.floor(diff / (1000 * 60 * 60 * 24));
 
   return days
+};
+
+export const calculateCommissionRate = (
+  agent: Agents,
+  transaction: Transactions,
+) => {
+  const rate = (
+    agent.tier == 'Junior' ? 0.60 
+    : 0.70
+  )
+  
+  return transaction.gdc * rate
 };
