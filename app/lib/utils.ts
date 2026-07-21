@@ -47,9 +47,29 @@ export const calculateCommissionRate = (
   transaction: Transactions,
 ) => {
   const rate = (
-    agent.tier == 'Junior' ? 0.60 
-    : 0.70
+    agent.tier == 'Partner' ?
+    0.95 : 
+    agent.tier == 'Senior' ?
+    0.80 :
+    agent.tier == 'Junior' ?
+    0.70 :
+    0.60
   )
-  
-  return transaction.gdc * rate
+
+  var commission = transaction.earned_amount * rate 
+  // Credit to yuyicman for this rounding code
+  commission = Math.round((commission + Number.EPSILON) * 100) / 100
+
+  return commission
+};
+
+export const calculateBonusFunding = (
+  transaction: Transactions,
+) => {  
+  var fund = 0
+  if (transaction.pc != 0) {
+    fund = transaction.earned_amount * 0.10
+    fund = Math.round((fund + Number.EPSILON) * 100) / 100
+  }
+  return fund
 };

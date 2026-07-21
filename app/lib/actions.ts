@@ -7,6 +7,8 @@ import postgres from 'postgres';
 
 import { signIn } from '@/auth';
 import { AuthError } from 'next-auth';
+import { fetchAgentById } from './data';
+import { calculateCommissionRate, calculateBonusFunding } from './utils';
 
 const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require' });
 
@@ -278,6 +280,22 @@ export async function createTransaction(id: string, formData) {
     const transaction_type = formData[4];
     const trade_date = formData[5].toISOString().split('T')[0]
     const post_date = formData[6].toISOString().split('T')[0]
+    const earned_amount = formData[18]
+
+    const agnet = await fetchAgentById(agent_id);
+
+
+    console.log(agnet.name)
+    console.log(agnet.tier)
+    console.log("earned amount:")
+    console.log(earned_amount)
+
+    console.log("commision rate:")
+    console.log(calculateCommissionRate(agent_id, earned_amount))
+    console.log("bonus funding:")
+    console.log(calculateBonusFunding(earned_amount))
+
+    console.log('-------------')
 
     // const reservePayment = reserveBalance * 0.5;
 
