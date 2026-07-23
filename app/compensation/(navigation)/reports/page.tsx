@@ -1,19 +1,25 @@
-import { fetchActiveAgents, fetchPayPeriods } from "@/app/lib/data"
+import { fetchActiveAgents, fetchPayPeriods, fetchTransactions } from "@/app/lib/data"
 import DataOverview from "@/app/ui/reports/data-overview"
 import GenerateReport from "@/app/ui/reports/generate-report"
 
 export default async function Page() {
     const agents = await fetchActiveAgents()
     const payPeriods = await fetchPayPeriods()
+    const transactions = await fetchTransactions()
 
+    console.log(agents)
     return (
         <div className="container mx-auto p-6 space-y-6">
             <h2 className="text-3xl font-bold text-gray-800">Reports</h2>
             <GenerateReport
-                agent={agents}
+                agents={agents}
                 payPeriods={payPeriods}
             />
-            <DataOverview />
+            <DataOverview 
+                agents={agents}
+                payPeriods={payPeriods}
+                transactions={transactions}
+            />
         </div>
     )
 }

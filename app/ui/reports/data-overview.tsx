@@ -1,7 +1,8 @@
-import { fetchActiveAgents } from "@/app/lib/data"; 
 
-export default async function DataOverview() {
-    const agents = await fetchActiveAgents();
+import postgres from 'postgres';
+import { Agents, PayPeriods, Transactions } from '@/app/lib/definitions';
+
+export default async function DataOverview({agents, transactions, payPeriods} : {agents: postgres.RowList<Agents[]>, transactions: postgres.RowList<Transactions[]>, payPeriods: postgres.RowList<PayPeriods[]>}) {
     return (
         <div className="bg-blue-50 rounded-lg shadow p-6">
             <h3 className="text-lg font-bold mb-4">Current Data Overview</h3>
@@ -12,11 +13,11 @@ export default async function DataOverview() {
                 </div>
                 <div>
                     <div className="text-sm text-gray-600">Total Transactions</div>
-                    {/* <div className="text-2xl font-bold">{transactions.length}</div> */}
+                    <div className="text-2xl font-bold">{transactions.length}</div>
                 </div>
                 <div>
                     <div className="text-sm text-gray-600">Pay Periods</div>
-                    {/* <div className="text-2xl font-bold">{payPeriods.length}</div> */}
+                    <div className="text-2xl font-bold">{payPeriods.length}</div>
                 </div>
                 <div>
                     <div className="text-sm text-gray-600">Total Commissions</div>

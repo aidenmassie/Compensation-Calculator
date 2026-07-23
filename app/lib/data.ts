@@ -132,7 +132,7 @@ export async function fetchPayPeriods() {
   }
 } 
 
-export async function fetchSortedTransactions() {
+export async function fetchTransactions() {
   try {
     const data = await sql<Transactions[]>`SELECT * FROM transactions`;
     return data;

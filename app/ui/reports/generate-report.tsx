@@ -1,14 +1,33 @@
+'use client'
 
 import { Agents, PayPeriods } from '@/app/lib/definitions';
+import postgres from 'postgres';
 
-const reportType = [
-    'pay_period',
-    'monthly',
-    'quarterly',
-    'custom'
+import { formatDateToLocal } from '@/app/lib/utils';
+
+import { useState } from 'react';
+
+const reportTypes = [
+  {type: 'pay_period', name: 'Pay Period'},
+  {type: 'monthly', name: 'Monthly'},
+  {type: 'quarterly', name: 'Quarterly'},
+  {type: 'annual', name: 'Annual'},
+  {type: 'custom', name: 'Custom'}
 ]
 
-export default function GenerateReport({ agents, payPeriods }: { agent: Agents[], payPeriods: PayPeriods[] }) {
+export default function GenerateReport({agents, payPeriods} : {agents: postgres.RowList<Agents[]>, payPeriods: postgres.RowList<PayPeriods[]>}) {
+    const [reportType, setReportType] = useState<string>('pay_period');
+  
+    const [selectedPayPeriods, setSelectedPayPeriods] = useState<Array<string>>([]);
+
+    const [agent, setAgent] = useState<string>('');
+
+    const [quarter, setQuarter] = useState<string>('1');
+    const [month, setMonth] = useState<string>('1');
+    const [year, setYear] = useState<string>('2026');
+
+    const [startDate, setStartDate] = useState<string>(new Date().toISOString().split('T')[0]);
+    const [endDate, setEndDate] = useState<string>(new Date().toISOString().split('T')[0]);
 
     return (
         <div className="container mx-auto p-6 space-y-6">
@@ -16,15 +35,14 @@ export default function GenerateReport({ agents, payPeriods }: { agent: Agents[]
               <h2 className="text-2xl font-bold mb-6">Generate Reports</h2>
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {/* Agent Selection */}
                 <div>
                   <label className="block text-sm font-semibold mb-2">Select Agent</label>
                   <select
-                    // value={reportFilters.agentId}
-                    // onChange={(e) => setReportFilters({ ...reportFilters, agentId: e.target.value })}
+                    onChange={(e) => setAgent(e.target.value)}
                     className="w-full border rounded px-3 py-2"
                   >
-                    <option value="all">All Agents</option>
+                    <option key={null} value="all">All Agents</option>
+
                     {agents?.map(agent => (
                       <option key={agent.id} value={agent.id}>{agent.name} ({agent.id})</option>
                     ))}
@@ -35,52 +53,47 @@ export default function GenerateReport({ agents, payPeriods }: { agent: Agents[]
                 <div>
                   <label className="block text-sm font-semibold mb-2">Report Type</label>
                   <select
-                    // value={reportFilters.reportType}
-                    // onChange={(e) => setReportFilters({ ...reportFilters, reportType: e.target.value })}
+                    onChange={(e) => setReportType(e.target.value)}
                     className="w-full border rounded px-3 py-2"
                   >
-                    <option value="pay-period">Pay Period</option>
-                    <option value="monthly">Monthly</option>
-                    <option value="quarterly">Quarterly</option>
-                    <option value="annual">Annual</option>
-                    <option value="custom">Custom Date Range</option>
+                    {reportTypes?.map(reportType => (
+                      <option key={reportType.type} value={reportType.type}>{reportType.name}</option>
+                    ))}
                   </select>
                 </div>
               </div>
 
               {/* Dynamic filters based on report type */}
-              {/* <div className="mt-6">
-                {reportFilters.reportType === 'pay-period' && (
+              <div className="mt-6">
+                {reportType === 'pay_period' && (
                   <div>
                     <label className="block text-sm font-semibold mb-2">Select Pay Period(s)</label>
                     <div className="border rounded p-3 max-h-60 overflow-y-auto">
-                      {payPeriods.map(pp => (
-                        <label key={pp.id} className="flex items-center p-2 hover:bg-gray-50 cursor-pointer">
+                      {payPeriods.map(pay_period => (
+                        <label key={pay_period.id} className="flex items-center p-2 hover:bg-gray-50 cursor-pointer">
                           <input
                             type="checkbox"
-                            checked={reportFilters.selectedPayPeriods.includes(pp.id)}
                             onChange={(e) => {
                               const selected = e.target.checked
-                                ? [...reportFilters.selectedPayPeriods, pp.id]
-                                : reportFilters.selectedPayPeriods.filter(id => id !== pp.id);
-                              setReportFilters({ ...reportFilters, selectedPayPeriods: selected });
+                                ? [...selectedPayPeriods, pay_period.id]
+                                : selectedPayPeriods.filter(id => id !== pay_period.id);
+                              setSelectedPayPeriods(selected);
                             }}
                             className="mr-3"
                           />
-                          <span>{pp.label} - Pay Date: {formatDate(pp.payDate)}</span>
+                          <span>{pay_period.label} - Pay Date: {formatDateToLocal(pay_period.payDate.toISOString())}</span>
                         </label>
                       ))}
                     </div>
                   </div>
                 )}
 
-                {reportFilters.reportType === 'monthly' && (
+                {reportType === 'monthly' && (
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <label className="block text-sm font-semibold mb-2">Month</label>
                       <select
-                        value={reportFilters.month}
-                        onChange={(e) => setReportFilters({ ...reportFilters, month: e.target.value })}
+                        onChange={(e) => setMonth(e.target.value)}
                         className="w-full border rounded px-3 py-2"
                       >
                         <option value="">Select Month</option>
@@ -94,8 +107,7 @@ export default function GenerateReport({ agents, payPeriods }: { agent: Agents[]
                     <div>
                       <label className="block text-sm font-semibold mb-2">Year</label>
                       <select
-                        value={reportFilters.year}
-                        onChange={(e) => setReportFilters({ ...reportFilters, year: e.target.value })}
+                        onChange={(e) => setYear(e.target.value)}
                         className="w-full border rounded px-3 py-2"
                       >
                         <option value="2026">2026</option>
@@ -106,13 +118,12 @@ export default function GenerateReport({ agents, payPeriods }: { agent: Agents[]
                   </div>
                 )}
 
-                {reportFilters.reportType === 'quarterly' && (
+                {reportType === 'quarterly' && (
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <label className="block text-sm font-semibold mb-2">Quarter</label>
                       <select
-                        value={reportFilters.quarter}
-                        onChange={(e) => setReportFilters({ ...reportFilters, quarter: e.target.value })}
+                        onChange={(e) => setQuarter(e.target.value)}
                         className="w-full border rounded px-3 py-2"
                       >
                         <option value="">Select Quarter</option>
@@ -125,8 +136,7 @@ export default function GenerateReport({ agents, payPeriods }: { agent: Agents[]
                     <div>
                       <label className="block text-sm font-semibold mb-2">Year</label>
                       <select
-                        value={reportFilters.year}
-                        onChange={(e) => setReportFilters({ ...reportFilters, year: e.target.value })}
+                        onChange={(e) => setYear(e.target.value)}
                         className="w-full border rounded px-3 py-2"
                       >
                         <option value="2026">2026</option>
@@ -137,12 +147,11 @@ export default function GenerateReport({ agents, payPeriods }: { agent: Agents[]
                   </div>
                 )}
 
-                {reportFilters.reportType === 'annual' && (
+                {reportType === 'annual' && (
                   <div>
                     <label className="block text-sm font-semibold mb-2">Year</label>
                     <select
-                      value={reportFilters.year}
-                      onChange={(e) => setReportFilters({ ...reportFilters, year: e.target.value })}
+                      onChange={(e) => setYear(e.target.value)}
                       className="w-full border rounded px-3 py-2"
                     >
                       <option value="2026">2026</option>
@@ -152,14 +161,13 @@ export default function GenerateReport({ agents, payPeriods }: { agent: Agents[]
                   </div>
                 )}
 
-                {reportFilters.reportType === 'custom' && (
+                {reportType === 'custom' && (
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <label className="block text-sm font-semibold mb-2">Start Date</label>
                       <input
                         type="date"
-                        value={reportFilters.startDate}
-                        onChange={(e) => setReportFilters({ ...reportFilters, startDate: e.target.value })}
+                        onChange={(e) => setStartDate(e.target.value)}
                         className="w-full border rounded px-3 py-2"
                       />
                     </div>
@@ -167,14 +175,13 @@ export default function GenerateReport({ agents, payPeriods }: { agent: Agents[]
                       <label className="block text-sm font-semibold mb-2">End Date</label>
                       <input
                         type="date"
-                        value={reportFilters.endDate}
-                        onChange={(e) => setReportFilters({ ...reportFilters, endDate: e.target.value })}
+                        onChange={(e) => setEndDate(e.target.value)}
                         className="w-full border rounded px-3 py-2"
                       />
                     </div>
                   </div>
                 )}
-              </div> */}
+              </div>
 
               <div className="mt-6">
                 <button
