@@ -1,4 +1,6 @@
+import { match } from "assert";
 import { Agents, Transactions } from "./definitions";
+import { fetchActiveAgents, fetchAgentById } from "./data";
 
 export const formatDateToLocal = (
   dateStr: string,
@@ -44,7 +46,7 @@ export const getDaysUntilDate = (
 
 export const calculateCommissionRate = (
   agent: Agents,
-  transaction: Transactions,
+  earned_amount: number,
 ) => {
   const rate = (
     agent.tier == 'Partner' ?
@@ -56,7 +58,7 @@ export const calculateCommissionRate = (
     0.60
   )
 
-  var commission = transaction.earned_amount * rate 
+  var commission = earned_amount * rate 
   // Credit to yuyicman for this rounding code
   commission = Math.round((commission + Number.EPSILON) * 100) / 100
 
@@ -64,12 +66,31 @@ export const calculateCommissionRate = (
 };
 
 export const calculateBonusFunding = (
-  transaction: Transactions,
+  agent: Agents,
+  earned_amount: number,
+  pc: number,
 ) => {  
   var fund = 0
-  if (transaction.pc != 0) {
-    fund = transaction.earned_amount * 0.10
+  if (pc > 0 && agent.tier != 'Partner') {
+    fund = earned_amount * 0.10
     fund = Math.round((fund + Number.EPSILON) * 100) / 100
   }
   return fund
 };
+
+export const calculateReserve = (
+  agent: Agents,
+  commission: number,
+) => {  
+  var reserve = 0
+  if (agent.tier != 'Partner') {
+    reserve = commission * 0.10
+    reserve = Math.round((reserve + Number.EPSILON) * 100) / 100
+  }
+  return reserve
+};
+
+export async function generateReport (reportFilters: any)
+{
+  const agents = await reportFilters.agentId == 'all' ? fetchActiveAgents : fetchAgentById(reportFilters.agentId)
+}

@@ -1,7 +1,7 @@
-import { fetchSortedTransactions } from "@/app/lib/data";
+// import { fetchSortedTransactions } from "@/app/lib/data";
 
 export default async function RecentTransactions() {
-    const transactions = await fetchSortedTransactions();
+    const transactions = [{}];
 
     return (
         <div className="bg-white rounded-lg shadow p-6">

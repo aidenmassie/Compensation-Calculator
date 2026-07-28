@@ -1,9 +1,7 @@
 
-import { fetchTerminatedAgents } from "@/app/lib/data";
 import AgentPayout from "@/app/ui/reserve-payouts/agent-payout"
 
-export default async function TerminatedAgents() {
-    const terminatedAgents = await fetchTerminatedAgents();
+export default async function TerminatedAgents({terminatedAgents}) {
 
     return (
         <div className="container mx-auto p-6 space-y-6">
@@ -17,7 +15,7 @@ export default async function TerminatedAgents() {
                   <div className="space-y-4">
                     {terminatedAgents?.map(agent => (
                       <div key={agent.id} className="border rounded-lg p-6 bg-white shadow-sm">
-                        <AgentPayout agent = {agent}/>
+                        <AgentPayout agent={agent}/>
                       </div>
                     ))}
                   </div>

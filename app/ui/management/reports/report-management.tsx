@@ -90,7 +90,7 @@ export default function ReportManagement({ payPeriods }: { payPeriods: PayPeriod
                 <input 
                   type="file"
                   onChange={(e) => handleFileChange(e)}
-                  disabled={!payPeriod===null}
+                  disabled={payPeriod===null}
                 />
                 <label 
                   htmlFor="file-upload" 
@@ -105,7 +105,7 @@ export default function ReportManagement({ payPeriods }: { payPeriods: PayPeriod
                   </p>
                 </label>
               </div>
-              <button onClick={handleFileUpload} className="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700 whitespace-nowrap">Upload</button>
+              <button onClick={handleFileUpload} disabled={file===null} className="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700 whitespace-nowrap">Upload</button>
               {/* {(
                 <div className={`mt-4 p-3 rounded ${
                   uploadStatus.includes('✗') 
