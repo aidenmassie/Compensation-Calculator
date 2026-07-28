@@ -280,35 +280,25 @@ export async function createTransaction(id: string, formData) {
     const transaction_type = formData[4];
     const trade_date = formData[5].toISOString().split('T')[0]
     const post_date = formData[6].toISOString().split('T')[0]
+    const description = formData[9]
+    const gdc = formData[12]
     const earned_amount = formData[18]
+    const production_credit = formData[21]
 
-    const agnet = await fetchAgentById(agent_id);
-
-
-    console.log(agnet.name)
-    console.log(agnet.tier)
-    console.log("earned amount:")
-    console.log(earned_amount)
-
-    console.log("commision rate:")
-    console.log(calculateCommissionRate(agent_id, earned_amount))
-    console.log("bonus funding:")
-    console.log(calculateBonusFunding(earned_amount))
-
-    console.log('-------------')
+    const agent = await fetchAgentById(agent_id);
 
     // const reservePayment = reserveBalance * 0.5;
 
-    // try {
-    //   await sql`
-    //   INSERT INTO transactions (pay_period_id, agent_id, client_id, transaction_type, post_date, trade_date)
-    //   VALUES (${id}, ${agent_id}, ${client_id}, ${transaction_type}, ${post_date}, ${trade_date})
-    //   `;
-    // } catch (error) {
-    //   return {
-    //     message: 'Database Error: Failed to Create Transaction.',
-    //   };
-    // }
+    try {
+      await sql`
+      INSERT INTO transactions (pay_period_id, agent_id, client_id, transaction_type, post_date, trade_date, description, gdc, earned_amount, production_credit)
+      VALUES (${id}, ${agent_id}, ${client_id}, ${transaction_type}, ${post_date}, ${trade_date}, ${description}, ${gdc}, ${earned_amount}, ${production_credit})
+      `;
+    } catch (error) {
+      return {
+        message: 'Database Error: Failed to Create Transaction.',
+      };
+    }
 
     revalidatePath('/compensation/dashboard');
     // redirect('/compensation/management');

@@ -14,6 +14,7 @@ export default async function Page() {
             <GenerateReport
                 agents={agents}
                 payPeriods={payPeriods}
+                transactions={transactions}
             />
             <DataOverview 
                 agents={agents}

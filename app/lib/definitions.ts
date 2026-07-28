@@ -57,14 +57,14 @@ export type PayPeriods = {
 
 export type Transactions = {
   transaction_id: string;
-  pay_period_id: string;
-  client_id: string;
   agent_id: string;
+  client_id: string;
   transaction_type: string;
   trade_date: Date;
   post_date: Date;
   description: string;
   gdc: number;
   earned_amount: number;
-  pc: number;
+  production_credit: number;
+  pay_period_id: string;
 };

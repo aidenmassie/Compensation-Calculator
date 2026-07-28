@@ -3,7 +3,7 @@
 import { Agents, PayPeriods } from '@/app/lib/definitions';
 import postgres from 'postgres';
 
-import { formatDateToLocal } from '@/app/lib/utils';
+import { generateReport } from '@/app/lib/utils';
 
 import { useState } from 'react';
 
@@ -15,7 +15,7 @@ const reportTypes = [
   {type: 'custom', name: 'Custom'}
 ]
 
-export default function GenerateReport({agents, payPeriods} : {agents: postgres.RowList<Agents[]>, payPeriods: postgres.RowList<PayPeriods[]>}) {
+export default function GenerateReport({agents, payPeriods, transactions}) {
   
   const date = new Date();
 
@@ -210,11 +210,10 @@ export default function GenerateReport({agents, payPeriods} : {agents: postgres.
 
                     
 
-                    // const reportData = generateReport();
-                    // if (reportData) {
-                    //   // Show the report
-                    //   setSelectedAgentForReport({ reportData, filters: reportFilters });
-                    // }
+                    const reportData = generateReport(reportFilters,transactions,payPeriods);
+                    if (reportData) {
+                      console.log(reportData)
+                    }
                   }}
                   className="bg-indigo-600 text-white px-6 py-3 rounded-lg hover:bg-indigo-700 font-semibold"
                 >
