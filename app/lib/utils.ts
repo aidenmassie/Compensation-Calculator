@@ -99,49 +99,51 @@ export async function generateReport (reportFilters, transactions, payPeriods)
   
   // Filter agent data
   if(reportFilters.agentId !== 'all') {
-    filtered = transactions.filter(t => t.agent_id === reportFilters.agentId)
+    filtered = filtered.filter(transaction => transaction.agent_id == reportFilters.agentId)
   }
 
   switch (reportFilters.reportType) {
-      case 'pay_period':
-        if (reportFilters.selectedPayPeriods.length > 0) {
-          filtered = filtered.filter(t => reportFilters.selectedPayPeriods.includes(t.pay_period_id));
-        }
-        break;
+    case 'pay_period':
+      if (reportFilters.selectedPayPeriods.length > 0) {
+        filtered = filtered.filter(transaction => reportFilters.selectedPayPeriods.includes(transaction.pay_period_id));
+      }
+      break;
       
       case 'monthly':
         if (reportFilters.month && reportFilters.year) {
-          filtered = filtered.filter(t => t.post_date.getMonth().toString() == reportFilters.month && t.post_date.getFullYear().toString() == reportFilters.year);
+          filtered = filtered.filter(transaction => 
+            transaction.post_date.getMonth() == reportFilters.month
+            &&
+            transaction.post_date.getFullYear() == reportFilters.year
+          );
         }
         break;
       
       case 'quarterly':
         if (reportFilters.quarter && reportFilters.year) {
-          
-          filtered = filtered.filter(t => t.post_date.getFullYear().toString() == reportFilters.year && (Math.floor((t.post_date.getMonth() + 3) / 3)).toString() == reportFilters.quarter);
+          filtered = filtered.filter(transaction => 
+            transaction.post_date.getFullYear() == reportFilters.year && (Math.floor((transaction.post_date.getMonth() + 3) / 3)) == reportFilters.quarter
+          );
         }
         break;
       
       case 'annual':
         if (reportFilters.year) {
-          filtered = filtered.filter(t => t.post_date.getFullYear().toString() == reportFilters.year);
+          filtered = filtered.filter(transaction => 
+            transaction.post_date.getFullYear() == reportFilters.year
+          );
         }
         break;
       
-  //     case 'custom':
-  //       if (reportFilters.startDate && reportFilters.endDate) {
-  //         const start = new Date(reportFilters.startDate);
-  //         const end = new Date(reportFilters.endDate);
-  //         filtered = filtered.filter(t => {
-  //           if (!t.pay_period_id) return false;
-  //           const pp = payPeriods.find(p => p.id === t.pay_period_id);
-  //           if (!pp) return false;
-  //           const ppStart = new Date(pp.startDate);
-  //           const ppEnd = new Date(pp.endDate);
-  //           return ppStart >= start && ppEnd <= end;
-  //         });
-  //       }
-        // break;
+      case 'custom':
+        if (reportFilters.startDate && reportFilters.endDate) {
+          const start = new Date(reportFilters.startDate);
+          const end = new Date(reportFilters.endDate);
+          filtered = filtered.filter(transaction => 
+            new Date(transaction.post_date) >= start && new Date(transaction.post_date) <= end
+          );
+        }
+        break;
     }
 
   return filtered
