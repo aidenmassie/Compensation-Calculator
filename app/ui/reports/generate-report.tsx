@@ -1,12 +1,19 @@
 'use client'
 
-import { Agents, PayPeriods } from '@/app/lib/definitions';
-import { PDFDownloadLink } from '@react-pdf/renderer';
-import { ReportPDF } from './report/report';
-import postgres from 'postgres';
-
+import ReportPDF from './report/report';
 import { generateReport } from '@/app/lib/utils';
 import { useState } from 'react';
+
+// Credit to thomasbabuj for the following importation method for PDFDownloadLInk
+import dynamic from "next/dynamic";
+
+const PDFDownloadLink = dynamic(
+  () => import("@react-pdf/renderer").then((mod) => mod. PDFDownloadLink),
+  {
+    ssr: false,
+    loading: () => <p>Loading...</p>,
+  },
+);
 
 const reportTypes = [
   {type: 'pay_period', name: 'Pay Period'},
@@ -190,7 +197,13 @@ export default function GenerateReport({agents, payPeriods, transactions}) {
 
               <div className="mt-6">
                 <PDFDownloadLink
-                  document={<ReportPDF reportFilters={reportFilters} transactions={transactions} payPeriods={payPeriods}/>}
+                  document={
+                  <ReportPDF
+                  reportData={generateReport(reportFilters,transactions,payPeriods)}
+                  agents={agents}
+                  reportFilters={reportFilters}
+                  />
+                }
                   fileName="report.pdf"
                   onClick={() => {
                     // Validate inputs based on report type
@@ -210,44 +223,11 @@ export default function GenerateReport({agents, payPeriods, transactions}) {
                       alert('Please select both start and end dates.');
                       return;
                     }
-
-                    const reportData = generateReport(reportFilters,transactions,payPeriods);
                   }}
                   className="bg-indigo-600 text-white px-6 py-3 rounded-lg hover:bg-indigo-700 font-semibold"
                 >
                   Generate Report
                 </PDFDownloadLink>
-                <button
-                  onClick={() => {
-                    // Validate inputs based on report type
-                    if (reportFilters.reportType === 'pay_period' && reportFilters.selectedPayPeriods.length === 0) {
-                      alert('Please select at least one pay period.');
-                      return;
-                    }
-                    if (reportFilters.reportType === 'monthly' && !reportFilters.month) {
-                      alert('Please select a month.');
-                      return;
-                    }
-                    if (reportFilters.reportType === 'quarterly' && !reportFilters.quarter) {
-                      alert('Please select a quarter.');
-                      return;
-                    }
-                    if (reportFilters.reportType === 'custom' && (!reportFilters.startDate || !reportFilters.endDate)) {
-                      alert('Please select both start and end dates.');
-                      return;
-                    }
-
-                    
-
-                    const reportData = generateReport(reportFilters,transactions,payPeriods);
-                    if (reportData) {
-                      console.log(reportData)
-                    }
-                  }}
-                  className="bg-indigo-600 text-white px-6 py-3 rounded-lg hover:bg-indigo-700 font-semibold"
-                >
-                  Generate Report
-                </button>
               </div>
             </div>
         </div>

@@ -91,12 +91,10 @@ export const calculateReserve = (
   return reserve
 };
 
-export async function generateReport (reportFilters, transactions, payPeriods)
+export function generateReport (reportFilters, transactions, payPeriods)
 {
-  let filtered = transactions
-  console.log(filtered)
-  console.log(reportFilters)
-  
+  let filtered = transactions || []
+
   // Filter agent data
   if(reportFilters.agentId !== 'all') {
     filtered = filtered.filter(transaction => transaction.agent_id == reportFilters.agentId)
@@ -139,6 +137,10 @@ export async function generateReport (reportFilters, transactions, payPeriods)
         if (reportFilters.startDate && reportFilters.endDate) {
           const start = new Date(reportFilters.startDate);
           const end = new Date(reportFilters.endDate);
+
+          for (let index = 0; index < transactions.length; index++) {
+            console.log(transactions[index].post_date)
+          }
           filtered = filtered.filter(transaction => 
             new Date(transaction.post_date) >= start && new Date(transaction.post_date) <= end
           );
