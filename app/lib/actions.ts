@@ -281,11 +281,9 @@ export async function createTransaction(id: string, formData) {
     const trade_date = formData[5].toISOString().split('T')[0]
     const post_date = formData[6].toISOString().split('T')[0]
     const description = formData[9]
-    const gdc = formData[12]
-    const earned_amount = formData[18]
-    const production_credit = formData[21]
-
-    const agent = await fetchAgentById(agent_id);
+    const gdc = formData[11]
+    const earned_amount = formData[17]
+    const production_credit = formData[20]
 
     // const reservePayment = reserveBalance * 0.5;
 

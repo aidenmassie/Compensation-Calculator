@@ -2,7 +2,7 @@
 
 import { Page, Text, View, Document, StyleSheet } from '@react-pdf/renderer';
 
-import { generateReport } from '@/app/lib/utils';
+import { calculateCommissionRate, calculateBonusFunding, calculateReserve } from '@/app/lib/utils';
 
 const styles = StyleSheet.create({
   page: {
@@ -29,7 +29,7 @@ const ReportPDF = ({reportData,agents,reportFilters}) => (
                     <Text>{agent.tier} Agent</Text>
                                     {(reportData.filter(transaction => transaction.agent_id == agent.id) || []).map((data) => (
                   <Text>
-                    {data.client_id} {data.transaction_type} {data.description} {data.gdc}
+                    {data.client_id} | {data.transaction_type} | {data.description} | {data.gdc} | {calculateCommissionRate(agent, data.gdc)} | {calculateBonusFunding(agent, data.earned_amount, data.production_credit)} | {calculateReserve(agent, calculateCommissionRate(agent, data.gdc))}
                   </Text>
               ))}
                   <Text>Pay Summary</Text>

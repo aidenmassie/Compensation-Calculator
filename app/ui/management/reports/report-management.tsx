@@ -44,6 +44,7 @@ export default function ReportManagement({ payPeriods }: { payPeriods: PayPeriod
             createTransaction(payPeriod,file[i]);
           }
       }
+      setFile(null);
     }
 
     return (
