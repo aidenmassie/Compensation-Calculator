@@ -91,6 +91,82 @@ export const calculateReserve = (
   return reserve
 };
 
+export const calculateTotalPAC = (
+  transactions,
+) => {  
+  var sum = 0
+
+  for (let index = 0; index < transactions.length; index++) {
+    sum = sum + Number(transactions[index].gdc);
+  }
+
+  return Math.round((sum + Number.EPSILON) * 100) / 100
+};
+
+export const calculateTotalPC = (
+  transactions,
+) => {  
+  var sum = 0
+
+  for (let index = 0; index < transactions.length; index++) {
+    sum = sum + Number(transactions[index].production_credit);
+  }
+
+  return Math.round((sum + Number.EPSILON) * 100) / 100
+};
+
+export const calculateTotalCommission = (
+  agent,
+  transactions,
+) => {  
+  var sum = 0
+
+  for (let index = 0; index < transactions.length; index++) {
+    sum = sum + calculateCommissionRate(agent, Number(transactions[index].production_credit));
+  }
+
+  return Math.round((sum + Number.EPSILON) * 100) / 100
+};
+
+export const calculateTotalBonus = (
+  agent,
+  transactions,
+) => {  
+  var sum = 0
+
+  for (let index = 0; index < transactions.length; index++) {
+    sum = sum + calculateBonusFunding(agent, Number(transactions[index].earned_amount), Number(transactions[index].production_credit));
+  }
+
+  return Math.round((sum + Number.EPSILON) * 100) / 100
+};
+
+export const calculateTotalReserve = (
+  agent,
+  transactions,
+) => {  
+  var sum = 0
+
+  for (let index = 0; index < transactions.length; index++) {
+    sum = sum + calculateReserve(agent, calculateCommissionRate(agent, Number(transactions[index].production_credit)));
+  }
+
+  return Math.round((sum + Number.EPSILON) * 100) / 100
+};
+
+export const calculateNetPay = (
+  agent,
+  transactions,
+) => {  
+  var sum = 0
+
+  for (let index = 0; index < transactions.length; index++) {
+    sum = sum + Math.round((calculateCommissionRate(agent, transactions[index].gdc) - calculateBonusFunding(agent, transactions[index].earned_amount, transactions[index].production_credit) - calculateReserve(agent, calculateCommissionRate(agent, transactions[index].gdc))) * 100) / 100;
+  }
+
+  return Math.round((sum + Number.EPSILON) * 100) / 100
+};
+
 export function generateReport (reportFilters, transactions, payPeriods)
 {
   let filtered = transactions || []

@@ -277,20 +277,23 @@ export async function createTransaction(id: string, formData) {
 
     const agent_id = formData[1];
     const client_id = formData[0];
+    const trade_rep = formData[3];
     const transaction_type = formData[4];
     const trade_date = formData[5].toISOString().split('T')[0]
     const post_date = formData[6].toISOString().split('T')[0]
-    const description = formData[9]
+    const description = formData[8]
+    const business = formData[9]
     const gdc = formData[11]
     const earned_amount = formData[17]
     const production_credit = formData[20]
+    const policy_credit = formData[21]
 
     // const reservePayment = reserveBalance * 0.5;
 
     try {
       await sql`
-      INSERT INTO transactions (pay_period_id, agent_id, client_id, transaction_type, post_date, trade_date, description, gdc, earned_amount, production_credit)
-      VALUES (${id}, ${agent_id}, ${client_id}, ${transaction_type}, ${post_date}, ${trade_date}, ${description}, ${gdc}, ${earned_amount}, ${production_credit})
+      INSERT INTO transactions (pay_period_id, agent_id, client_id, trade_rep, transaction_type, post_date, trade_date, description, business, gdc, earned_amount, production_credit, policy_credit)
+      VALUES (${id}, ${agent_id}, ${client_id}, ${trade_rep}, ${transaction_type}, ${post_date}, ${trade_date}, ${description}, ${business}, ${gdc}, ${earned_amount}, ${production_credit}, ${policy_credit})
       `;
     } catch (error) {
       return {

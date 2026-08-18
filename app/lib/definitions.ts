@@ -67,4 +67,7 @@ export type Transactions = {
   earned_amount: number;
   production_credit: number;
   pay_period_id: string;
+  policy_credit: number;
+  business: string;
+  trade_rep: string;
 };
