@@ -202,6 +202,7 @@ export default function GenerateReport({agents, payPeriods, transactions}) {
                   reportData={generateReport(reportFilters,transactions,payPeriods)}
                   agents={agents}
                   reportFilters={reportFilters}
+                  payPeriods={payPeriods}
                   />
                 }
                   fileName="report.pdf"

@@ -4,40 +4,84 @@ import { Page, Text, View, Document, StyleSheet } from '@react-pdf/renderer';
 import {Table, TR, TH, TD} from '@ag-media/react-pdf-table';
 
 import { formatDateToLocal, calculateCommissionRate, calculateBonusFunding, calculateReserve,
-  calculateTotalPAC, calculateTotalPC, calculateTotalCommission, calculateTotalBonus, calculateTotalReserve, calculateNetPay } from '@/app/lib/utils';
+  calculateTotalPAC, calculateTotalPC, calculateTotalCommission, calculateTotalBonus, calculateTotalReserve, calculateNetPay, 
+  getAgentRate, getStartDate} from '@/app/lib/utils';
+
+const attributes = (agent,reportFilters,payPeriods) => [
+  { idx: 1, name: 'Agent Name', value: `${agent.name}`},
+  { idx: 2, name: 'Agent Number', value: `${agent.id}`},
+  { idx: 3, name: 'Agent Tier', value: `${agent.tier}`},
+  { idx: 4, name: 'Commission Rate', value: `${getAgentRate(agent)*100}%`},
+  { idx: 5, name: 'Reserve Rate', value: `25%`},
+  { idx: 6, name: 'Start', value: `${reportFilters.selectedPayPeriods ? (payPeriods.filter(payPeriod => payPeriod.id == reportFilters.selectedPayPeriods[0]))[0].startDate.toLocaleDateString() : 'N/A'}`},
+  { idx: 7, name: 'End', value: `${reportFilters.selectedPayPeriods ? (payPeriods.filter(payPeriod => payPeriod.id == reportFilters.selectedPayPeriods[0]))[0].endDate.toLocaleDateString() : 'N/A'}`},
+  { idx: 8, name: 'Paydate', value: `${reportFilters.selectedPayPeriods ? (payPeriods.filter(payPeriod => payPeriod.id == reportFilters.selectedPayPeriods[0]))[0].payDate.toLocaleDateString() : 'N/A'}`},
+]
+
+const table_headers = [
+  { idx: 1, name: 'Client ID'},
+  { idx: 2, name: 'Rep Name'},
+  { idx: 3, name: 'Trade Rep Code'},
+  { idx: 4, name: 'Trade/Activity Date'},
+  { idx: 5, name: 'Post Date'},
+  { idx: 6, name: 'Description'},
+  { idx: 7, name: 'Business Category'},
+  { idx: 8, name: 'GDC'},
+  { idx: 9, name: 'Earned Amount'},
+  { idx: 10, name: 'Production Credit'},
+  { idx: 11, name: 'Policy Credit'},
+]
+
+const table_cells = (data,agent) => [
+  { idx: 1, value: `${data.client_id}`},
+  { idx: 2, value: `${agent.name}`},
+  { idx: 3, value: `${data.trade_rep}`},
+  { idx: 4, value: `${data.trade_date.toLocaleDateString()}`},
+  { idx: 5, value: `${data.post_date.toLocaleDateString()}`},
+  { idx: 6, value: `${data.description}`},
+  { idx: 7, value: `${data.business}`},
+  { idx: 8, value: `$${data.gdc}`},
+  { idx: 9, value: `${data.earned_amount}`},
+  { idx: 10, value: `${data.production_credit}`},
+  { idx: 11, value: `${data.policy_credit}`},
+]
+
+const payments = [
+  { idx: 1, text: 'Gross Commissions', value: ''},
+  { idx: 2, text: 'Deposit to Reserves', value: ''},
+  { idx: 3, text: 'Withdrawl from Reserves', value: ''},
+  { idx: 4, text: 'Net Pay', value: ''}
+]
 
 const styles = StyleSheet.create({
   page: {
-    flexDirection: 'row',
-    backgroundColor: '#E4E4E4',
-    fontSize: "10px",
+    backgroundColor: '#ffffff',
+    fontSize: "12px",
+  },
+  section: {
+    padding: '4px',
+  },
+  line: {
+    borderTop: 'solid',
+    borderTopWidth: '2px',
+    borderTopColor: '#240202',
   },
   header1: {
     textAlign: 'center',
-    fontSize: "14px",
+    padding: '8px',
+    fontSize: '18px',
     fontWeight: 'bold',
   },
   header2: {
     color: '#9e9e9e',
-    fontSize: "10px",
+    padding: '4px',
+    fontSize: '16px',
     fontWeight: 'normal',
   },
   header3: {
-    fontSize: "12px",
+    padding: '4px',
     fontWeight: 'bold',
-  },
-  section: {
-    margin: 5,
-    padding: 5,
-    flexGrow: 1
-  },
-  a: {
-    flexDirection: "column",
-  },
-  b: {
-    fontWeight: "bold",
-    marginLeft: "auto",
-    marginRight: 0,
+    backgroundColor: '#acb2cb',
   },
   table: {
     width: "100%",
@@ -46,106 +90,108 @@ const styles = StyleSheet.create({
   },
   td: {
     backgroundColor: '#04176b',
-    color: '#E4E4E4',
+    fontWeight: 'bold',
+    textAlign: 'center',
+    display: 'flex',
+    flexDirection: 'row',
+    color: '#ffffff',
     padding: 6,
   },
-  netPay: {
-    backgroundColor: '#acb2cb',
-    fontWeight: 'bold',
-    fontSize: "12px",
-    padding: 6,
+  inline: {
+    display: 'flex',
+    flexDirection: 'row',
   }
 });
 
-const ReportPDF = ({reportData,agents,reportFilters}) => (
-        <Document>
-          {((reportFilters.agentId == 'all' ? agents : agents.filter(agent => agent.id == reportFilters.agentId)) || []).map((agent) => (
-            <Page size="A4" orientation="landscape" style={styles.page}>
-              <View style={styles.section}>
-                <View style={styles.header1}>
-                  <Text>Platinum Insurance and Financial Services, LLC</Text>
-                  <Text style={styles.header2}>
-                    Weekly Commission Pay Statement
-                  </Text>
-                </View>
+const ReportPDF = ({reportData,agents,reportFilters,payPeriods}) => (
+  <Document>
+    {((reportFilters.agentId == 'all' ? agents : agents.filter(agent => agent.id == reportFilters.agentId)) || []).map((agent) => (
+      <Page size="A4" orientation="landscape" style={styles.page}>
 
-                  <View style={styles.section}>
-                    <Text style={{fontWeight: 'bold'}}>Agent:</Text>
-                    <Text>{agent.name}</Text>
-                    <Text style={{fontWeight: 'bold'}}>Rep Code:</Text>
-                    <Text>{agent.id}</Text>
-                    <Text style={{fontWeight: 'bold'}}>Commission Rate:</Text>
-                    <Text>{agent.id}</Text>
-                    <Text style={{fontWeight: 'bold'}}>Status:</Text>
-                    <Text>{agent.tier} Agent</Text>
-                    <Text style={{fontWeight: 'bold'}}>Transactions:</Text>
-                    <Text>{(reportData.filter(transaction => transaction.agent_id == agent.id) || []).length}</Text>
-    
-                    <Text style={styles.header3}>Transaction Detail</Text>
-                      <Table style={styles.table}>
-                        <TH>
-                          <TD style={styles.td}>Client Ref. ID</TD>
-                          <TD style={styles.td}>Rep. Name</TD>
-                          <TD style={styles.td}>Trade Rep. Code</TD>
-                          <TD style={styles.td}>Transaction Type</TD>
-                          <TD style={styles.td}>Trade/Activity Date</TD>
-                          <TD style={styles.td}>Post Date</TD>
-                          <TD style={styles.td}>Description</TD>
-                          <TD style={styles.td}>Business Category</TD>
-                          <TD style={styles.td}>GDC</TD>
-                          <TD style={styles.td}>Earned Amount</TD>
-                          <TD style={styles.td}>Production Cred.</TD>
-                          <TD style={styles.td}>Policy Cred.</TD>
-                          <TD style={styles.td}>Gross Comm.</TD>
-                          <TD style={styles.td}>Bonus WH</TD>
-                          <TD style={styles.td}>Reserve WH</TD>
-                          <TD style={styles.td}>Net Pay</TD>
-                        </TH>
-                        {(reportData.filter(transaction => transaction.agent_id == agent.id) || []).map((data) => (
-                          <TR>
-                            <TD>{data.client_id}</TD>
-                            <TD>{agent.name}</TD>
-                            <TD>{data.trade_rep}</TD>
-                            <TD>{data.transaction_type}</TD>
-                            <TD>{formatDateToLocal(data.trade_date).toString()}</TD>
-                            <TD>{formatDateToLocal(data.post_date).toString()}</TD>
-                            <TD>{data.description}</TD>
-                            <TD>{data.business}</TD>
-                            <TD>${data.gdc}</TD>
-                            <TD>{data.earned_amount}</TD>
-                            <TD>{data.production_credit}</TD>
-                            <TD>{data.policy_credit}</TD>
-                            <TD>${calculateCommissionRate(agent, data.gdc)}</TD>
-                            <TD>${calculateBonusFunding(agent, data.earned_amount, data.production_credit)}</TD>
-                            <TD>${calculateReserve(agent, calculateCommissionRate(agent, data.gdc))}</TD>
-                            <TD>${Math.round((calculateCommissionRate(agent, data.gdc) - calculateBonusFunding(agent, data.earned_amount, data.production_credit) - calculateReserve(agent, calculateCommissionRate(agent, data.gdc))) * 100) / 100}</TD>
-                          </TR>
-                        ))}
-                      </Table>
-                    <Text style={styles.header3}>Pay Summary</Text>
-                    <Text style={{fontWeight: 'bold'}}>Total PAC ${
-                    calculateTotalPAC(reportData.filter(transaction => transaction.agent_id == agent.id) || [])
-                    }</Text>
-                    <Text style={{fontWeight: 'bold'}}>Total PC {
-                    calculateTotalPC(reportData.filter(transaction => transaction.agent_id == agent.id) || [])
-                    }</Text> 
-                    <Text style={{fontWeight: 'bold'}}>Gross Commission {
-                    calculateTotalCommission(agent, reportData.filter(transaction => transaction.agent_id == agent.id) || [])
-                    }</Text> 
-                    <Text style={{fontWeight: 'bold'}}>Bonus Pool Witholding (${
-                    calculateTotalBonus(agent, reportData.filter(transaction => transaction.agent_id == agent.id) || [])
-                    })</Text> 
-                    <Text style={{fontWeight: 'bold'}}>Reserve Withholding (${
-                    calculateTotalReserve(agent, reportData.filter(transaction => transaction.agent_id == agent.id) || [])
-                    })</Text> 
-                    <Text style={styles.netPay}>NET PAY <Text style={{marginRight: 0, marginLeft: "auto",}}>${
-                      calculateNetPay(agent, reportData.filter(transaction => transaction.agent_id == agent.id) || [])
-                      }</Text></Text>
-                  </View>
-              </View>
-            </Page>
-          ))}
-        </Document>
+        {/* The header */}
+        <View style={styles.section}>
+          <View style={styles.header1}>
+            <Text>Platinum Insurance and Financial Services, LLC</Text>
+            <Text style={styles.header2}>
+              Weekly Commission Pay Statement
+            </Text>
+          </View>
+        </View>
+
+        <View style={styles.line}></View>
+
+        {/* The agent values */}
+        <View style={styles.section}>
+            {attributes(agent,reportFilters,payPeriods).map((attribute) => (
+              <Text key={attribute.idx}>{attribute.name}{attribute.value}</Text>
+            ))}
+            <Text style={{fontWeight: 'bold'}}>Agent:</Text>
+          </View>
+
+          {/* The transactions */}
+          <View style={styles.section}>
+            <Text>Transaction Detail</Text>
+            <div style={styles.inline}>
+              <Table style={styles.table}>
+                <TH>
+                  {table_headers.map((header) => (
+                    <TD style={styles.td} key={header.idx}>{header.name}</TD>
+                  ))}
+                </TH>
+                {(reportData.filter(transaction => transaction.agent_id == agent.id) || []).map((data) => (
+                  <TR>
+                    {table_cells(data,agent).map((cell) => (
+                      <TD key={cell.idx}>{cell.value}</TD>
+                    ))}
+                  </TR>
+                ))}
+              </Table>
+
+              <Table style={styles.table}>
+                <TH>
+                  <TD style={styles.td} key={null}>Bonus Pool</TD>
+                </TH>
+                {(reportData.filter(transaction => transaction.agent_id == agent.id) || []).map((data) => (
+                  <TR>
+                      <TD>test</TD>
+                  </TR>
+                ))}
+              </Table>
+            </div>
+          </View>
+
+          <View style={styles.section}> 
+            <div style={styles.header3}> 
+              <Text>Gross Commissions </Text>
+              <Text style={{marginLeft: 'auto', marginRight: 0}}> {
+              calculateTotalCommission(agent, reportData.filter(transaction => transaction.agent_id == agent.id) || [])
+              }</Text>
+            </div> 
+            <Text>Deposit to Reserves -(${
+              calculateTotalBonus(agent, reportData.filter(transaction => transaction.agent_id == agent.id) || [])
+            })</Text>
+            <Text>Withdraw from Reserves (${
+              calculateTotalReserve(agent, reportData.filter(transaction => transaction.agent_id == agent.id) || [])
+            })</Text> 
+            <Text style={styles.header3}>
+              Net Pay $
+              <Text style={{marginLeft: 'auto', marginRight: 0}}>
+                {
+                  calculateNetPay(agent, reportData.filter(transaction => transaction.agent_id == agent.id) || [])
+                }
+              </Text>
+            </Text>
+
+            <Text>Total PAC ${
+              calculateTotalPAC(reportData.filter(transaction => transaction.agent_id == agent.id) || [])
+            }</Text>
+            <Text>Total PC {
+              calculateTotalPC(reportData.filter(transaction => transaction.agent_id == agent.id) || [])
+            }</Text> 
+          </View>
+        </Page>
+      ))}
+    </Document>
 )
 
 export default ReportPDF;

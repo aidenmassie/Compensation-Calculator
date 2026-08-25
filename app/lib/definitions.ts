@@ -10,53 +10,43 @@ export type Agents = {
   id: string;
   name: string;
   tier: string;
-  reserveBalance: number;
-  ytdPC: number;
-  qtdPC: number;
-  hireDate: Date;
+  reserve_balance: number;
+  ytd_PC: number;
+  qtd_PC: number;
+  hire_date: Date;
   status: string;
-  terminationDate: Date | null;
-  firstReservePayment: number;
-  firstReservePayoutPaid: boolean;
-  firstReservePayoutDate: Date | null;
-  secondReservePayment: number;
-  secondReservePayoutPaid: boolean;
-  secondReservePayoutDate: Date | null;
+  termination_date: Date | null;
+  first_reserve_payment: number;
+  first_reserve_payout_paid: boolean;
+  first_reserve_payout_date: Date | null;
+  second_reserve_payment: number;
+  second_reserve_payout_paid: boolean;
+  second_reserve_payout_date: Date | null;
 };
 
 export type Payments = {
   id: string;
-  agentId: string;
-  payPeriodId: string | null;
-  amount: number;
-  paymentDate: Date;
-  paymentMethod: 'Direct Deposit' | 'Check' | 'Wire Transfer' | 'Cash' | 'Other';
-  notes: string | null;
-};
-
-export type PaymentsTable = {
-  id: string;
-  agentId: string;
+  agent_id: string;
   name: string;
-  payPeriodId: string | null;
-  payPeriodLabel: string | null;
+  pay_period_id: string | null;
+  pay_period_label: string | null;
   amount: number;
-  paymentDate: Date;
-  paymentMethod: 'Direct Deposit' | 'Check' | 'Wire Transfer' | 'Cash' | 'Other';
+  payment_date: Date;
+  payment_method: 'Direct Deposit' | 'Check' | 'Wire Transfer' | 'Cash' | 'Other';
   notes: string | null;
 };
 
 export type PayPeriods = {
   id: string;
-  startDate: Date;
-  endDate: Date;
-  payDate: Date;
+  start_date: Date;
+  end_date: Date;
+  pay_date: Date;
   label: string | null;
-  creationDate: Date;
+  creation_date: Date;
 };
 
 export type Transactions = {
-  transaction_id: string;
+  id: string;
   agent_id: string;
   client_id: string;
   transaction_type: string;

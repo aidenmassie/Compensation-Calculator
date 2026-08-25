@@ -17,6 +17,83 @@ export const formatDateToLocal = (
   return formatter.format(date);
 };
 
+// Returns the rate of an agent
+export const getAgentRate = (
+  agent: Agents,
+) => {
+  const rate = (
+    agent.tier == 'Partner' ?
+    0.95 : 
+    agent.tier == 'Senior' ?
+    0.80 :
+    agent.tier == 'Junior' ?
+    0.70 :
+    0.60
+  )
+
+  return rate;
+};
+
+// Converts a number to a date under the Excel formula.
+export const convertNumberToDate = (
+  number: number,
+) => {
+  var date = new Date('1-1-1970');
+
+  date.setDate(date.getDate() + number);
+
+  return date;
+}
+
+// Calculates the commission of an agent's transition.
+export const calculateCommissionRate = (
+  agent: Agents,
+  transaction: Transactions,
+) => {
+  const rate = (
+    agent.tier == 'Partner' ?
+    0.95 : 
+    agent.tier == 'Senior' ?
+    0.80 :
+    agent.tier == 'Junior' ?
+    0.70 :
+    0.60
+  )
+
+  var commission = transaction.earned_amount * rate 
+  // Credit to yuyicman for this rounding code
+  commission = Math.round((commission + Number.EPSILON) * 100) / 100
+
+  return commission
+};
+
+// Calculates the bonus funding of an agent's transition.
+export const calculateBonusFunding = (
+  agent: Agents,
+  transaction: Transactions
+) => {  
+  var fund = 0
+  if (transaction.production_credit > 0 && agent.tier != 'Partner') {
+    fund = transaction.earned_amount * 0.10
+    fund = Math.round((fund + Number.EPSILON) * 100) / 100
+  }
+  return fund
+};
+
+// Calculates the reserve of an agent's transaction.
+export const calculateReserve = (
+  agent: Agents,
+  transaction: Transactions
+) => {  
+  var reserve = 0
+  if (agent.tier != 'Partner') {
+    const commission = calculateCommissionRate(agent, transaction);
+    reserve = commission * 0.10
+    reserve = Math.round((reserve + Number.EPSILON) * 100) / 100
+  }
+  return reserve
+};
+
 export const getFirstPayoutDate = (
   terminationDate: Date,
 ) => {
@@ -45,51 +122,6 @@ export const getDaysUntilDate = (
   return days
 };
 
-export const calculateCommissionRate = (
-  agent: Agents,
-  earned_amount: number,
-) => {
-  const rate = (
-    agent.tier == 'Partner' ?
-    0.95 : 
-    agent.tier == 'Senior' ?
-    0.80 :
-    agent.tier == 'Junior' ?
-    0.70 :
-    0.60
-  )
-
-  var commission = earned_amount * rate 
-  // Credit to yuyicman for this rounding code
-  commission = Math.round((commission + Number.EPSILON) * 100) / 100
-
-  return commission
-};
-
-export const calculateBonusFunding = (
-  agent: Agents,
-  earned_amount: number,
-  pc: number,
-) => {  
-  var fund = 0
-  if (pc > 0 && agent.tier != 'Partner') {
-    fund = earned_amount * 0.10
-    fund = Math.round((fund + Number.EPSILON) * 100) / 100
-  }
-  return fund
-};
-
-export const calculateReserve = (
-  agent: Agents,
-  commission: number,
-) => {  
-  var reserve = 0
-  if (agent.tier != 'Partner') {
-    reserve = commission * 0.10
-    reserve = Math.round((reserve + Number.EPSILON) * 100) / 100
-  }
-  return reserve
-};
 
 export const calculateTotalPAC = (
   transactions,
@@ -122,7 +154,7 @@ export const calculateTotalCommission = (
   var sum = 0
 
   for (let index = 0; index < transactions.length; index++) {
-    sum = sum + calculateCommissionRate(agent, Number(transactions[index].production_credit));
+    sum = sum + calculateCommissionRate(agent, transactions[index]);
   }
 
   return Math.round((sum + Number.EPSILON) * 100) / 100
@@ -135,7 +167,7 @@ export const calculateTotalBonus = (
   var sum = 0
 
   for (let index = 0; index < transactions.length; index++) {
-    sum = sum + calculateBonusFunding(agent, Number(transactions[index].earned_amount), Number(transactions[index].production_credit));
+    sum = sum + calculateBonusFunding(agent, transactions[index]);
   }
 
   return Math.round((sum + Number.EPSILON) * 100) / 100
@@ -148,7 +180,7 @@ export const calculateTotalReserve = (
   var sum = 0
 
   for (let index = 0; index < transactions.length; index++) {
-    sum = sum + calculateReserve(agent, calculateCommissionRate(agent, Number(transactions[index].production_credit)));
+    sum = sum + calculateReserve(agent, transactions[index]);
   }
 
   return Math.round((sum + Number.EPSILON) * 100) / 100
@@ -165,6 +197,13 @@ export const calculateNetPay = (
   }
 
   return Math.round((sum + Number.EPSILON) * 100) / 100
+};
+
+export const getStartDate = (
+  reportFilters,
+  payPeriods,
+) => {
+  return 'startDate'
 };
 
 export function generateReport (reportFilters, transactions, payPeriods)

@@ -4,6 +4,7 @@ import ReportManagement from "@/app/ui/management/reports/report-management";
 
 import { fetchPayPeriods } from "@/app/lib/data";
 
+// Returns a page providing management options for report and agent data.
 export default async function Page() {
   const payPeriods = await fetchPayPeriods()
 
