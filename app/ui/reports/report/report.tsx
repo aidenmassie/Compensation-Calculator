@@ -1,6 +1,6 @@
 'use client'
 
-import { Page, Text, View, Document, StyleSheet } from '@react-pdf/renderer';
+import { Page, Font, Text, View, Document, StyleSheet } from '@react-pdf/renderer';
 import {Table, TR, TH, TD} from '@ag-media/react-pdf-table';
 
 import { formatDateToLocal, calculateCommissionRate, calculateBonusFunding, calculateReserve,
@@ -33,9 +33,10 @@ const table_headers = [
   { idx: 6, name: 'Description'},
   { idx: 7, name: 'Business Category'},
   { idx: 8, name: 'GDC'},
-  { idx: 9, name: 'Earned Amount'},
-  { idx: 10, name: 'Production Credit'},
-  { idx: 11, name: 'Policy Credit'},
+  { idx: 9, name: 'PAC'},
+  { idx: 10, name: 'Earned Commission'},
+  { idx: 11, name: 'Production Credit'},
+  { idx: 12, name: 'Policy Credit'},
 ]
 
 const table_cells = (data,agent) => [
@@ -46,28 +47,29 @@ const table_cells = (data,agent) => [
   { idx: 5, value: `${data.post_date.toLocaleDateString()}`},
   { idx: 6, value: `${data.description}`},
   { idx: 7, value: `${data.business}`},
-  { idx: 8, value: `$${data.gdc}`},
-  { idx: 9, value: `${data.earned_amount}`},
-  { idx: 10, value: `${data.production_credit}`},
-  { idx: 11, value: `${data.policy_credit}`},
+  { idx: 8, value: `$${Number(data.gdc).toLocaleString('en-US')}`},
+  { idx: 9, value: `$${Number(data.earned_amount.toLocaleString()).toLocaleString('en-US')}`},
+  { idx: 10, value: `$${Number(calculateCommissionRate(agent,data)).toLocaleString('en-US')}`},
+  { idx: 11, value: `${Number(data.production_credit).toLocaleString('en-US')}`},
+  { idx: 12, value: `${Number(data.policy_credit).toLocaleString('en-US')}`},
 ]
 
 const payments1 = (agent, reportData) => [
-  { idx: 1, text: 'Gross Commissions', value: `${Math.round(((reportData.filter(
+  { idx: 1, text: 'Gross Commissions', value: `${(Math.round(((reportData.filter(
     transaction => transaction.agent_id == agent.id) || []).reduce(
-      (accum, item) => Number(accum) + Number(item.earned_amount), 0) + Number.EPSILON) * 100) / 100}`},
-  { idx: 2, text: 'Deposit to Reserves', value: `${Math.round((((reportData.filter(
+      (accum, item) => Number(accum) + Number(item.earned_amount), 0) + Number.EPSILON) * 100) / 100).toLocaleString('en-US')}`},
+  { idx: 2, text: 'Deposit to Reserves', value: `${(Math.round((((reportData.filter(
     transaction => transaction.agent_id == agent.id) || []).reduce(
-      (accum, item) => Number(accum) + Number(item.earned_amount), 0) * -0.25) + Number.EPSILON) * 100) / 100}`},
-  { idx: 3, text: 'Withdrawl from Reserves', value: `${Math.round((((reportData.filter(
+      (accum, item) => Number(accum) + Number(item.earned_amount), 0) * -0.25) + Number.EPSILON) * 100) / 100).toLocaleString('en-US')}`},
+  { idx: 3, text: 'Withdrawl from Reserves', value: `${(Math.round((((reportData.filter(
     transaction => transaction.agent_id == agent.id) || []).reduce(
       (accum, item) => Number(accum) + Number(item.earned_amount), 0) < 0 
       ? (reportData.filter(
     transaction => transaction.agent_id == agent.id) || []).reduce(
       (accum, item) => Number(accum) + Number(item.earned_amount), 0) * -1
       :
-      0) + Number.EPSILON) * 100) / 100}`},
-  { idx: 4, text: 'Net Pay', value: `${Math.round((((Math.round(((reportData.filter(
+      0) + Number.EPSILON) * 100) / 100).toLocaleString('en-US')}`},
+  { idx: 4, text: 'Net Pay', value: `${(Math.round((((Math.round(((reportData.filter(
     transaction => transaction.agent_id == agent.id) || []).reduce(
       (accum, item) => Number(accum) + Number(item.earned_amount), 0) + Number.EPSILON) * 100) / 100)
     +
@@ -82,7 +84,7 @@ const payments1 = (agent, reportData) => [
     transaction => transaction.agent_id == agent.id) || []).reduce(
       (accum, item) => Number(accum) + Number(item.earned_amount), 0) * -1
       :
-      0) + Number.EPSILON) * 100) / 100)) + Number.EPSILON) * 100) / 100}`}
+      0) + Number.EPSILON) * 100) / 100)) + Number.EPSILON) * 100) / 100).toLocaleString('en-US')}`}
 ]
 
 const payments2 = (agent, reportData) => [
@@ -93,6 +95,8 @@ const payments2 = (agent, reportData) => [
     transaction => transaction.agent_id == agent.id) || []).reduce(
       (accum, item) => Number(accum) + Number(item.policy_credit), 0) + Number.EPSILON) * 100) / 100}`},
 ]
+
+Font.registerHyphenationCallback((word) => [word]);
 
 const styles = StyleSheet.create({
   page: {
@@ -130,10 +134,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#04176b',
     fontWeight: 'bold',
     alignContent: 'center',
-    display: 'flex',
-    flexDirection: 'column',
+    // display: 'flex',
+    // flexDirection: 'column',
+    // flexWrap: "wrap",
     color: '#ffffff',
-    padding: 6,
+    padding: 2,
     height: '40px',
   },
   inline: {
@@ -181,7 +186,7 @@ const ReportPDF = ({reportData,agents,reportFilters,payPeriods}) => (
         <Text style={{fontWeight: 'bold'}}>Transaction Details:</Text>
 
         <View style={styles.inline}>
-          <Table style={[styles.table,{width: '80%'}]}>
+          <Table style={[styles.table,{width: '90%'}]}>
               <TH>
                 {table_headers.map((header) => (
                   <TD key={header.idx} style={styles.td}>{header.name}</TD>
@@ -196,15 +201,15 @@ const ReportPDF = ({reportData,agents,reportFilters,payPeriods}) => (
               ))}
             </Table>
   
-          <View style={{width: '5'}}></View>
+          <View style={{width: '2%'}}></View>
       
-            <Table style={[styles.table,{width: '15%'}]}>
+            <Table style={[styles.table,{width: '8%'}]}>
               <TH>
                 <TD style={styles.td} key={null}>Bonus Pool</TD>
               </TH>
               {(reportData.filter(transaction => transaction.agent_id == agent.id) || []).map((data, idx) => (
                 <TR>
-                  <TD style={[styles.td, {color: 'black', backgroundColor: '#ffffff', fontWeight: 'normal'}]} key={idx}>test</TD>
+                  <TD style={[styles.td, {color: 'black', backgroundColor: '#ffffff', fontWeight: 'normal'}]} key={idx}>{(Math.round(((data.earned_amount * 0.10) + Number.EPSILON) * 100) / 100).toLocaleString('en-US')}</TD>
                 </TR>
               ))}
             </Table>
