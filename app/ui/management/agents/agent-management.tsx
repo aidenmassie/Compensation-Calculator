@@ -27,7 +27,7 @@ export default function AgentManagement() {
               ))}
             </tr>
           </thead>
-          <AgentsList />
+          {/* <AgentsList /> */}
         </table>
       </div>
     </div>

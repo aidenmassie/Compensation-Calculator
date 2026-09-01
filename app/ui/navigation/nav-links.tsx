@@ -7,12 +7,12 @@ import { usePathname } from 'next/navigation';
 import clsx from 'clsx';
 
 const links = [
-  {name: 'Management', href: '/compensation/management'},
-  {name: 'Dashboard', href: '/compensation/dashboard'},
-  {name: 'Reports', href: '/compensation/reports'},
-  {name: 'Bonus Pool', href: '/compensation/bonus-pool'},
-  {name: 'Payment Log', href: '/compensation/payment-log'},
-  {name: 'Reserve Payouts', href: '/compensation/reserve-payouts'},
+  {name: 'Management', href: '/compensation-calculator/management'},
+  {name: 'Dashboard', href: '/compensation-calculator/dashboard'},
+  {name: 'Reports', href: '/compensation-calculator/reports'},
+  {name: 'Bonus Pool', href: '/compensation-calculator/bonus-pool'},
+  {name: 'Payment Log', href: '/compensation-calculator/payment-log'},
+  {name: 'Reserve Payouts', href: '/compensation-calculator/reserve-payouts'},
 ];
 
 export default function NavLinks() {

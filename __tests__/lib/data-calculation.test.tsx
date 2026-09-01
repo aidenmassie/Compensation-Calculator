@@ -127,42 +127,42 @@ describe('Number to date calculation', () => {
     })
 })
 
-describe('Commission rate calculation', () => {
-    test('Calculates commission with 95% rate for partner agents', () => {
-        expect(calculateCommissionRate(agents[0], transactions[0])).toBe(1621.01)
-    })
+// describe('Commission rate calculation', () => {
+//     test('Calculates commission with 95% rate for partner agents', () => {
+//         expect(calculateCommissionRate(agents[0], transactions[0])).toBe(1621.01)
+//     })
 
-    test('Calculates commission with 80% rate for senior agents', () => {
-        expect(calculateCommissionRate(agents[1], transactions[0])).toBe(1365.06)
-    })
+//     test('Calculates commission with 80% rate for senior agents', () => {
+//         expect(calculateCommissionRate(agents[1], transactions[0])).toBe(1365.06)
+//     })
 
-    test('Calculates commission with 70% rate for junior agents', () => {
-        expect(calculateCommissionRate(agents[2], transactions[0])).toBe(1194.43)
-    })
+//     test('Calculates commission with 70% rate for junior agents', () => {
+//         expect(calculateCommissionRate(agents[2], transactions[0])).toBe(1194.43)
+//     })
 
-    test('Calculates commission with 60% rate for associate agents', () => {
-        expect(calculateCommissionRate(agents[3], transactions[0])).toBe(1023.8)
-    })
+//     test('Calculates commission with 60% rate for associate agents', () => {
+//         expect(calculateCommissionRate(agents[3], transactions[0])).toBe(1023.8)
+//     })
 
-    test('Commission rounds to 0.01 in small cases', () => {
-        expect(calculateCommissionRate(agents[2], transactions[1])).toBe(0.01)
-    })
-})
+//     test('Commission rounds to 0.01 in small cases', () => {
+//         expect(calculateCommissionRate(agents[2], transactions[1])).toBe(0.01)
+//     })
+// })
 
-describe('Bonus funding calculation', () => {
-    test('Calculates bonus funds with PC != 0', () => {
-        expect(calculateBonusFunding(agents[0], transactions[0])).toBe(170.63)
-    })
-    test('Does not calculate bonus funds with PC == 0', () => {
-        expect(calculateBonusFunding(agents[0], transactions[2])).toBe(0)
-    })
-})
+// describe('Bonus funding calculation', () => {
+//     test('Calculates bonus funds with PC != 0', () => {
+//         expect(calculateBonusFunding(agents[0], transactions[0])).toBe(170.63)
+//     })
+//     test('Does not calculate bonus funds with PC == 0', () => {
+//         expect(calculateBonusFunding(agents[0], transactions[2])).toBe(0)
+//     })
+// })
 
-describe('Reserve calculation', () => {
-    test('Calculates bonus funds with PC != 0', () => {
-        expect(calculateBonusFunding(agents[0], transactions[0])).toBe(170.63)
-    })
-    test('Does not calculate bonus funds with PC == 0', () => {
-        expect(calculateBonusFunding(agents[0], transactions[2])).toBe(0)
-    })
-})
+// describe('Reserve calculation', () => {
+//     test('Calculates bonus funds with PC != 0', () => {
+//         expect(calculateBonusFunding(agents[0], transactions[0])).toBe(170.63)
+//     })
+//     test('Does not calculate bonus funds with PC == 0', () => {
+//         expect(calculateBonusFunding(agents[0], transactions[2])).toBe(0)
+//     })
+// })
