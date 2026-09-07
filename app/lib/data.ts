@@ -1,6 +1,6 @@
 import postgres from 'postgres';
 import {
-  Agents,Payments,PaymentsTable,PayPeriods,Transactions
+  Agents,Payments,PayPeriods,Transactions
 } from '@/app/lib/definitions';
 
 const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require' });
@@ -42,6 +42,35 @@ export async function fetchSortedActiveAgents() {
   } catch (error) {
     console.error('Database Error:', error);
     throw new Error('Failed to fetch agent data.');
+  }
+}
+
+export async function fetchQualifyingAgents() {
+  try {
+    const data = await sql<Agents[]>`
+      SELECT * FROM agents
+      WHERE status LIKE '%Active%'
+      AND
+      (tier LIKE '%Junior%' OR tier LIKE '%Senior%')
+    `;
+    return data;
+  } catch (error) {
+    console.error('Database Error:', error);
+    throw new Error('Failed to fetch agent data.');
+  }
+}
+
+export async function fetchSummedYTD(year: number) {
+  try {
+    const data = await sql`
+      SELECT SUM(earned_amount)
+      FROM transactions
+      WHERE ${year} LIKE EXTRACT(YEAR FROM post_date)
+    `;
+    return data;
+  } catch (error) {
+    console.error('Database Error:', error);
+    throw new Error('Failed to fetch transaction data.');
   }
 }
 
@@ -101,7 +130,7 @@ export async function fetchPaymentById(id: string) {
 
 export async function fetchPayments() {
   try {
-    const data = await sql<PaymentsTable[]>`
+    const data = await sql<Payments[]>`
       SELECT
         payments.id,
         payments."agentId",
@@ -140,4 +169,14 @@ export async function fetchTransactions() {
     console.error('Database Error:', error);
     throw new Error('Failed to fetch transactions data.');
   }
-} 
+}
+
+export async function fetchBonusQualifers() {
+  try {
+    const data = await sql<Agents[]>`SELECT * FROM bonus_qualifiers`;
+    return data;
+  } catch (error) {
+    console.error('Database Error:', error);
+    throw new Error('Failed to fetch bonus qualifier data.');
+  }
+}

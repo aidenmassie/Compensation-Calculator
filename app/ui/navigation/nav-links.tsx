@@ -23,20 +23,19 @@ export default function NavLinks() {
       {links.map((link) => {
         return (
           <Link
-              key={link.name}
-              href={link.href}
-              className={clsx(
-                "px-4 py-2 rounded",
-                {
-                    'bg-indigo-700': pathname === link.href,
-                },
-              )}
+            key={link.name}
+            href={link.href}
+            className={clsx(
+              'px-4 py-2 rounded hover:bg-[#101b30]',
+              {
+                'bg-[#101b30] font-bold': pathname === link.href,
+              },
+            )}
           >
           <p className="hidden md:block">{link.name}</p>
           </Link>
         );
       })}
-
     </>
   );
 }

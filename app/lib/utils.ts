@@ -265,3 +265,39 @@ export function generateReport (reportFilters, transactions, payPeriods)
 
   return filtered
 }
+
+export const createBonusDistribution = (
+    agents: Array<Agents>,
+    transactions: Array<Transactions>,
+    qualifier_pc: number
+  ) => {
+    agents = agents.filter((agent) => agent.tier == 'Junior' || agent.tier == 'Senior');
+
+    var bonus_pool = 0;
+    var qualifying_pc = 0;
+    var distribution = Array();
+
+    for (let index = 0; index < agents.length; index++) {
+      qualifying_pc += agents[index].qtd_PC >= qualifier_pc ? agents[index].qtd_PC : 0.00
+
+      const agent_transactions = transactions.filter((transaction) => transaction.agent_id == agents[index].id)
+      var total_earned_amount = 0
+      for (let index = 0; index < agent_transactions.length; index++) {
+        total_earned_amount += agent_transactions[index].earned_amount
+      }
+      bonus_pool += Math.round(((total_earned_amount * 0.10) + Number.EPSILON) * 100) / 100
+    }
+
+    for (let index = 0; index < agents.length; index++) {
+      const percentage = Math.round(((agents[index].qtd_PC / qualifying_pc) + Number.EPSILON) * 1000) / 1000
+
+      distribution.push(
+        {
+          id: agents[index].id,
+          share: agents[index].qtd_PC >= qualifier_pc ? Math.round(((percentage * bonus_pool) + Number.EPSILON) * 100) / 100 : 0.00,
+        }
+      );
+    }
+
+    return distribution;
+};

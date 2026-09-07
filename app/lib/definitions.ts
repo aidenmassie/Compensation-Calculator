@@ -61,3 +61,10 @@ export type Transactions = {
   business: string;
   trade_rep: string;
 };
+
+export type Bonus_Qualifers = {
+  id: string;
+  quarter: number;
+  year: number;
+  qualifer_pc: number;
+}
