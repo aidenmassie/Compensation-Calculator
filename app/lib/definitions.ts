@@ -62,7 +62,7 @@ export type Transactions = {
   trade_rep: string;
 };
 
-export type Bonus_Qualifers = {
+export type BonusQualifers = {
   id: string;
   quarter: number;
   year: number;
