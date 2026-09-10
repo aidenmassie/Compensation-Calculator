@@ -1,6 +1,6 @@
 import postgres from 'postgres';
 import {
-  Agents,Payments,PayPeriods,Transactions
+  Agents,BonusQualifers,Payments,PayPeriods,Transactions
 } from '@/app/lib/definitions';
 
 const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require' });
@@ -63,9 +63,9 @@ export async function fetchQualifyingAgents() {
 export async function fetchSummedYTD(year: number) {
   try {
     const data = await sql`
-      SELECT SUM(earned_amount)
+      SELECT SUM(earned_amount) AS SUM
       FROM transactions
-      WHERE ${year} LIKE EXTRACT(YEAR FROM post_date)
+      WHERE ${year} = EXTRACT(YEAR FROM post_date)
     `;
     return data;
   } catch (error) {
@@ -173,7 +173,7 @@ export async function fetchTransactions() {
 
 export async function fetchBonusQualifers() {
   try {
-    const data = await sql<Agents[]>`SELECT * FROM bonus_qualifiers`;
+    const data = await sql<BonusQualifers[]>`SELECT * FROM bonus_qualifiers`;
     return data;
   } catch (error) {
     console.error('Database Error:', error);

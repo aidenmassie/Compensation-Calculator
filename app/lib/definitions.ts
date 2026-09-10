@@ -66,5 +66,5 @@ export type BonusQualifers = {
   id: string;
   quarter: number;
   year: number;
-  qualifer_pc: number;
+  qualifier_pc: number;
 }

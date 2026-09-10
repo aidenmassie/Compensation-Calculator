@@ -1,25 +1,18 @@
-'use client'
-
-import { fetchBonusQualifers } from '@/app/lib/data';
-
+import { CreateBonusQualifier, DeleteBonusQualifier } from '../buttons';
 // A component for management bonus pool qualifiers.
 
 
-export default function BonusPoolManagement({ bonus_qualifiers }: { bonus_qualifiers: Array<any>}) {
+export default function BonusPoolManagement({ bonus_qualifiers }: { bonus_qualifiers : any }) {
 
     return (
         <>
             <div className="bg-[#faf3ea] rounded-lg shadow p-6">
                 <div className="flex justify-between items-center mb-6">
                     <h2 className="text-2xl font-bold">Quarterly Bonus Pool Management</h2>
-                    <button
-                        className="bg-[#4a6c93] text-white px-4 py-2 rounded hover:bg-indigo-700"
-                    >
-                        Set Qualifier
-                    </button>
+                    <CreateBonusQualifier />
                 </div>
 
-                {bonus_qualifiers.length > 0
+            {bonus_qualifiers.length > 0
                 ? 
                 (
                 <div className="mb-6">
@@ -27,16 +20,9 @@ export default function BonusPoolManagement({ bonus_qualifiers }: { bonus_qualif
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                         {bonus_qualifiers.map((qualifier, idx) => (
                             <div key={idx} className='bg-blue-50 border border-blue-200 rounded-lg p-4 relative group'>
-                                <button
-                                    onClick={() => {(1)}}
-                                    className="absolute top-2 right-2 text-red-500 hover:text-red-700 opacity-0 group-hover:opacity-100 transition-opacity"
-                                >
-                                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                                    </svg>
-                                </button>
+                                <DeleteBonusQualifier id={qualifier.id} />
                                 <div className="font-semibold text-lg">Q{qualifier.quarter} {qualifier.year}</div>
-                                <div className="text-2xl font-bold text-blue-600">{qualifier.qualifier_pc.toLocaleString()} PC</div>
+                                <div className="text-2xl font-bold text-blue-600">{qualifier.qualifier_pc} PC</div>
                                 <div className="text-xs text-gray-600 mt-1">Minimum to qualify</div>
                             </div>
                         ))}
@@ -46,7 +32,7 @@ export default function BonusPoolManagement({ bonus_qualifiers }: { bonus_qualif
                 <div className='text-center'>
                     <p className='text-gray-600 text-lg italic'>No bonus qualifiers.</p>
                 </div>
-                }
+            }
 
                 <div className="bg-[#faf3ea] rounded-lg p-4">
                     <h3 className="font-semibold mb-3">View Bonus Pool Status:</h3>
@@ -65,9 +51,7 @@ export default function BonusPoolManagement({ bonus_qualifiers }: { bonus_qualif
                             </select>
                         </div>
                     </div>
-                    <button
-                            className="mt-4 bg-[#101b30] text-white px-6 py-2 rounded hover:bg-green-700"
-                        >
+                    <button className='mt-4 bg-[#101b30] text-white px-6 py-2 rounded hover:bg-green-700'>
                         Calculate Bonus Distribution
                     </button>
                 </div>

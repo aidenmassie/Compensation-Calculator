@@ -1,18 +1,11 @@
 // A component for management bonus pool qualifiers.
 
-import { fetchQualifyingAgents, fetchBonusQualifers, fetchSummedYTD } from '@/app/lib/data';
-
-export default async function Grid() {
-    const year = new Date().getFullYear()
-
-    const bonus_qualifiers = await fetchBonusQualifers()
-    const qualifying_agents = await fetchQualifyingAgents()
-    const YTD = await fetchSummedYTD(year)
+export default function Grid({ bonus_qualifiers, qualifying_agents, YTD }: { bonus_qualifiers : any, qualifying_agents : any, YTD : any }) {
 
     const stats = [
         { name: 'Bonus-Eligible Agents', value: `${qualifying_agents.length} Junior & Senior Agents`},
         { name: 'Configured Quarters', value: `${bonus_qualifiers.length} Quarters`},
-        { name: 'YTD Bonus Pool', value: `$${YTD}`},
+        { name: 'YTD Bonus Pool', value: `$${YTD[0].sum}`},
     ];
 
     return (

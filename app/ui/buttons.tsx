@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-import { deletePayment } from '@/app/lib/actions';
+import { deletePayment, deleteBonusQualifier } from '@/app/lib/actions';
 
 export function CreateAgent() {
   return (
@@ -24,12 +24,36 @@ export function CreatePayment() {
   );
 }
 
+export function CreateBonusQualifier() {
+  return (
+    <Link
+      href='/compensation-calculator/bonus-pool/create/'
+      className='bg-[#4a6c93] text-white px-4 py-2 rounded hover:bg-indigo-700'
+    >
+      <span>Set Qualifier</span>
+    </Link>
+  );
+}
+
 export function DeletePayment({ id } : { id: string}) {
   const deletePaymentWithId = deletePayment.bind(null, id);
   return (
     <form action={deletePaymentWithId}>
       <button type="submit" className="text-red-600 hover:text-red-800 font-semibold text-sm">
         Delete
+      </button>
+    </form>
+  );
+}
+
+export function DeleteBonusQualifier({ id } : { id: string}) {
+  const deleteBonusQualifierWithId = deleteBonusQualifier.bind(null, id);
+  return (
+    <form action={deleteBonusQualifierWithId}>
+      <button type="submit" className="absolute top-2 right-2 text-red-500 hover:text-red-700 opacity-0 group-hover:opacity-100 transition-opacity">
+        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+        </svg>
       </button>
     </form>
   );
