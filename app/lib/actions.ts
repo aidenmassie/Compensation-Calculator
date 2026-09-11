@@ -312,8 +312,8 @@ export async function createTransaction(id: string, formData) {
   const client_id = formData[0];
   const trade_rep = formData[3];
   const transaction_type = formData[4];
-  const trade_date = formData[5].toISOString().split('T')[0]
-  const post_date = formData[6].toISOString().split('T')[0]
+  const trade_date = formData[5];
+  const post_date = formData[6];
   const description = formData[8]
   const business = formData[9]
   const gdc = formData[11]
@@ -334,7 +334,7 @@ export async function createTransaction(id: string, formData) {
     };
   }
 
-  revalidatePath('/compensation/dashboard');
+  revalidatePath('/compensation-calculator/dashboard');
   // redirect('/compensation/management');
 }
 

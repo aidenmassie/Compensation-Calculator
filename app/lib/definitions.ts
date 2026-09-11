@@ -10,29 +10,18 @@ export type Agents = {
   id: string;
   name: string;
   tier: string;
-  reserve_balance: number;
-  ytd_PC: number;
-  qtd_PC: number;
   hire_date: Date;
   status: string;
   termination_date: Date | null;
-  first_reserve_payment: number;
-  first_reserve_payout_paid: boolean;
-  first_reserve_payout_date: Date | null;
-  second_reserve_payment: number;
-  second_reserve_payout_paid: boolean;
-  second_reserve_payout_date: Date | null;
 };
 
 export type Payments = {
   id: string;
   agent_id: string;
-  name: string;
   pay_period_id: string | null;
-  pay_period_label: string | null;
   amount: number;
-  payment_date: Date;
-  payment_method: 'Direct Deposit' | 'Check' | 'Wire Transfer' | 'Cash' | 'Other';
+  date: Date;
+  method: 'Direct Deposit' | 'Check' | 'Wire Transfer' | 'Cash' | 'Other';
   notes: string | null;
 };
 
@@ -62,9 +51,17 @@ export type Transactions = {
   trade_rep: string;
 };
 
+export type ReserveBalances = {
+  id: string;
+  agent_id: string;
+  balance: number;
+  first_payout_date: Date | null;
+  second_payout_date: Date | null;
+}
+
 export type BonusQualifers = {
   id: string;
   quarter: number;
   year: number;
   qualifier_pc: number;
-}
+};

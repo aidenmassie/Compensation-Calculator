@@ -2,7 +2,20 @@
 import postgres from 'postgres';
 import { Agents, PayPeriods, Transactions } from '@/app/lib/definitions';
 
-export default async function DataOverview({agents, payPeriods, transactions} : {agents: postgres.RowList<Agents[]>, payPeriods: postgres.RowList<PayPeriods[]>, transactions: postgres.RowList<Transactions[]>}) {
+export default async function DataOverview(
+    {
+        agents, 
+        payPeriods, 
+        transactions
+    } 
+    : 
+    {
+        agents: postgres.RowList<Agents[]>, 
+        payPeriods: postgres.RowList<PayPeriods[]>, 
+        transactions: postgres.RowList<Transactions[]>
+    }) 
+    {
+
     return (
         <div className="bg-blue-50 rounded-lg shadow p-6">
             <h3 className="text-lg font-bold mb-4">Current Data Overview</h3>

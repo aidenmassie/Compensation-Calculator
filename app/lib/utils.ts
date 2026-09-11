@@ -38,8 +38,7 @@ export const getAgentRate = (
 export const convertNumberToDate = (
   number: number,
 ) => {
-  var date = new Date('1-1-1970');
-
+  var date = new Date(1899, 12, 30);
   date.setDate(date.getDate() + number);
 
   return date;

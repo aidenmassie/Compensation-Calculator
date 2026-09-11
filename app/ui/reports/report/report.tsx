@@ -5,7 +5,10 @@ import {Table, TR, TH, TD} from '@ag-media/react-pdf-table';
 
 import { formatDateToLocal, calculateCommissionRate, calculateBonusFunding, calculateReserve,
   calculateTotalPAC, calculateTotalPC, calculateTotalCommission, calculateTotalBonus, calculateTotalReserve, calculateNetPay, 
-  getAgentRate, getStartDate} from '@/app/lib/utils';
+  getAgentRate, convertNumberToDate} from '@/app/lib/utils';
+import postgres from 'postgres';
+import { Agents, PayPeriods, Transactions } from '@/app/lib/definitions';
+
 
 const attributes1 = (agent) => [
   { idx: 1, name: 'Agent Name', value: `${agent.name}`},
@@ -19,9 +22,9 @@ const attributes2 = (agent) => [
  ]
 
 const attributes3 = (reportFilters,payPeriods) => [
-  { idx: 1, name: 'Start', value: `${reportFilters.selectedPayPeriods ? (payPeriods.filter(payPeriod => payPeriod.id == reportFilters.selectedPayPeriods[0]))[0].startDate.toLocaleDateString() : 'N/A'}`},
-  { idx: 2, name: 'End', value: `${reportFilters.selectedPayPeriods ? (payPeriods.filter(payPeriod => payPeriod.id == reportFilters.selectedPayPeriods[0]))[0].endDate.toLocaleDateString() : 'N/A'}`},
-  { idx: 3, name: 'Paydate', value: `${reportFilters.selectedPayPeriods ? (payPeriods.filter(payPeriod => payPeriod.id == reportFilters.selectedPayPeriods[0]))[0].payDate.toLocaleDateString() : 'N/A'}`},
+  { idx: 1, name: 'Start', value: `${reportFilters.selectedPayPeriods ? payPeriods.filter(payPeriod => reportFilters.selectedPayPeriods.includes(payPeriod.id))[0].startDate.toLocaleDateString() : 'N/A'}`},
+  { idx: 2, name: 'End', value: `${reportFilters.selectedPayPeriods ? payPeriods.filter(payPeriod => reportFilters.selectedPayPeriods.includes(payPeriod.id))[0].endDate.toLocaleDateString() : 'N/A'}`},
+  { idx: 3, name: 'Paydate', value: `${reportFilters.selectedPayPeriods ? payPeriods.filter(payPeriod => reportFilters.selectedPayPeriods.includes(payPeriod.id))[0].payDate.toLocaleDateString() : 'N/A'}`},
 ]
 
 const table_headers = [
@@ -43,8 +46,8 @@ const table_cells = (data,agent) => [
   { idx: 1, value: `${data.client_id}`},
   { idx: 2, value: `${agent.name}`},
   { idx: 3, value: `${data.trade_rep}`},
-  { idx: 4, value: `${data.trade_date.toLocaleDateString()}`},
-  { idx: 5, value: `${data.post_date.toLocaleDateString()}`},
+  { idx: 4, value: `${convertNumberToDate(data.trade_date).toLocaleDateString()}`},
+  { idx: 5, value: `${convertNumberToDate(data.post_date).toLocaleDateString()}`},
   { idx: 6, value: `${data.description}`},
   { idx: 7, value: `${data.business}`},
   { idx: 8, value: `$${Number(data.gdc).toLocaleString('en-US')}`},
@@ -94,6 +97,12 @@ const payments2 = (agent, reportData) => [
   { idx: 2, text: 'Total Item Policy Credit for Commission Period', value: `${Math.round(((reportData.filter(
     transaction => transaction.agent_id == agent.id) || []).reduce(
       (accum, item) => Number(accum) + Number(item.policy_credit), 0) + Number.EPSILON) * 100) / 100}`},
+]
+
+const bonus_pool = [
+  {
+    idx: 1
+  }
 ]
 
 Font.registerHyphenationCallback((word) => [word]);
@@ -147,7 +156,22 @@ const styles = StyleSheet.create({
   }
 });
 
-const ReportPDF = ({reportData,agents,reportFilters,payPeriods}) => (
+const ReportPDF = (
+  {
+    reportData,
+    agents,
+    reportFilters,
+    payPeriods
+  }
+  :
+  {
+    reportData: postgres.RowList<Transactions[]>,
+    agents: postgres.RowList<Agents[]>,
+    reportFilters: any,
+    payPeriods: postgres.RowList<PayPeriods[]>,
+  }
+  ) => (
+
   <Document>
     {((reportFilters.agentId == 'all' ? agents : agents.filter(agent => agent.id == reportFilters.agentId)) || []).map((agent) => (
       <Page size="A4" orientation="landscape" style={styles.page}>

@@ -1,8 +1,24 @@
-import { CreateBonusQualifier, DeleteBonusQualifier } from '../buttons';
+'use client'
+
 // A component for management bonus pool qualifiers.
 
+import Link from 'next/link';
+import { CreateBonusQualifier, DeleteBonusQualifier } from '../buttons';
+import postgres from 'postgres';
+import { BonusQualifers } from '@/app/lib/definitions';
+import { useState } from 'react';
 
-export default function BonusPoolManagement({ bonus_qualifiers }: { bonus_qualifiers : any }) {
+export default function BonusPoolManagement(
+    { 
+        bonus_qualifiers 
+    }
+    : 
+    { 
+        bonus_qualifiers : postgres.RowList<BonusQualifers[]> 
+    }
+    ) {
+
+    const [qualifier_id, setQualifierId] = useState('');
 
     return (
         <>
@@ -38,22 +54,33 @@ export default function BonusPoolManagement({ bonus_qualifiers }: { bonus_qualif
                     <h3 className="font-semibold mb-3">View Bonus Pool Status:</h3>
                     <div className="grid grid-cols-2 gap-4">
                         <div>
-                            <label className="block text-sm font-medium mb-1">Year</label>
-                            <input type='text' className="bg-white w-full border rounded px-3 py-2" id="bonus-year"></input>
-                        </div>
-                        <div>
                             <label className=" block text-sm font-medium mb-1">Quarter</label>
-                            <select className="bg-white w-full border rounded px-3 py-2" id="bonus-quarter">
-                                <option value="1">Q1 (Jan - Mar)</option>
-                                <option value="2">Q2 (Apr - Jun)</option>
-                                <option value="3">Q3 (Jul - Sep)</option>
-                                <option value="4">Q4 (Oct - Dec)</option>
+                            <select 
+                                className="bg-white w-full border rounded px-3 py-2"
+                                onChange={(e) => {
+                                    setQualifierId(e.target.value)
+                                }}
+                            >
+                                <option value="">Select Quarter</option>
+                                {bonus_qualifiers.map((qualifier, idx) => (
+                                    <option key={idx} value={qualifier.id}>Q{qualifier.quarter} {qualifier.year}</option>
+                                ))}
                             </select>
                         </div>
                     </div>
-                    <button className='mt-4 bg-[#101b30] text-white px-6 py-2 rounded hover:bg-green-700'>
-                        Calculate Bonus Distribution
-                    </button>
+                    { qualifier_id == ''
+                        ?
+                        <span className='mt-4 bg-black text-white px-6 py-2 rounded'>
+                            Calculate Bonus Distribution
+                        </span>
+                        :
+                        <Link
+                            href={`/compensation-calculator/bonus-pool/${qualifier_id}/view/`}
+                            className='mt-4 bg-[#101b30] text-white px-6 py-2 rounded hover:bg-green-700'
+                        >
+                            Calculate Bonus Distribution
+                        </Link>
+                    }
                 </div>
             </div>
         </>

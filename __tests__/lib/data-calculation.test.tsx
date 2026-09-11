@@ -123,7 +123,8 @@ const agents = [
 
 describe('Number to date calculation', () => {
     test('Converts a number to a date', () => {
-        expect(convertNumberToDate(20621)).toStrictEqual(new Date("6-17-26"))
+        expect(convertNumberToDate(44948)).toStrictEqual(new Date(2023, 1, 22))
+        expect(convertNumberToDate(44134)).toStrictEqual(new Date(2020, 10, 30))
     })
 })
 

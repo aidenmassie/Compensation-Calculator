@@ -1,6 +1,21 @@
 // A component for management bonus pool qualifiers.
 
-export default function Grid({ bonus_qualifiers, qualifying_agents, YTD }: { bonus_qualifiers : any, qualifying_agents : any, YTD : any }) {
+import postgres from 'postgres';
+import { BonusQualifers, Agents } from '@/app/lib/definitions';
+
+export default function Grid(
+    { 
+        bonus_qualifiers, 
+        qualifying_agents, 
+        YTD 
+    }
+    : 
+    { 
+        bonus_qualifiers : postgres.RowList<BonusQualifers[]>, 
+        qualifying_agents : postgres.RowList<Agents[]>, 
+        YTD : postgres.RowList<postgres.Row[]> 
+    }
+    ) {
 
     const stats = [
         { name: 'Bonus-Eligible Agents', value: `${qualifying_agents.length} Junior & Senior Agents`},

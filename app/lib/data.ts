@@ -102,6 +102,29 @@ export async function fetchAgentById(id: string) {
   }
 }
 
+export async function fetchBonusQualifierById(id: string) {
+  try {
+    const data = await sql<BonusQualifers[]>`
+      SELECT
+        bonus_qualifiers.id,
+        bonus_qualifiers.quarter,
+        bonus_qualifiers.year,
+        bonus_qualifiers.qualifier_pc
+      FROM bonus_qualifiers
+      WHERE bonus_qualifiers.id = ${id};
+    `;
+
+    const agent = data.map((agent) => ({
+      ...agent,
+    }));
+
+    return agent[0];
+  } catch (error) {
+    console.error('Database Error:', error);
+    throw new Error('Failed to fetch agent.');
+  }
+}
+
 export async function fetchPaymentById(id: string) {
   try {
     const data = await sql<Payments[]>`
@@ -164,6 +187,58 @@ export async function fetchPayPeriods() {
 export async function fetchTransactions() {
   try {
     const data = await sql<Transactions[]>`SELECT * FROM transactions`;
+    return data;
+  } catch (error) {
+    console.error('Database Error:', error);
+    throw new Error('Failed to fetch transactions data.');
+  }
+}
+
+export async function fetchQuarterlyTransactions(bonus_qualifier: BonusQualifers) {
+  const start_date = new Date()
+  const end_date = new Date()
+
+  start_date.setFullYear(bonus_qualifier.year)
+  end_date.setFullYear(bonus_qualifier.year)
+  console.log(bonus_qualifier.quarter)
+
+  switch (bonus_qualifier.quarter) {
+    case 4:
+      start_date.setMonth(9)
+      start_date.setDate(1)
+
+      end_date.setMonth(11)
+      end_date.setDate(31)
+      break
+    case 3:
+      start_date.setMonth(6)
+      start_date.setDate(1)
+
+      end_date.setMonth(8)
+      end_date.setDate(31)
+      break
+    case 2:
+      start_date.setMonth(3)
+      start_date.setDate(1)
+
+      end_date.setMonth(5)
+      end_date.setDate(30)
+      break
+    default:
+      start_date.setMonth(0)
+      start_date.setDate(1)
+
+      end_date.setMonth(2)
+      end_date.setDate(31)
+      break
+  } 
+
+  console.log(start_date)
+  console.log(end_date)
+  try {
+    const data = await sql<Transactions[]>`
+    SELECT * FROM transactions
+    WHERE post_date BETWEEN ${start_date} AND ${end_date}`;
     return data;
   } catch (error) {
     console.error('Database Error:', error);
