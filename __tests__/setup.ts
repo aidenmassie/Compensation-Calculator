@@ -6,25 +6,25 @@ export const mock_bonus_qualifiers = [
         id: 'A',
         quarter: 1,
         year: 2026,
-        qualifer_pc: 20000
+        qualifier_pc: 20000
     },
     {
         id: 'B',
         quarter: 2,
         year: 2026,
-        qualifer_pc: 25000
+        qualifier_pc: 25000
     },
     {
         id: 'C',
         quarter: 3,
         year: 2026,
-        qualifer_pc: 22000
+        qualifier_pc: 22000
     },
     {
         id: 'D',
         quarter: 4,
         year: 2026,
-        qualifer_pc: 18000
+        qualifier_pc: 18000
     },
 ]
 

@@ -8,36 +8,41 @@ import { render, screen } from '@testing-library/react'
 import CreateForm from '../../app/ui/bonus-pool/create-form'
 import { mock_bonus_qualifiers } from '../setup'
 
-vi.mock('../../app/lib/data', () => ({
-    fetchBonusQualifers: () => Promise.resolve([
-        {
-            id: 'A',
-            quarter: 1,
-            year: 2026,
-            qualifer_pc: 20000
-        },
-        {
-            id: 'B',
-            quarter: 2,
-            year: 2026,
-            qualifer_pc: 25000
-        },
-        {
-            id: 'C',
-            quarter: 3,
-            year: 2026,
-            qualifer_pc: 22000
-        },
-        {
-            id: 'D',
-            quarter: 4,
-            year: 2026,
-            qualifer_pc: 18000
-        },
-    ]),
+import { CreateBonusQualifier, BonusQualifierState } from '@/app/lib/actions'
+
+vi.mock('../../app/lib/actions', () => ({
+    createBonusQualifier: (prevState: BonusQualifierState,  formData: formData) => {
+        const validatedFields = CreateBonusQualifier.safeParse({
+            quarter: formData.get('quarter'),
+            year: formData.get('year'),
+            qualifier_pc: formData.get('qualifier_pc')
+        });
+
+        if (!validatedFields.success) {
+            return {
+            errors: validatedFields.error.flatten().fieldErrors,
+            message: 'Missing Fields. Failed to Create Bonus Qualifier.',
+            };
+        }
+
+        const { quarter, year, qualifier_pc } = validatedFields.data;
+
+        mock_bonus_qualifiers.push(
+            {
+                id: '1',
+                quarter: quarter,
+                year: year,
+                qualifier_pc: qualifier_pc,
+            }
+        )
+    },
 }));
 
 describe('Shows header information', () => {
+    test('Bonus pool management displays correct header information', async () => {
+        render(<CreateForm />)
+        expect(screen.getByText('Create Bonus Qualifier')).toBeDefined()
+    })
     test('Bonus pool management displays correct header information', async () => {
         render(<CreateForm />)
         expect(screen.getByText('Create Bonus Qualifier')).toBeDefined()

@@ -7,7 +7,7 @@ export default async function Page() {
     
     const bonus_qualifiers = await fetchBonusQualifers()
     const qualifying_agents = await fetchQualifyingAgents()
-    const YTD = await fetchSummedYTD(year)
+    const YTD = [ { sum: 0} ]
 
     return (
         <div className="container mx-auto p-6">

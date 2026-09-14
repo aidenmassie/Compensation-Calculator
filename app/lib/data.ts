@@ -200,7 +200,6 @@ export async function fetchQuarterlyTransactions(bonus_qualifier: BonusQualifers
 
   start_date.setFullYear(bonus_qualifier.year)
   end_date.setFullYear(bonus_qualifier.year)
-  console.log(bonus_qualifier.quarter)
 
   switch (bonus_qualifier.quarter) {
     case 4:
@@ -233,8 +232,6 @@ export async function fetchQuarterlyTransactions(bonus_qualifier: BonusQualifers
       break
   } 
 
-  console.log(start_date)
-  console.log(end_date)
   try {
     const data = await sql<Transactions[]>`
     SELECT * FROM transactions
