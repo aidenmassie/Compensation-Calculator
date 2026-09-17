@@ -1,19 +1,21 @@
-import DataManagement from "@/app/ui/management/data/data-management";
-import AgentManagement from "@/app/ui/management/agents/agent-management";
-import ReportManagement from "@/app/ui/management/reports/report-management";
+import DataManagement from "@/app/ui/management/data-management";
+import AgentManagement from "@/app/ui/management/agent-management";
+import ReportManagement from "@/app/ui/management/report-management";
 
-import { fetchPayPeriods } from "@/app/lib/data";
+import { fetchActiveAgents, fetchPayPeriods, fetchTransactions } from "@/app/lib/data";
 
 // Returns a page providing management options for report and agent data.
 export default async function Page() {
+  const agents = await fetchActiveAgents()
   const payPeriods = await fetchPayPeriods()
+  const transactions = await fetchTransactions()
 
   return (
     <div className="container mx-auto p-6 space-y-6">
       <h2 className="text-3xl font-bold text-gray-800">Management</h2>
       <ReportManagement payPeriods={payPeriods}/>
-      <AgentManagement/>
-      <DataManagement/>
+      <AgentManagement agents={agents}/>
+      <DataManagement agents={agents} payPeriods={payPeriods} transactions={transactions}/>
     </div>
   )
 }

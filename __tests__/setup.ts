@@ -47,6 +47,25 @@ export const mock_agents = [
     },
 ]
 
+export const mock_pay_periods = [
+    {
+        id: 'A000',
+        start_date: new Date(2026, 0, 1),
+        end_date: new Date(2026, 0, 7),
+        pay_date: new Date(2026, 0, 8),
+        label: 'A',
+        creation_date: new Date(2026, 1, 1),
+    },
+    {
+        id: 'B000',
+        start_date: new Date(2026, 0, 8),
+        end_date: new Date(2026, 0, 14),
+        pay_date: new Date(2026, 0, 15),
+        label: 'B',
+        creation_date: new Date(2026, 1, 1),
+    },
+]
+
 export const mock_YTD = [
     {
         sum: 20000

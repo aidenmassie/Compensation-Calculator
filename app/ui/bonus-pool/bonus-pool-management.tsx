@@ -12,10 +12,10 @@ export default function BonusPoolManagement(
     {
         bonus_qualifiers
     }
-        :
-        {
-            bonus_qualifiers: postgres.RowList<BonusQualifers[]>
-        }
+    :
+    {
+        bonus_qualifiers: postgres.RowList<BonusQualifers[]>
+    }
 ) {
 
     const [qualifier_id, setQualifierId] = useState('');

@@ -176,7 +176,7 @@ export async function fetchPayments() {
 
 export async function fetchPayPeriods() {
   try {
-    const data = await sql<PayPeriods[]>`SELECT * FROM "payPeriods"`;
+    const data = await sql<PayPeriods[]>`SELECT * FROM "pay_periods"`;
     return data;
   } catch (error) {
     console.error('Database Error:', error);
