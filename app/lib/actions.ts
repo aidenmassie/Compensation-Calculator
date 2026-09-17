@@ -135,7 +135,6 @@ export async function createAgent(prevState: AgentState, formData: FormData) {
   const validatedFields = CreateAgent.safeParse({
     name: formData.get('name'),
     tier: formData.get('tier'),
-    reserveBalance: formData.get('reserveBalance'),
     hireDate: formData.get('hireDate'),
   });
 
@@ -146,13 +145,12 @@ export async function createAgent(prevState: AgentState, formData: FormData) {
     };
   }
 
-  const { name, tier, reserveBalance, hireDate } = validatedFields.data;
-  const reservePayment = reserveBalance * 0.5;
+  const { name, tier, hireDate } = validatedFields.data;
 
   try {
     await sql`
-      INSERT INTO agents (name, tier, "hireDate", "reserveBalance", "firstReservePayment", "secondReservePayment")
-      VALUES (${name}, ${tier}, ${hireDate}, ${reserveBalance}, ${reservePayment}, ${reservePayment})
+      INSERT INTO agents (name, tier, hire_date)
+      VALUES (${name}, ${tier}, ${hireDate})
       `;
   } catch (error) {
     return {
@@ -186,7 +184,7 @@ export async function updateAgent(id: string, prevState: AgentState, formData: F
   try {
     await sql`
       UPDATE agents
-      SET name = ${name}, tier = ${tier}, "reserveBalance" = ${reserveBalance}, "hireDate" = ${hireDate}, status = ${status}, "terminationDate" = ${terminationDate}
+      SET name = ${name}, tier = ${tier}, hire_date = ${hireDate}, status = ${status}, termination_date = ${terminationDate}
       WHERE id = ${id}
     `;
   } catch (error) {
@@ -251,7 +249,7 @@ export async function createPayment(prevState: PaymentState, formData: FormData)
 
   try {
     await sql`
-      INSERT INTO payments ("agentId", "payPeriodId", amount, "paymentDate", "paymentMethod", notes)
+      INSERT INTO payments (agent_id, pay_period_id, amount, payment_date, payment_method, notes)
       VALUES (${agentId}, ${payId}, ${amount}, ${date}, ${paymentMethod}, ${payNotes})
       `;
   } catch (error) {
@@ -293,7 +291,7 @@ export async function updatePayment(id: string, prevState: PaymentState, formDat
   try {
     await sql`
       UPDATE payments
-      SET amount = ${amount}, "paymentMethod" = ${paymentMethod}, notes = ${notes}
+      SET amount = ${amount}, payment_method = ${paymentMethod}, notes = ${notes}
       WHERE id = ${id}
     `;
   } catch (error) {

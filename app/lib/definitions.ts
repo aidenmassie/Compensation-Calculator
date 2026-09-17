@@ -8,6 +8,7 @@ export type Users = {
 
 export type Agents = {
   id: string;
+  agent_id: string;
   name: string;
   tier: string;
   hire_date: Date;
@@ -55,6 +56,19 @@ export type ReserveBalances = {
   id: string;
   agent_id: string;
   balance: number;
+  payout: number;
+  first_payout_date: Date | null;
+  second_payout_date: Date | null;
+}
+
+export type ReserveBalancesTable = {
+  id: string;
+  agent_id: string;
+  name: string;
+  tier: string;
+  termination_date: Date;
+  balance: number;
+  payout: number;
   first_payout_date: Date | null;
   second_payout_date: Date | null;
 }

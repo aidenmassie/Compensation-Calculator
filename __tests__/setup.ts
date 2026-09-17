@@ -33,7 +33,7 @@ export const mock_agents = [
         id: 'A001',
         name: 'Agent 1',
         tier: 'Senior',
-        hire_date: new Date("2026-01-01"),
+        hire_date: new Date('2026-01-01'),
         status: 'Active',
         termination_date: null,
     },
@@ -41,10 +41,31 @@ export const mock_agents = [
         id: 'A002',
         name: 'Agent 2',
         tier: 'Junior',
-        hire_date: new Date("2026-01-01"),
+        hire_date: new Date('2026-01-01'),
         status: 'Active',
         termination_date: null,
     },
+    {
+        id: 'A003',
+        name: 'Agent 3',
+        tier: 'Junior',
+        hire_date: new Date('2026-01-01'),
+        status: 'Terminated',
+        termination_date: new Date('2026-07-14'),
+    },
+]
+
+export const mock_reserve_balances = [
+    {
+        id: '0',
+        assigned_id: 'A003',
+        name: 'Agent 3',
+        tier: 'Junior',
+        balance: 2500,
+        termination_date: new Date('2026-07-14'),
+        first_payout_date: null,
+        second_payout_date: null,
+    }
 ]
 
 export const mock_pay_periods = [

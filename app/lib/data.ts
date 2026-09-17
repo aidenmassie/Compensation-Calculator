@@ -1,6 +1,6 @@
 import postgres from 'postgres';
 import {
-  Agents,BonusQualifers,Payments,PayPeriods,Transactions
+  Agents,BonusQualifers,Payments,PayPeriods,ReserveBalancesTable,Transactions
 } from '@/app/lib/definitions';
 
 const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require' });
@@ -57,6 +57,29 @@ export async function fetchQualifyingAgents() {
   } catch (error) {
     console.error('Database Error:', error);
     throw new Error('Failed to fetch agent data.');
+  }
+}
+
+export async function fetchReserveBalances() {
+  try {
+    const data = await sql<ReserveBalancesTable[]>`
+    SELECT
+        reserve_balances.id,
+        agents.agent_id,
+        agents.name,
+        agents.tier,
+        agents.termination_date,
+        reserve_balances.balance,
+        reserve_balances.payout,
+        reserve_balances.first_payout_date,
+        reserve_balances.second_payout_date
+    FROM reserve_balances
+    INNER JOIN agents ON reserve_balances.agent_id = agents.agent_id
+    WHERE agents.status LIKE '%Terminated%'`;
+    return data;
+  } catch (error) {
+    console.error('Database Error:', error);
+    throw new Error('Failed to fetch reserve balance data.');
   }
 }
 

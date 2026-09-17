@@ -14,10 +14,10 @@ export default function ReportManagement(
   {
     payPeriods
   }
-    :
-    {
-      payPeriods: postgres.RowList<PayPeriods[]>
-    }
+  :
+  {
+    payPeriods: postgres.RowList<PayPeriods[]>
+  }
 ) {
   const [file, setFile] = useState(null);
   const [payPeriod, setPayPeriod] = useState('');
