@@ -104,12 +104,9 @@ export async function fetchAgentById(id: string) {
         agents.id,
         agents.name,
         agents.tier,
-        agents."reserveBalance",
-        agents."ytdPC",
-        agents."qtdPC",
-        agents."hireDate",
+        agents.hire_date,
         agents.status,
-        agents."terminationDate"
+        agents.termination_date
       FROM agents
       WHERE agents.id = ${id};
     `;

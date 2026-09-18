@@ -1,5 +1,4 @@
 
-import AgentsList from './agents/agent-list';
 import { CreateAgent } from '@/app/ui/buttons';
 
 import postgres from 'postgres';
@@ -29,6 +28,7 @@ export default function AgentManagement(
     <div className="bg-white rounded-lg shadow p-6">
       <div className="flex justify-between items-center mb-4">
         <h2 className="text-2xl font-bold mb-4">Agent Management</h2>
+        <CreateAgent />
       </div>
       <div className="overflow-x-auto">
         <table className="w-full">
@@ -58,13 +58,13 @@ export default function AgentManagement(
                     <td className="px-4 py-3">
                         <div className="flex gap-2">
                             <Link
-                                href={`/compensation/management/${agent.id}/edit/`}
+                                href={`/compensation-calculator/management/${agent.id}/edit/`}
                                 className="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700"
                             >
                                 <span className="">Edit</span>
                             </Link>
                             <Link
-                                href={`/compensation/management/${agent.id}/view/`}
+                                href={`/compensation-calculator/management/${agent.id}/view/`}
                             className="bg-indigo-600 text-white px-3 py-1 rounded text-sm hover:bg-indigo-700"
                             >
                                 <span className="">View Report</span>

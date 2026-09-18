@@ -75,37 +75,15 @@ const BonusQualifierSchema = z.object({
   }),
 });
 
-const CreateAgent = AgentFormSchema.omit({
-  id: true, ytdPC: true, qtdPC: true, status: true,
-  terminationDate: true, firstReservePayment: true, firstReservePayoutPaid: true, firstReservePayoutDate: true,
-  secondReservePayment: true, secondReservePayoutPaid: true, secondReservePayoutDate: true,
-});
 const UpdateAgent = AgentFormSchema.omit({
   id: true, ytdPC: true, qtdPC: true,
   terminationDate: true, firstReservePayment: true, firstReservePayoutPaid: true, firstReservePayoutDate: true,
   secondReservePayment: true, secondReservePayoutPaid: true, secondReservePayoutDate: true,
 });
 
-
-const CreatePayment = PaymentFormSchema.omit({ id: true, paymentDate: true });
 const UpdatePayment = PaymentFormSchema.omit({ id: true, agentId: true, payPeriodId: true, paymentDate: true });
 
 const CreateBonusQualifier = BonusQualifierSchema.omit({id: true});
-
-export type AgentState = {
-  errors?: {
-    id?: string[];
-    name?: string[];
-    tier?: string[];
-    reserveBalance?: string[];
-    ytdPC?: string[];
-    qtdPC?: string[];
-    hireDate?: string[];
-    status?: string[];
-    terminationDate?: string[];
-  };
-  message?: string | null;
-};
 
 export type PaymentState = {
   errors?: {
@@ -130,74 +108,7 @@ export type BonusQualifierState = {
   message?: string | null;
 }
 
-export async function createAgent(prevState: AgentState, formData: FormData) {
-
-  const validatedFields = CreateAgent.safeParse({
-    name: formData.get('name'),
-    tier: formData.get('tier'),
-    hireDate: formData.get('hireDate'),
-  });
-
-  if (!validatedFields.success) {
-    return {
-      errors: validatedFields.error.flatten().fieldErrors,
-      message: 'Missing Fields. Failed to Create Agent.',
-    };
-  }
-
-  const { name, tier, hireDate } = validatedFields.data;
-
-  try {
-    await sql`
-      INSERT INTO agents (name, tier, hire_date)
-      VALUES (${name}, ${tier}, ${hireDate})
-      `;
-  } catch (error) {
-    return {
-      message: 'Database Error: Failed to Create Agent.',
-    };
-  }
-
-  revalidatePath('/compensation/management');
-  redirect('/compensation/management');
-}
-
-export async function updateAgent(id: string, prevState: AgentState, formData: FormData) {
-  const validatedFields = UpdateAgent.safeParse({
-    name: formData.get('name'),
-    tier: formData.get('tier'),
-    reserveBalance: formData.get('reserveBalance'),
-    hireDate: formData.get('hireDate'),
-    status: formData.get('status'),
-  });
-
-  if (!validatedFields.success) {
-    return {
-      errors: validatedFields.error.flatten().fieldErrors,
-      message: 'Missing Fields. Failed to Update Agent.',
-    };
-  }
-
-  const { name, tier, reserveBalance, hireDate, status } = validatedFields.data;
-  const terminationDate = (status == 'Terminated' ? new Date().toISOString().split('T')[0] : null);
-
-  try {
-    await sql`
-      UPDATE agents
-      SET name = ${name}, tier = ${tier}, hire_date = ${hireDate}, status = ${status}, termination_date = ${terminationDate}
-      WHERE id = ${id}
-    `;
-  } catch (error) {
-    console.log(error)
-    return {
-      message: 'Database Error: Failed to Update Agent.',
-    };
-  }
-  revalidatePath('/compensation/management');
-  redirect('/compensation/management');
-}
-
-export async function payoutAgent(id: string, payout: number, prevState: AgentState) {
+export async function payoutAgent(id: string, payout: number) {
 
   const date = new Date().toISOString().split('T')[0];
 
