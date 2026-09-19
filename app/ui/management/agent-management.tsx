@@ -2,8 +2,9 @@
 import { CreateAgent } from '@/app/ui/buttons';
 
 import postgres from 'postgres';
-import { Agents } from '@/app/lib/definitions';
+import { Agents, Transactions } from '@/app/lib/definitions';
 import Link from 'next/link';
+import { convertNumberToDate } from '@/app/lib/utils';
 
 const attributes = [
   { name: 'ID'},
@@ -16,13 +17,17 @@ const attributes = [
 
 export default function AgentManagement(
   {
-    agents
+    agents,
+    transactions
   }
   :
   {
-    agents: postgres.RowList<Agents[]>
+    agents: postgres.RowList<Agents[]>,
+    transactions: postgres.RowList<Transactions[]>
   }
 ) {
+
+  const year = new Date().getFullYear()
 
   return (
     <div className="bg-white rounded-lg shadow p-6">
@@ -42,7 +47,7 @@ export default function AgentManagement(
           <tbody>
             {agents?.map(agent => (
                 <tr key={agent.id} className="border-t">
-                    <td className="px-4 py-3">{agent.id}</td>
+                    <td className="px-4 py-3">{agent.agent_id}</td>
                     <td className="px-4 py-3">{agent.name}</td>
                     <td className="px-4 py-3">
                           <span className={`px-2 py-1 text-xs rounded-full ${
@@ -53,8 +58,19 @@ export default function AgentManagement(
                             {agent.tier}
                           </span>
                     </td>
-                    <td className="px-4 py-3">{0}</td>
-                    <td className="px-4 py-3">{0}</td>
+                    <td className="px-4 py-3">{`${transactions ? transactions.filter(
+                      transaction => 
+                        transaction.agent_id == agent.agent_id
+                        && convertNumberToDate(transaction.post_date).getFullYear() == year).reduce(
+                        (accum, item) => 
+                          Number(accum) + Number(item.production_credit), 0) : 0}`}</td>
+                    <td className="px-4 py-3">{`${transactions ? transactions.filter(
+                      transaction => 
+                        transaction.agent_id == agent.agent_id
+                        && convertNumberToDate(transaction.post_date).getFullYear() == year
+                          && getQuarter(convertNumberToDate(transaction.post_date)) == quarter).reduce(
+                          (accum, item) => 
+                            Number(accum) + Number(item.production_credit), 0) : 0}`}</td>
                     <td className="px-4 py-3">
                         <div className="flex gap-2">
                             <Link

@@ -1,0 +1,71 @@
+'use server';
+
+import { z } from 'zod';
+import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
+import postgres from 'postgres';
+
+const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require' });
+
+const FormSchema = z.object({
+    id: z.string(),
+    agent_id: z.string(),
+    pay_period_id: z.string(),
+    amount: z.coerce.number(),
+    date: z.coerce.date(),
+    method: z.string(),
+    notes: z.string()
+});
+
+const CreatePayment = FormSchema.omit({ id: true });
+
+export type CreateState = {
+    errors?: {
+        agent_id?: string[];
+        pay_period_id?: string[];
+        amount?: string[];
+        date?: string[];
+        method?: string[];
+        notes?: string[];
+    };
+    message?: string | null;
+};
+
+export async function createPayment(prevState: CreateState, formData: FormData) {
+
+    console.log(FormData)
+    const validatedFields = CreatePayment.safeParse({
+        agent_id: formData.get('agent_id'),
+        pay_period_id: formData.get('pay_period_id'),
+        amount: formData.get('amount'),
+        date: formData.get('date'),
+        method: formData.get('method'),
+        notes: formData.get('notes'),
+    });
+
+    if (!validatedFields.success) {
+        return {
+            errors: validatedFields.error.flatten().fieldErrors,
+            message: 'Missing fields. Failed to create payment.',
+        };
+    }
+
+    const { agent_id, pay_period_id, amount, date, method, notes } = validatedFields.data;
+    // const payId = (payPeriodId == '' ? null : payPeriodId);
+    // const payNotes = (notes == '' ? null : notes);
+    // const date = new Date().toISOString().split('T')[0];
+
+    try {
+        await sql`
+      INSERT INTO payments (agent_id, pay_period_id, amount, date, method, notes)
+      VALUES (${agent_id}, ${pay_period_id}, ${amount}, ${date}, ${method}, ${notes})
+      `;
+    } catch (error) {
+        return {
+            message: 'Database error: Failed to create payment.',
+        };
+    }
+
+    revalidatePath('/compensation-calculator/payment-log');
+    redirect('/compensation-calculator/payment-log');
+}

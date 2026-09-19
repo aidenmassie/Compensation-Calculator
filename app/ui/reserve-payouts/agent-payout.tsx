@@ -1,36 +1,157 @@
 'use client'
 
-import { Agents } from '@/app/lib/definitions';
+import { ReserveBalancesTable } from '@/app/lib/definitions';
 import { getFirstPayoutDate, getSecondPayoutDate, getDaysUntilDate } from "@/app/lib/utils";
-import { AgentState } from '@/app/lib/actions';
+import { PayoutAgent } from '../buttons';
+// import { AgentState } from '@/app/lib/actions';
 import { useActionState } from 'react'
 
-export default function AgentPayout({agent,}: {agent: Agents;}) {
-    // const initialState: AgentState = { message: null, errors: {} };
-    // const firstPayoutAgentWithId = payoutAgent.bind(null, agent.id, 1);
-    // const secondPayoutAgentWithId = payoutAgent.bind(null, agent.id, 2);
+import postgres from 'postgres';
 
-    // const [payment1, firstPayoutAction] = useActionState(firstPayoutAgentWithId, initialState);
-    // const [payment2, secondPayoutAction] = useActionState(secondPayoutAgentWithId, initialState);
+export default function AgentPayout(
+  {
+    reserveBalance
+  }
+    :
+    {
+      reserveBalance: ReserveBalancesTable
+    }
+) {
 
-    return(
+  return (
+    <div>
+      <div className="flex justify-between items-start mb-4">
         <div>
-          <div className="flex justify-between items-start mb-4">
-              <div>
-                  <h3 className="text-xl font-bold">{agent.name}</h3>
-                  <p className="text-gray-600">Agent ID: {agent.id} • {agent.tier}</p>
-                  <p className="text-sm text-gray-500 mt-1">
-                    Terminated: {agent.terminationDate?.toString()}
-                  </p>
+          <h3 className="text-xl font-bold">{reserveBalance.name}</h3>
+          <p className="text-gray-600">Agent ID: {reserveBalance.agent_id} • {reserveBalance.tier}</p>
+          <p className="text-sm text-gray-500 mt-1">
+            Terminated: {reserveBalance.termination_date.toLocaleDateString()}
+          </p>
+        </div>
+        <div className="text-right">
+          <div className="text-sm text-gray-600">Reserve Balance</div>
+          <div className="text-2xl font-bold text-purple-600">
+            ${reserveBalance.balance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          </div>
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-4">
+        {/* First Payout (6 months) */}
+        <div className={`border-2 rounded-lg p-4 ${
+          reserveBalance.first_payout_date != null 
+          ?
+          'bg-green-50 border-green-300' 
+          :
+          getDaysUntilDate(getFirstPayoutDate(reserveBalance.termination_date)) <= 0 
+          ?
+          'bg-red-50 border-red-300'
+          :
+          getDaysUntilDate(getFirstPayoutDate(reserveBalance.termination_date)) <= 30 
+          ?
+          'bg-yellow-50 border-yellow-300'
+          :
+          'bg-gray-50 border-gray-200'
+          }`}>
+          <div className="font-semibold mb-2">6-Month Payout (50%)</div>
+          <div className="text-2xl font-bold mb-2">
+            ${(reserveBalance.payout).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          </div>
+          <div className="text-sm mb-3">
+            <div>Due Date: {getFirstPayoutDate(reserveBalance.termination_date).toString()}</div>
+            {reserveBalance.first_payout_date == null 
+            && 
+            (
+              <div className={`font-semibold ${getDaysUntilDate(getFirstPayoutDate(reserveBalance.termination_date)) <= 0 ?
+                  'text-red-600' :
+                  getDaysUntilDate(getFirstPayoutDate(reserveBalance.termination_date)) <= 30 ?
+                    'text-yellow-700' :
+                    'text-gray-600'
+                }`}>
+                {getDaysUntilDate(getFirstPayoutDate(reserveBalance.termination_date)) <= 0 ?
+                  `⚠️ Overdue by ${Math.abs(getDaysUntilDate(getFirstPayoutDate(reserveBalance.termination_date)))} days` :
+                  `Due in ${getDaysUntilDate(getFirstPayoutDate(reserveBalance.termination_date))} days`
+                }
+              </div>
+            )}
+          </div>
+
+          {reserveBalance.first_payout_date != null ?
+            (
+              <div className="bg-green-100 border border-green-300 rounded p-3 text-sm">
+                <div className="font-semibold text-green-800">✓ Paid</div>
+                <div className="text-gray-700">
+                  Date: {reserveBalance.first_payout_date ? reserveBalance.first_payout_date.toString() : 'N/A'}
                 </div>
-                <div className="text-right">
-                  <div className="text-sm text-gray-600">Reserve Balance</div>
-                      <div className="text-2xl font-bold text-purple-600">
-                        ${agent.reserveBalance.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}
-                       </div>
-                  </div>
+                <div className="text-gray-700">
+                  Amount: ${(reserveBalance.payout).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </div>
-                        
-                          </div>
-    )
+              </div>
+            ) : (
+              <PayoutAgent id={reserveBalance.id} payout={1} />
+            )}
+        </div>
+
+        {/* Second Payout (12 months) */}
+        <div className={`border-2 rounded-lg p-4 ${
+          reserveBalance.second_payout_date != null 
+          ? 'bg-green-50 border-green-300' 
+          :
+          reserveBalance.first_payout_date == null 
+          ? 'bg-gray-100 border-gray-300' 
+          :
+          getDaysUntilDate(getSecondPayoutDate(reserveBalance.termination_date)) <= 0 
+          ? 
+          'bg-red-50 border-red-300' 
+          :
+          getDaysUntilDate(getSecondPayoutDate(reserveBalance.termination_date)) <= 30 
+          ? 
+          'bg-yellow-50 border-yellow-300' 
+          :
+          'bg-gray-50 border-gray-200'
+          }`}>
+          <div className="font-semibold mb-2">12-Month Payout (50%)</div>
+          <div className="text-2xl font-bold mb-2">
+            ${(reserveBalance.payout).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          </div>
+          <div className="text-sm mb-3">
+            <div>Due Date: {getSecondPayoutDate(reserveBalance.termination_date).toString()}</div>
+            {reserveBalance.second_payout_date == null && reserveBalance.first_payout_date != null && (
+              <div className={`font-semibold ${getDaysUntilDate(getSecondPayoutDate(reserveBalance.termination_date)) <= 0 ? 'text-red-600' :
+                  getDaysUntilDate(getSecondPayoutDate(reserveBalance.termination_date)) <= 30 ? 'text-yellow-700' :
+                    'text-gray-600'
+                }`}>
+                {getDaysUntilDate(getSecondPayoutDate(reserveBalance.termination_date)) <= 0
+                  ? `⚠️ Overdue by ${Math.abs(getDaysUntilDate(getSecondPayoutDate(reserveBalance.termination_date)))} days`
+                  : `Due in ${getDaysUntilDate(getSecondPayoutDate(reserveBalance.termination_date))} days`
+                }
+              </div>
+            )}
+          </div>
+
+          {reserveBalance.first_payout_date == null ?
+            (
+              <div className="bg-gray-200 border border-gray-300 rounded p-3 text-sm text-gray-600">
+                Waiting for 6-month payout to be completed first
+              </div>
+            ) :
+            reserveBalance.second_payout_date != null ? (
+              <div className="bg-green-100 border border-green-300 rounded p-3 text-sm">
+                <div className="font-semibold text-green-800">✓ Paid</div>
+                <div className="text-gray-700">
+                  Date: {reserveBalance.second_payout_date?.toString()}
+                </div>
+                <div className="text-gray-700">
+                  Amount: ${(reserveBalance.payout)?.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </div>
+                <div className="mt-2 font-semibold text-green-700">
+                  ✓ All reserve payouts complete
+                </div>
+              </div>
+            ) : (
+              <PayoutAgent id={reserveBalance.id} payout={2} />
+            )}
+        </div>
+      </div>
+    </div>
+  )
 }

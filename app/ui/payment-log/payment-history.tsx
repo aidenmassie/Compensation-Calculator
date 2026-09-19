@@ -36,19 +36,19 @@ export default async function PaymentHistory() {
                     <tbody className="divide-y">
                     {payments?.map(payment => (
                         <tr key={payment.id} className="hover:bg-gray-50">
-                              <td className="px-4 py-3 text-sm">{formatDateToLocal(payment.paymentDate.toString())}</td>
+                              <td className="px-4 py-3 text-sm">{formatDateToLocal(payment.date.toString())}</td>
                               <td className="px-4 py-3 text-sm font-semibold">
                                 {payment.name}
                               </td>
                               <td className="px-4 py-3 text-sm">
-                                {payment.payPeriodLabel ? payment.payPeriodLabel : 'N/A'}
+                                {payment.label ? payment.label : 'N/A'}
                               </td>
                               <td className="px-4 py-3 text-right text-sm font-bold text-green-600">
                                 ${parseFloat((payment.amount).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}))}
                               </td>
                               <td className="px-4 py-3 text-sm">
                                 <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs font-semibold">
-                                  {payment.paymentMethod}
+                                  {payment.method}
                                 </span>
                               </td>
                               <td className="px-4 py-3 text-sm text-gray-600">

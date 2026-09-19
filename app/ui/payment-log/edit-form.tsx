@@ -35,6 +35,7 @@ export default function Form({payment,}: {payment: Payments;}) {
                   </div>
                 </div>
 
+                    </div>
                 <div>
                   <label className="block text-sm font-medium mb-1">Payment Method</label>
                   <select

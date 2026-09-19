@@ -60,7 +60,7 @@ export async function createAgent(prevState: CreateState, formData: FormData) {
     const { agent_id, name, tier, hire_date } = validatedFields.data;
 
     try {
-    await sql`
+        await sql`
         WITH inserted_agent AS
             (INSERT INTO agents (agent_id, name, tier, hire_date) VALUES (${agent_id}, ${name}, ${tier}, ${hire_date}) RETURNING agent_id)
         INSERT INTO reserve_balances (agent_id)
@@ -97,7 +97,7 @@ export async function updateAgent(id: string, prevState: UpdateState, formData: 
     const terminationDate = (status == 'Terminated' ? termination_date : null);
 
     try {
-    await sql`
+        await sql`
         UPDATE agents
         SET name = ${name}, tier = ${tier}, status = ${status}, termination_date = ${terminationDate}
         WHERE id = ${id}
@@ -109,4 +109,26 @@ export async function updateAgent(id: string, prevState: UpdateState, formData: 
     }
     revalidatePath('/compensation-calculator/management');
     redirect('/compensation-calculator/management');
+}
+
+export async function payoutAgent(id: string, payout: number) {
+
+    const date = new Date().toISOString().split('T')[0];
+
+    if (payout == 1) {
+        await sql`
+      UPDATE reserve_balances
+      SET first_payout_date = ${date}
+      WHERE id = ${id}
+    `;
+    }
+    else {
+        await sql`
+      UPDATE reserve_balances
+      SET second_payout_date = ${date}
+      WHERE id = ${id}
+      `;
+    }
+
+    revalidatePath('/compensation-calculator/reserve-payouts');
 }

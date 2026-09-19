@@ -3,6 +3,8 @@ import {
   Agents,BonusQualifers,Payments,PayPeriods,ReserveBalancesTable,Transactions
 } from '@/app/lib/definitions';
 
+import { convertDateToNumber, convertNumberToDate } from './utils';
+
 const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require' });
 
 export async function fetchAgents() {
@@ -37,7 +39,7 @@ export async function fetchTerminatedAgents() {
 
 export async function fetchSortedActiveAgents() {
   try {
-    const data = await sql<Agents[]>`SELECT * FROM agents WHERE status LIKE '%Active%' ORDER BY agents."ytdPC" ASC`;
+    const data = await sql<Agents[]>`SELECT * FROM agents WHERE status LIKE '%Active%'`;
     return data;
   } catch (error) {
     console.error('Database Error:', error);
@@ -176,16 +178,16 @@ export async function fetchPayments() {
     const data = await sql<Payments[]>`
       SELECT
         payments.id,
-        payments."agentId",
+        payments.agent_id,
         agents.name,
-        "payPeriods".label,
+        pay_periods.label,
         payments.amount,
-        payments."paymentDate",
-        payments."paymentMethod",
+        payments.date,
+        payments.method,
         payments.notes
       FROM payments
-      LEFT JOIN agents ON agents.id = payments."agentId"
-      LEFT JOIN "payPeriods" ON "payPeriods".id = payments."payPeriodId"
+      LEFT JOIN agents ON agents.agent_id = payments.agent_id
+      LEFT JOIN pay_periods ON pay_periods.id = payments.pay_period_id
     `;
     return data;
   } catch (error) {
@@ -250,12 +252,15 @@ export async function fetchQuarterlyTransactions(bonus_qualifier: BonusQualifers
       end_date.setMonth(2)
       end_date.setDate(31)
       break
-  } 
+  }
+
+  const start_date_number = convertDateToNumber(start_date)
+  const end_date_number = convertDateToNumber(end_date)
 
   try {
     const data = await sql<Transactions[]>`
     SELECT * FROM transactions
-    WHERE post_date BETWEEN ${start_date} AND ${end_date}`;
+    WHERE post_date BETWEEN ${start_date_number} AND ${end_date_number}`;
     return data;
   } catch (error) {
     console.error('Database Error:', error);

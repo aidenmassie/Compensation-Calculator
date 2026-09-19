@@ -75,12 +75,6 @@ const BonusQualifierSchema = z.object({
   }),
 });
 
-const UpdateAgent = AgentFormSchema.omit({
-  id: true, ytdPC: true, qtdPC: true,
-  terminationDate: true, firstReservePayment: true, firstReservePayoutPaid: true, firstReservePayoutDate: true,
-  secondReservePayment: true, secondReservePayoutPaid: true, secondReservePayoutDate: true,
-});
-
 const UpdatePayment = PaymentFormSchema.omit({ id: true, agentId: true, payPeriodId: true, paymentDate: true });
 
 const CreateBonusQualifier = BonusQualifierSchema.omit({id: true});
@@ -106,34 +100,6 @@ export type BonusQualifierState = {
     qualifier_pc?: string[];
   };
   message?: string | null;
-}
-
-export async function payoutAgent(id: string, payout: number) {
-
-  const date = new Date().toISOString().split('T')[0];
-
-  try {
-    if (payout == 1) {
-      await sql`
-      UPDATE agents
-      SET "firstReservePayoutPaid" = 'true', "firstReservePayoutDate" = ${date}
-      WHERE id = ${id}
-    `;
-    }
-    else {
-      await sql`
-      UPDATE agents
-      SET "secondReservePayoutPaid" = 'true', "secondReservePayoutDate" = ${date}
-      WHERE id = ${id}
-      `;
-    }
-  } catch (error) {
-    console.log(error)
-    return {
-      message: 'Database Error: Failed to Pay Agent.',
-    };
-  }
-  revalidatePath('/compensation/reserve-payouts');
 }
 
 export async function createPayment(prevState: PaymentState, formData: FormData) {
@@ -169,8 +135,8 @@ export async function createPayment(prevState: PaymentState, formData: FormData)
     };
   }
 
-  revalidatePath('/compensation/payment-log');
-  redirect('/compensation/payment-log');
+  revalidatePath('/compensation-calculator/payment-log');
+  redirect('/compensation-calculator/payment-log');
 }
 
 export async function deletePayment(id: string) {

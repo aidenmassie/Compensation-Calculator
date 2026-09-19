@@ -2,6 +2,8 @@ import Link from 'next/link';
 
 import { deletePayment, deleteBonusQualifier } from '@/app/lib/actions';
 
+import { payoutAgent } from '@/app/lib/actions/agents';
+
 export function CreateAgent() {
   return (
     <Link
@@ -16,7 +18,7 @@ export function CreateAgent() {
 export function CreatePayment() {
   return (
     <Link
-      href="/compensation/payment-log/create/"
+      href="/compensation-calculator/payment-log/create/"
       className="bg-indigo-600 text-white px-6 py-3 rounded-lg hover:bg-indigo-700 font-semibold flex items-center gap-2"
     >
       <span className="text-xl">Add Payment</span>
@@ -35,7 +37,7 @@ export function CreateBonusQualifier() {
   );
 }
 
-export function DeletePayment({ id } : { id: string}) {
+export function DeletePayment({ id }: { id: string }) {
   const deletePaymentWithId = deletePayment.bind(null, id);
   return (
     <form action={deletePaymentWithId}>
@@ -46,7 +48,7 @@ export function DeletePayment({ id } : { id: string}) {
   );
 }
 
-export function DeleteBonusQualifier({ id } : { id: string}) {
+export function DeleteBonusQualifier({ id }: { id: string }) {
   const deleteBonusQualifierWithId = deleteBonusQualifier.bind(null, id);
   return (
     <form action={deleteBonusQualifierWithId}>
@@ -54,6 +56,20 @@ export function DeleteBonusQualifier({ id } : { id: string}) {
         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
         </svg>
+      </button>
+    </form>
+  );
+}
+
+export function PayoutAgent({ id, payout }: { id: string, payout: number }) {
+  const payoutAgentWithId = payoutAgent.bind(null, id, payout);
+  return (
+    <form action={payoutAgentWithId}>
+      <button
+        type="submit"
+        className="w-full bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 font-semibold"
+      >
+        Mark as Paid
       </button>
     </form>
   );

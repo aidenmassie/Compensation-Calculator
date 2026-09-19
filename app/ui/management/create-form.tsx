@@ -97,10 +97,10 @@ export default function Form() {
                                 name="hire_date"
                                 type="date"
                                 className="w-full border rounded px-3 py-2"
-                                aria-describedby="date-error"
+                                aria-describedby="hire_date-error"
                             />
                         </div>
-                        <div id="date-error" aria-live="polite" aria-atomic="true">
+                        <div id="hire_date-error" aria-live="polite" aria-atomic="true">
                             {
                                 state.errors?.hire_date
                                 &&

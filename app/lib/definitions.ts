@@ -40,8 +40,8 @@ export type Transactions = {
   agent_id: string;
   client_id: string;
   transaction_type: string;
-  trade_date: Date;
-  post_date: Date;
+  trade_date: number;
+  post_date: number;
   description: string;
   gdc: number;
   earned_amount: number;

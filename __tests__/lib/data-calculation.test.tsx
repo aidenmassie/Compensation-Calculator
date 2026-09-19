@@ -7,7 +7,7 @@
 
 import { expect, test, describe } from 'vitest'
 
-import { convertNumberToDate, calculateBonusFunding, calculateCommissionRate } from '../../app/lib/utils'
+import { convertNumberToDate, calculateBonusFunding, calculateCommissionRate, convertDateToNumber } from '../../app/lib/utils'
 
 const transactions = [
     {
@@ -121,10 +121,14 @@ const agents = [
     },
 ]
 
-describe('Number to date calculation', () => {
+describe('Excel calculations', () => {
     test('Converts a number to a date', () => {
         expect(convertNumberToDate(44948)).toStrictEqual(new Date(2023, 1, 22))
         expect(convertNumberToDate(44134)).toStrictEqual(new Date(2020, 10, 30))
+    })
+    test('Converts a date to a number', () => {
+        expect(convertDateToNumber(new Date(2023, 1, 22))).toStrictEqual(44948)
+        expect(convertDateToNumber(new Date(2020, 10, 30))).toStrictEqual(44134)
     })
 })
 

@@ -44,6 +44,25 @@ export const convertNumberToDate = (
   return date;
 }
 
+// Converts a date to a number under the Excel formula.
+export const convertDateToNumber = (
+  date: Date,
+) => {
+  const diff = (date.valueOf() - new Date(1899, 12, 30).valueOf())
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+
+  return days;
+}
+
+export const getQuarter = (
+  date: Date,
+) => {
+  const month = date.getMonth()
+  const day = date.getDate() 
+
+  return 0;
+}
+
 // Calculates the commission of an agent's transition.
 export const calculateCommissionRate = (
   agent: Agents,
@@ -277,9 +296,14 @@ export const createBonusDistribution = (
     var distribution = Array();
 
     for (let index = 0; index < agents.length; index++) {
-      qualifying_pc += agents[index].qtd_PC >= qualifier_pc ? agents[index].qtd_PC : 0.00
+      const qtd_PC = transactions.filter(
+        transaction => transaction.agent_id == agents[index].agent_id).reduce(
+          (accum, item) => 
+            Number(accum) + Number(item.pc), 0)
 
-      const agent_transactions = transactions.filter((transaction) => transaction.agent_id == agents[index].id)
+      qualifying_pc += (qtd_PC >= qualifier_pc ? qtd_PC : 0.00)
+
+      const agent_transactions = transactions.filter((transaction) => transaction.agent_id == agents[index].agent_id)
       var total_earned_amount = 0
       for (let index = 0; index < agent_transactions.length; index++) {
         total_earned_amount += agent_transactions[index].earned_amount
@@ -288,12 +312,16 @@ export const createBonusDistribution = (
     }
 
     for (let index = 0; index < agents.length; index++) {
-      const percentage = Math.round(((agents[index].qtd_PC / qualifying_pc) + Number.EPSILON) * 1000) / 1000
+      const qtd_PC = transactions.filter(
+        transaction => transaction.agent_id == agents[index].agent_id).reduce(
+          (accum, item) => 
+            Number(accum) + Number(item.pc), 0)
+      const percentage = Math.round(((qtd_PC / qualifying_pc) + Number.EPSILON) * 1000) / 1000
 
       distribution.push(
         {
-          id: agents[index].id,
-          share: agents[index].qtd_PC >= qualifier_pc ? Math.round(((percentage * bonus_pool) + Number.EPSILON) * 100) / 100 : 0.00,
+          id: agents[index].agent_id,
+          share: qtd_PC >= qualifier_pc ? Math.round(((percentage * bonus_pool) + Number.EPSILON) * 100) / 100 : 0.00,
         }
       );
     }
