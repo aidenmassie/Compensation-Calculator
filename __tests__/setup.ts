@@ -30,7 +30,8 @@ export const mock_bonus_qualifiers = [
 
 export const mock_agents = [
     {
-        id: 'A001',
+        id: '1',
+        agent_id: 'A001',
         name: 'Agent 1',
         tier: 'Senior',
         hire_date: new Date('2026-01-01'),
@@ -38,7 +39,8 @@ export const mock_agents = [
         termination_date: null,
     },
     {
-        id: 'A002',
+        id: '2',
+        agent_id: 'A002',
         name: 'Agent 2',
         tier: 'Junior',
         hire_date: new Date('2026-01-01'),
@@ -46,19 +48,29 @@ export const mock_agents = [
         termination_date: null,
     },
     {
-        id: 'A003',
+        id: '3',
+        agent_id: 'A003',
         name: 'Agent 3',
         tier: 'Junior',
         hire_date: new Date('2026-01-01'),
         status: 'Terminated',
         termination_date: new Date('2026-07-14'),
     },
+    {
+        id: '4',
+        agent_id: 'A004',
+        name: 'Agent 4',
+        tier: 'Junior',
+        hire_date: new Date('2026-01-01'),
+        status: 'Active',
+        termination_date: null,
+    },
 ]
 
 export const mock_reserve_balances = [
     {
         id: '0',
-        assigned_id: 'A003',
+        agent_id: 'A003',
         name: 'Agent 3',
         tier: 'Junior',
         balance: 2500,
@@ -84,6 +96,48 @@ export const mock_pay_periods = [
         pay_date: new Date(2026, 0, 15),
         label: 'B',
         creation_date: new Date(2026, 1, 1),
+    },
+]
+
+export const mock_transactions = [
+    {
+        transaction_id: '0',
+        agent_id: 'A000',
+        client_id: '0',
+        transaction_type: '1P',
+        trade_date: new Date("2026-01-07"),
+        post_date: new Date("2026-01-14"),
+        description: 'This is a transaction.',
+        earned_amount: 30000,
+        pay_period_id: '0',
+        gdc: 1800.0,
+        production_credit: 75,
+    },
+    {
+        id: '0',
+        pay_period_id: '0',
+        client_id: '0',
+        agent_id: 'A001',
+        transaction_type: '1P',
+        trade_date: new Date("2026-01-07"),
+        post_date: new Date("2026-01-14"),
+        description: 'This is a transaction.',
+        gdc: 1,
+        earned_amount: 25000,
+        production_credit: 75,
+    },
+    {
+        id: '0',
+        pay_period_id: '0',
+        client_id: '0',
+        agent_id: 'A002',
+        transaction_type: '1P',
+        trade_date: new Date("2026-01-07"),
+        post_date: new Date("2026-01-14"),
+        description: 'This is a transaction.',
+        gdc: 1,
+        earned_amount: 10000,
+        production_credit: 0,
     },
 ]
 

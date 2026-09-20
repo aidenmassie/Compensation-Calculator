@@ -1,21 +1,21 @@
 import { match } from "assert";
-import { Agents, Transactions } from "./definitions";
+import { Agents, BonusQualifers, Transactions } from "./definitions";
 import { fetchTransactions } from "./data";
 
 
-export const formatDateToLocal = (
-  dateStr: string,
-  locale: string = 'en-US',
-) => {
-  const date = new Date(dateStr);
-  const options: Intl.DateTimeFormatOptions = {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  };
-  const formatter = new Intl.DateTimeFormat(locale, options);
-  return formatter.format(date);
-};
+// export const formatDateToLocal = (
+//   dateStr: string,
+//   locale: string = 'en-US',
+// ) => {
+//   const date = new Date(dateStr);
+//   const options: Intl.DateTimeFormatOptions = {
+//     day: 'numeric',
+//     month: 'short',
+//     year: 'numeric',
+//   };
+//   const formatter = new Intl.DateTimeFormat(locale, options);
+//   return formatter.format(date);
+// };
 
 // Returns the rate of an agent
 export const getAgentRate = (
@@ -54,13 +54,32 @@ export const convertDateToNumber = (
   return days;
 }
 
+// Gets the quarter a given date falls in
 export const getQuarter = (
   date: Date,
 ) => {
   const month = date.getMonth()
-  const day = date.getDate() 
+  
+  switch(month) {
+    case 0:
+    case 1:
+    case 2:
+      return 1;
+    case 3:
+    case 4:
+    case 5:
+      return 2;
+    case 6:
+    case 7:
+    case 8:
+      return 3;
+    case 9:
+    case 10:
+    case 11:
+      return 4;
+  }
 
-  return 0;
+  return -1;
 }
 
 // Calculates the commission of an agent's transition.
@@ -109,25 +128,30 @@ export const calculateReserve = (
     reserve = commission * 0.10
     reserve = Math.round((reserve + Number.EPSILON) * 100) / 100
   }
-  return reserve
+  return reserve;
 };
 
+// Calculates the first reserve payout date for an agent.
 export const getFirstPayoutDate = (
   terminationDate: Date,
 ) => {
-  const firstPayoutDate = new Date(terminationDate);
-  firstPayoutDate.setMonth(firstPayoutDate.getMonth() + 6);
+  terminationDate.setMonth(terminationDate.getMonth() + 6);
 
-  return firstPayoutDate
+  return terminationDate;
 };
 
+// Calculates the second reserve payout date for an agent.
 export const getSecondPayoutDate = (
   terminationDate: Date,
 ) => {
-  const secondPayoutDate = new Date(terminationDate);
-  secondPayoutDate.setMonth(terminationDate.getMonth() + 12);
-
-  return secondPayoutDate
+  // Handle leap date scenario
+  if (terminationDate.getMonth() == 1 && terminationDate.getDate() == 29) {
+    terminationDate.setFullYear(terminationDate.getFullYear() + 1);
+    terminationDate.setDate(terminationDate.getDate() - 1);
+  } else {
+    terminationDate.setFullYear(terminationDate.getFullYear() + 1);
+  }
+  return terminationDate;
 };
 
 export const getDaysUntilDate = (
@@ -140,92 +164,11 @@ export const getDaysUntilDate = (
   return days
 };
 
-
-export const calculateTotalPAC = (
-  transactions,
-) => {  
-  var sum = 0
-
-  for (let index = 0; index < transactions.length; index++) {
-    sum = sum + Number(transactions[index].gdc);
-  }
-
-  return Math.round((sum + Number.EPSILON) * 100) / 100
-};
-
-export const calculateTotalPC = (
-  transactions,
-) => {  
-  var sum = 0
-
-  for (let index = 0; index < transactions.length; index++) {
-    sum = sum + Number(transactions[index].production_credit);
-  }
-
-  return Math.round((sum + Number.EPSILON) * 100) / 100
-};
-
-export const calculateTotalCommission = (
-  agent,
-  transactions,
-) => {  
-  var sum = 0
-
-  for (let index = 0; index < transactions.length; index++) {
-    sum = sum + calculateCommissionRate(agent, transactions[index]);
-  }
-
-  return Math.round((sum + Number.EPSILON) * 100) / 100
-};
-
-export const calculateTotalBonus = (
-  agent,
-  transactions,
-) => {  
-  var sum = 0
-
-  for (let index = 0; index < transactions.length; index++) {
-    sum = sum + calculateBonusFunding(agent, transactions[index]);
-  }
-
-  return Math.round((sum + Number.EPSILON) * 100) / 100
-};
-
-export const calculateTotalReserve = (
-  agent,
-  transactions,
-) => {  
-  var sum = 0
-
-  for (let index = 0; index < transactions.length; index++) {
-    sum = sum + calculateReserve(agent, transactions[index]);
-  }
-
-  return Math.round((sum + Number.EPSILON) * 100) / 100
-};
-
-export const calculateNetPay = (
-  agent,
-  transactions,
-) => {  
-  var sum = 0
-
-  for (let index = 0; index < transactions.length; index++) {
-    sum = sum + Math.round((calculateCommissionRate(agent, transactions[index].gdc) - calculateBonusFunding(agent, transactions[index].earned_amount, transactions[index].production_credit) - calculateReserve(agent, calculateCommissionRate(agent, transactions[index].gdc))) * 100) / 100;
-  }
-
-  return Math.round((sum + Number.EPSILON) * 100) / 100
-};
-
-export const getStartDate = (
-  reportFilters,
+export const generateReport = (
+  reportFilters, 
+  transactions, 
   payPeriods,
 ) => {
-  return 'startDate'
-};
-
-export function generateReport (reportFilters, transactions, payPeriods)
-{
   let filtered = transactions || []
 
   // Filter agent data
@@ -284,12 +227,17 @@ export function generateReport (reportFilters, transactions, payPeriods)
   return filtered
 }
 
+// Given a set of agents, transactions, and bonus qualifier, calculates the bonus distribution of that quarter.
 export const createBonusDistribution = (
     agents: Array<Agents>,
     transactions: Array<Transactions>,
-    qualifier_pc: number
+    bonus_qualifier: BonusQualifers
   ) => {
-    agents = agents.filter((agent) => agent.tier == 'Junior' || agent.tier == 'Senior');
+    agents = agents.filter((agent) => (agent.tier == 'Junior' || agent.tier == 'Senior') && agent.status == 'Active');
+    transactions = transactions.filter((transaction => 
+      getQuarter(convertNumberToDate(transaction.post_date)) == bonus_qualifier.quarter
+      && 
+      convertNumberToDate(transaction.post_date).getFullYear() == bonus_qualifier.year))
 
     var bonus_pool = 0;
     var qualifying_pc = 0;
@@ -299,9 +247,9 @@ export const createBonusDistribution = (
       const qtd_PC = transactions.filter(
         transaction => transaction.agent_id == agents[index].agent_id).reduce(
           (accum, item) => 
-            Number(accum) + Number(item.pc), 0)
+            Number(accum) + Number(item.production_credit), 0)
 
-      qualifying_pc += (qtd_PC >= qualifier_pc ? qtd_PC : 0.00)
+      qualifying_pc += (qtd_PC >= bonus_qualifier.qualifier_pc ? qtd_PC : 0.00)
 
       const agent_transactions = transactions.filter((transaction) => transaction.agent_id == agents[index].agent_id)
       var total_earned_amount = 0
@@ -315,13 +263,13 @@ export const createBonusDistribution = (
       const qtd_PC = transactions.filter(
         transaction => transaction.agent_id == agents[index].agent_id).reduce(
           (accum, item) => 
-            Number(accum) + Number(item.pc), 0)
+            Number(accum) + Number(item.production_credit), 0)
       const percentage = Math.round(((qtd_PC / qualifying_pc) + Number.EPSILON) * 1000) / 1000
 
       distribution.push(
         {
           id: agents[index].agent_id,
-          share: qtd_PC >= qualifier_pc ? Math.round(((percentage * bonus_pool) + Number.EPSILON) * 100) / 100 : 0.00,
+          share: qtd_PC >= bonus_qualifier.qualifier_pc ? Math.round(((percentage * bonus_pool) + Number.EPSILON) * 100) / 100 : 0.00,
         }
       );
     }
