@@ -234,14 +234,16 @@ export const createBonusDistribution = (
     bonus_qualifier: BonusQualifers
   ) => {
     agents = agents.filter((agent) => (agent.tier == 'Junior' || agent.tier == 'Senior') && agent.status == 'Active');
-    transactions = transactions.filter((transaction => 
+    transactions = transactions.filter(transaction => 
       getQuarter(convertNumberToDate(transaction.post_date)) == bonus_qualifier.quarter
       && 
-      convertNumberToDate(transaction.post_date).getFullYear() == bonus_qualifier.year))
+      convertNumberToDate(transaction.post_date).getFullYear() == bonus_qualifier.year)
 
-    var bonus_pool = 0;
-    var qualifying_pc = 0;
     var distribution = Array();
+    const bonus_pool = transactions.reduce(
+      (accum, item) => Number(accum) + Number(item.earned_amount), 0) * 0.10
+    var qualified_pc = 0
+
 
     for (let index = 0; index < agents.length; index++) {
       const qtd_PC = transactions.filter(
@@ -249,14 +251,7 @@ export const createBonusDistribution = (
           (accum, item) => 
             Number(accum) + Number(item.production_credit), 0)
 
-      qualifying_pc += (qtd_PC >= bonus_qualifier.qualifier_pc ? qtd_PC : 0.00)
-
-      const agent_transactions = transactions.filter((transaction) => transaction.agent_id == agents[index].agent_id)
-      var total_earned_amount = 0
-      for (let index = 0; index < agent_transactions.length; index++) {
-        total_earned_amount += agent_transactions[index].earned_amount
-      }
-      bonus_pool += Math.round(((total_earned_amount * 0.10) + Number.EPSILON) * 100) / 100
+      qualified_pc += (qtd_PC >= bonus_qualifier.qualifier_pc ? qtd_PC : 0.00)
     }
 
     for (let index = 0; index < agents.length; index++) {
@@ -264,7 +259,7 @@ export const createBonusDistribution = (
         transaction => transaction.agent_id == agents[index].agent_id).reduce(
           (accum, item) => 
             Number(accum) + Number(item.production_credit), 0)
-      const percentage = Math.round(((qtd_PC / qualifying_pc) + Number.EPSILON) * 1000) / 1000
+      const percentage = Math.round(((qtd_PC / qualified_pc) + Number.EPSILON) * 1000) / 1000
 
       distribution.push(
         {

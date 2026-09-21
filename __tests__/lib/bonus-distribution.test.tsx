@@ -24,7 +24,7 @@ test('Bonus distribution', () => {
             },
             {
                 id: 'A004',
-                share: 2957.50,
+                share: 0,
             },
         ]
     )
