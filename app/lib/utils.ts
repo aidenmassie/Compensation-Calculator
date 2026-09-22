@@ -259,12 +259,20 @@ export const createBonusDistribution = (
         transaction => transaction.agent_id == agents[index].agent_id).reduce(
           (accum, item) => 
             Number(accum) + Number(item.production_credit), 0)
+      const qtd_ea = transactions.filter(
+        transaction => transaction.agent_id == agents[index].agent_id).reduce(
+          (accum, item) => 
+            Number(accum) + Number(item.earned_amount), 0)
       const percentage = Math.round(((qtd_PC / qualified_pc) + Number.EPSILON) * 1000) / 1000
 
       distribution.push(
         {
-          id: agents[index].agent_id,
-          share: qtd_PC >= bonus_qualifier.qualifier_pc ? Math.round(((percentage * bonus_pool) + Number.EPSILON) * 100) / 100 : 0.00,
+          name: agents[index].name,
+          tier: agents[index].tier,
+          pc: qtd_PC,
+          contribution: qtd_ea * 0.1,
+          percentage: qtd_PC >= bonus_qualifier.qualifier_pc ? percentage : 0,
+          payout: qtd_PC >= bonus_qualifier.qualifier_pc ? Math.round(((percentage * bonus_pool) + Number.EPSILON) * 100) / 100 : 0,
         }
       );
     }

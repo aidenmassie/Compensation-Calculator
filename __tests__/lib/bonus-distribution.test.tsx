@@ -15,16 +15,28 @@ test('Bonus distribution', () => {
     )).toEqual(
         [
             {
-                id: 'A001',
-                share: 3542.50,
+                name: 'Agent 1',
+                tier: 'Senior',
+                pc: 48000,
+                contribution: 3000.0,
+                percentage: 0.545,
+                payout: 3542.50,
             },
             {
-                id: 'A002',
-                share: 2957.50,
+                name: 'Agent 2',
+                tier: 'Junior',
+                pc: 40000,
+                contribution: 2500.0,
+                percentage: 0.455,
+                payout: 2957.50,
             },
             {
-                id: 'A004',
-                share: 0,
+                name: 'Agent 4',
+                tier: 'Junior',
+                pc: 16000,
+                contribution: 1000.0,
+                percentage: 0,
+                payout: 0
             },
         ]
     )
