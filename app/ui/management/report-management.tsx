@@ -1,7 +1,6 @@
 'use client'
 
 import * as XLSX from 'xlsx';
-import postgres from 'postgres';
 
 import { PayPeriods } from '@/app/lib/definitions';
 import { ChangeEvent, useState } from 'react';
@@ -9,6 +8,10 @@ import { ChangeEvent, useState } from 'react';
 import { ArrowUpTrayIcon } from '@heroicons/react/24/outline';
 
 import { createTransaction } from '@/app/lib/actions';
+
+import { CreatePayPeriod } from '../buttons';
+
+import postgres from 'postgres';
 
 export default function ReportManagement(
   {
@@ -79,12 +82,7 @@ export default function ReportManagement(
             ))}
 
           </select>
-          {/* <button
-                    onClick={() => console.log(selectedPayPeriod)}
-                    className="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700 whitespace-nowrap"
-                  >
-                    + New Period
-                  </button> */}
+          <CreatePayPeriod />
         </div>
         {/* {selectedPayPeriod && (
                   <p className="text-xs text-green-700 mt-2">

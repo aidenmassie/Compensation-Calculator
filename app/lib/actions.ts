@@ -12,55 +12,7 @@ import { calculateCommissionRate, calculateBonusFunding } from './utils';
 
 const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require' });
 
-const AgentFormSchema = z.object({
-  id: z.string(),
-  name: z.string().min(1, {
-    error: "Please enter a name."
-  }),
-  tier: z.enum(['Junior', 'Senior', 'Agent', 'Executive'], {
-    error: (issue) => issue.input === undefined
-      ? "Please select a tier."
-      : "Not a string."
-  }),
-  reserveBalance: z.coerce.number().gt(1, {
-    message: 'Please enter a non-negative amount greater than 1.'
-  }),
-  ytdPC: z.coerce.number().gt(-1, {
-    message: 'Please enter a non-negative amount.'
-  }),
-  qtdPC: z.coerce.number().gt(-1, {
-    message: 'Please enter a non-negative amount.'
-  }),
-  hireDate: z.coerce.date(),
-  status: z.enum(['Active', 'Terminated'], {
-    error: (issue) => issue.input === undefined
-      ? "Please select a status."
-      : "Not a string."
-  }),
-  terminationDate: z.coerce.date(),
-  firstReservePayment: z.coerce.number(),
-  firstReservePayoutPaid: z.coerce.boolean(),
-  firstReservePayoutDate: z.coerce.date(),
-  secondReservePayment: z.coerce.number(),
-  secondReservePayoutPaid: z.coerce.boolean(),
-  secondReservePayoutDate: z.coerce.date(),
-});
 
-const PaymentFormSchema = z.object({
-  id: z.string(),
-  agentId: z.string(),
-  payPeriodId: z.string(),
-  amount: z.coerce.number().gt(-1, {
-    message: 'Please enter a non-negative amount.'
-  }),
-  paymentDate: z.coerce.date(),
-  paymentMethod: z.enum(['Direct Deposit', 'Check', 'Wire Transfer', 'Cash', 'Other'], {
-    error: (issue) => issue.input === undefined
-      ? "Please select a payment method."
-      : "Not a string."
-  }),
-  notes: z.string(),
-});
 
 const BonusQualifierSchema = z.object({
   id: z.string(),
@@ -75,7 +27,6 @@ const BonusQualifierSchema = z.object({
   }),
 });
 
-const UpdatePayment = PaymentFormSchema.omit({ id: true, agentId: true, payPeriodId: true, paymentDate: true });
 
 const CreateBonusQualifier = BonusQualifierSchema.omit({id: true});
 
@@ -102,42 +53,6 @@ export type BonusQualifierState = {
   message?: string | null;
 }
 
-export async function createPayment(prevState: PaymentState, formData: FormData) {
-
-  const validatedFields = CreatePayment.safeParse({
-    agentId: formData.get('agentId'),
-    payPeriodId: formData.get('payPeriodId'),
-    amount: formData.get('amount'),
-    paymentMethod: formData.get('paymentMethod'),
-    notes: formData.get('notes'),
-  });
-
-  if (!validatedFields.success) {
-    return {
-      errors: validatedFields.error.flatten().fieldErrors,
-      message: 'Missing Fields. Failed to Create Payment.',
-    };
-  }
-
-  const { agentId, payPeriodId, amount, paymentMethod, notes } = validatedFields.data;
-  const payId = (payPeriodId == '' ? null : payPeriodId);
-  const payNotes = (notes == '' ? null : notes);
-  const date = new Date().toISOString().split('T')[0];
-
-  try {
-    await sql`
-      INSERT INTO payments (agent_id, pay_period_id, amount, payment_date, payment_method, notes)
-      VALUES (${agentId}, ${payId}, ${amount}, ${date}, ${paymentMethod}, ${payNotes})
-      `;
-  } catch (error) {
-    return {
-      message: 'Database Error: Failed to Create Payment.',
-    };
-  }
-
-  revalidatePath('/compensation-calculator/payment-log');
-  redirect('/compensation-calculator/payment-log');
-}
 
 export async function deletePayment(id: string) {
   await sql`DELETE FROM payments WHERE id = ${id}`;
@@ -152,18 +67,18 @@ export async function deleteBonusQualifier(id: string) {
 
 export async function createTransaction(id: string, formData) {
 
-  const agent_id = formData[1];
-  const client_id = formData[0];
-  const trade_rep = formData[3];
-  const transaction_type = formData[4];
-  const trade_date = formData[5];
-  const post_date = formData[6];
-  const description = formData[8]
-  const business = formData[9]
-  const gdc = formData[11]
-  const earned_amount = formData[17]
-  const production_credit = formData[20]
-  const policy_credit = formData[21]
+  const agent_id = formData[1]; // rep code from reference in excel table
+  const client_id = formData[0]; // client reference in excel table
+  const trade_rep = formData[3]; // trade rep code reference in excel table
+  const transaction_type = formData[4]; // trans type in excel table
+  const trade_date = formData[5]; // trade/activity date in excel table
+  const post_date = formData[6]; // post date in excel table
+  const description = formData[8] // description date in excel table
+  const business = formData[9] // business category in excel table
+  const gdc = formData[11] // gross dealer commission in excel table
+  const earned_amount = formData[17] // earned_amount in excel table
+  const production_credit = formData[20] // production credit in excel table
+  const policy_credit = formData[21] // policy credit in excel table
 
   try {
     await sql`
@@ -172,7 +87,7 @@ export async function createTransaction(id: string, formData) {
       `;
   } catch (error) {
     return {
-      message: 'Database Error: Failed to Create Transaction.',
+      message: 'Database error: Failed to create transaction.',
     };
   }
 

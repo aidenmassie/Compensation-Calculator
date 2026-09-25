@@ -1,4 +1,4 @@
-import Form from '@/app/ui/management/edit-form';
+import Form from '@/app/ui/management/agents/edit-form';
 import { fetchAgentById } from '@/app/lib/data';
 
 export default async function Page(props: { params: Promise<{ id: string }> }) {

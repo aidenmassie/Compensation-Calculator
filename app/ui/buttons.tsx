@@ -15,6 +15,17 @@ export function CreateAgent() {
   );
 }
 
+export function CreatePayPeriod() {
+  return (
+    <Link
+      href="/compensation-calculator/management/pay-periods/create/"
+      className="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700 whitespace-nowrap"
+    >
+      <span className="">Create Pay Period</span>
+    </Link>
+  );
+}
+
 export function CreatePayment() {
   return (
     <Link

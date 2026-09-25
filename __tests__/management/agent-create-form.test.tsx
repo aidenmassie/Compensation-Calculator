@@ -5,7 +5,7 @@
 import { expect, test, describe, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 
-import CreateForm from '../../app/ui/management/create-form'
+import CreateForm from '../../app/ui/management/agents/create-form'
 
 describe('Shows header information', () => {
     test('Agent create form displays correct header information', async () => {
