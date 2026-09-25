@@ -18,11 +18,11 @@ export default function Form(
         agents,
         payPeriods
     }
-        :
-        {
-            agents: Agents[],
-            payPeriods: PayPeriods[]
-        }
+    :
+    {
+        agents: Agents[],
+        payPeriods: PayPeriods[]
+    }
 ) {
     const initialState: CreateState = { message: null, errors: {} };
     const [state, formAction] = useActionState(createPayment, initialState);
@@ -43,8 +43,8 @@ export default function Form(
                             >
                                 <option value="">Select Agent</option>
                                 {agents.map((agent, idx) => (
-                                    <option key={idx} value={agent.id}>
-                                        {agent.name} ({agent.id})
+                                    <option key={idx} value={agent.agent_id}>
+                                        {agent.name} ({agent.agent_id})
                                     </option>
                                 ))}
                             </select>

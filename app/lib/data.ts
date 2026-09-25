@@ -186,8 +186,8 @@ export async function fetchPayments() {
         payments.method,
         payments.notes
       FROM payments
-      LEFT JOIN agents ON agents.agent_id = payments.agent_id
-      LEFT JOIN pay_periods ON pay_periods.id = payments.pay_period_id
+      LEFT JOIN agents ON payments.agent_id = agents.agent_id
+      LEFT JOIN pay_periods ON payments.pay_period_id = pay_periods.id
     `;
     return data;
   } catch (error) {
