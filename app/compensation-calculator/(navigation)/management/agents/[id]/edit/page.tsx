@@ -8,6 +8,11 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
     fetchAgentById(id),
   ]);
     return (
-        <Form agent={agent}/>
+        <div className="container mx-auto p-6">
+            <div className='bg-[#1c2e4c] rounded-lg shadow p-6'>
+                <h2 className="text-3xl font-bold text-white">Edit Agent</h2>
+                <Form agent={agent}/>
+            </div>
+        </div>
     )
 }

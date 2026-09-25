@@ -4,7 +4,7 @@ import { CreateAgent } from '@/app/ui/buttons';
 import postgres from 'postgres';
 import { Agents, Transactions } from '@/app/lib/definitions';
 import Link from 'next/link';
-import { convertNumberToDate } from '@/app/lib/utils';
+import { convertNumberToDate, getQuarter } from '@/app/lib/utils';
 
 const attributes = [
   { name: 'ID'},
@@ -28,6 +28,7 @@ export default function AgentManagement(
 ) {
 
   const year = new Date().getFullYear()
+  const quarter = getQuarter(new Date())
 
   return (
     <div className="bg-white rounded-lg shadow p-6">
@@ -74,13 +75,13 @@ export default function AgentManagement(
                     <td className="px-4 py-3">
                         <div className="flex gap-2">
                             <Link
-                                href={`/compensation-calculator/management/${agent.id}/edit/`}
+                                href={`/compensation-calculator/management/agents/${agent.id}/edit/`}
                                 className="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700"
                             >
                                 <span className="">Edit</span>
                             </Link>
                             <Link
-                                href={`/compensation-calculator/management/${agent.id}/view/`}
+                                href={`/compensation-calculator/management/agents/${agent.id}/view/`}
                             className="bg-indigo-600 text-white px-3 py-1 rounded text-sm hover:bg-indigo-700"
                             >
                                 <span className="">View Report</span>

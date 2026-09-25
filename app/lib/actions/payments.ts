@@ -18,6 +18,7 @@ const FormSchema = z.object({
 });
 
 const CreatePayment = FormSchema.omit({ id: true });
+const UpdatePayment = FormSchema.omit({ id: true, agent_id: true, pay_period_id: true, date: true });
 
 export type CreateState = {
     errors?: {
@@ -25,6 +26,15 @@ export type CreateState = {
         pay_period_id?: string[];
         amount?: string[];
         date?: string[];
+        method?: string[];
+        notes?: string[];
+    };
+    message?: string | null;
+};
+
+export type UpdateState = {
+    errors?: {
+        amount?: string[];
         method?: string[];
         notes?: string[];
     };
@@ -68,4 +78,36 @@ export async function createPayment(prevState: CreateState, formData: FormData) 
 
     revalidatePath('/compensation-calculator/payment-log');
     redirect('/compensation-calculator/payment-log');
+}
+
+export async function updatePayment(id: string, prevState: UpdateState, formData: FormData) {
+  const validatedFields = UpdatePayment.safeParse({
+    amount: formData.get('amount'),
+    method: formData.get('method'),
+    notes: formData.get('notes'),
+  });
+
+  if (!validatedFields.success) {
+    return {
+      errors: validatedFields.error.flatten().fieldErrors,
+      message: 'Missing Fields. Failed to Update Payment.',
+    };
+  }
+
+  const { amount, method, notes } = validatedFields.data;
+
+  try {
+    await sql`
+      UPDATE payments
+      SET amount = ${amount}, method = ${method}, notes = ${notes}
+      WHERE id = ${id}
+    `;
+  } catch (error) {
+    console.log(error)
+    return {
+      message: 'Database Error: Failed to Update Payment.',
+    };
+  }
+  revalidatePath('/compensation-calculator/payment-log');
+  redirect('/compensation-calculator/payment-log');
 }

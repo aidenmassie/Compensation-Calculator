@@ -7,10 +7,10 @@ import { payoutAgent } from '@/app/lib/actions/agents';
 export function CreateAgent() {
   return (
     <Link
-      href="/compensation-calculator/management/create/"
+      href="/compensation-calculator/management/agents/create/"
       className="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700"
     >
-      <span className="">Add Agent</span>
+      <span className="">Create Agent</span>
     </Link>
   );
 }

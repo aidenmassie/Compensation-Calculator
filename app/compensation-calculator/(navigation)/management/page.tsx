@@ -12,10 +12,12 @@ export default async function Page() {
 
   return (
     <div className="container mx-auto p-6 space-y-6">
-      <h2 className="text-3xl font-bold text-gray-800">Management</h2>
-      <ReportManagement payPeriods={payPeriods}/>
-      <AgentManagement agents={agents} transactions={transactions}/>
-      <DataManagement agents={agents} payPeriods={payPeriods} transactions={transactions}/>
+      <div className='bg-[#1c2e4c] rounded-lg shadow p-6'>
+        <h2 className="text-3xl font-bold text-gray-800">Management</h2>
+        <ReportManagement payPeriods={payPeriods}/>
+        <AgentManagement agents={agents} transactions={transactions}/>
+        <DataManagement agents={agents} payPeriods={payPeriods} transactions={transactions}/>
+      </div>
     </div>
   )
 }

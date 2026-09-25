@@ -1,14 +1,23 @@
-// import { fetchSortedTransactions } from "@/app/lib/data";
+import { Transactions } from '@/app/lib/definitions';
 
-export default async function RecentTransactions() {
-    const transactions = [{}];
+import postgres from 'postgres';
+
+export default async function RecentTransactions(
+  {
+    transactions
+  }
+  :
+  {
+    transactions: postgres.RowList<Transactions[]>
+  }
+) {
 
     return (
         <div className="bg-white rounded-lg shadow p-6">
               <div className="flex justify-between items-center mb-4">
                 <h3 className="text-xl font-bold">Recent Transactions</h3>
               </div>
-              {transactions.length === 0 ? (
+              {transactions?.length === 0 ? (
                 <div className="text-center py-8 text-gray-500">
                   <p>No transactions yet</p>
                   <p className="text-sm mt-2">Upload weekly reports to see transaction activity</p>

@@ -17,9 +17,8 @@ export default function Form() {
 
     return (
         <form action={formAction}>
-            <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-                <div className="bg-white rounded-lg shadow-xl p-6 max-w-md w-full mx-4">
-                    <h3 className="text-xl font-bold mb-4">Create Agent</h3>
+                <div className="bg-[#faf3ea] rounded-lg p-6 max-w-md w-full mx-4">
+                    {/* <h3 className="text-xl font-bold mb-4">Create Agent</h3> */}
                     <div className="space-y-4">
                         <div>
                             <label className="block text-sm font-medium mb-1">Agent ID</label>
@@ -132,7 +131,6 @@ export default function Form() {
                         >Cancel</Link>
                     </div>
                 </div>
-            </div>
         </form>
     )
 }

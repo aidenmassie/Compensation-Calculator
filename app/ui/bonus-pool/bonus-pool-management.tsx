@@ -44,9 +44,6 @@ export default function BonusPoolManagement(
     const current_qualifier = bonus_qualifiers.filter(qualifier => qualifier.quarter == current_quarter && qualifier.year == today.getFullYear())[0]
     const upcoming_qualifier = bonus_qualifiers.filter(qualifier => qualifier.quarter == (current_quarter + 1) && qualifier.year == today.getFullYear())[0]
 
-
-    console.log(current_quarter)
-    console.log(bonus_qualifiers)
     return (
         <>
             <div className="bg-[#faf3ea] rounded-lg shadow p-6">

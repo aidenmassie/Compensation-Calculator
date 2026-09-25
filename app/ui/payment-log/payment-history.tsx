@@ -1,7 +1,6 @@
 import { DocumentTextIcon } from '@heroicons/react/24/outline';
 import Link from 'next/link';
 import { fetchPayments } from "@/app/lib/data"; 
-import { formatDateToLocal } from "@/app/lib/utils"
 import { DeletePayment } from '@/app/ui/buttons';
 
 
@@ -36,7 +35,7 @@ export default async function PaymentHistory() {
                     <tbody className="divide-y">
                     {payments?.map(payment => (
                         <tr key={payment.id} className="hover:bg-gray-50">
-                              <td className="px-4 py-3 text-sm">{formatDateToLocal(payment.date.toString())}</td>
+                              <td className="px-4 py-3 text-sm">{(payment.date.toString())}</td>
                               <td className="px-4 py-3 text-sm font-semibold">
                                 {payment.name}
                               </td>
@@ -57,7 +56,7 @@ export default async function PaymentHistory() {
                               <td className="px-4 py-3 text-center">
                                 <div className="flex gap-2 justify-center">
                                   <Link
-                                    href={`/compensation/payment-log/${payment.id}/edit/`}
+                                    href={`/compensation-calculator/payment-log/${payment.id}/edit/`}
                                     className="text-blue-600 hover:text-blue-800 font-semibold text-sm"
                                   >
                                     <span className="">Edit</span>

@@ -18,7 +18,7 @@ export default function Nav({ name }: any) {
                     await signOut({ redirectTo: '/' });
                     }}
                 >
-                    <button className='px-4 py-2 rounded hover:bg-[#101b30]'>
+                    <button className='px-4 py-2 rounded hover:bg-[#101b30] hover:font-bold'>
                         <div className='hidden md:block'>Logout</div>
                     </button>
                 </form>

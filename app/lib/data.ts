@@ -1,6 +1,6 @@
 import postgres from 'postgres';
 import {
-  Agents,BonusQualifers,Payments,PayPeriods,ReserveBalancesTable,Transactions
+  Agents,BonusQualifers,Payments,PaymentsTable,PayPeriods,ReserveBalancesTable,Transactions
 } from '@/app/lib/definitions';
 
 import { convertDateToNumber, convertNumberToDate } from './utils';
@@ -149,14 +149,14 @@ export async function fetchBonusQualifierById(id: string) {
 
 export async function fetchPaymentById(id: string) {
   try {
-    const data = await sql<Payments[]>`
+    const data = await sql<PaymentsTable[]>`
       SELECT
         payments.id,
-        payments."agentId",
-        payments."payPeriodId",
+        payments.agent_id,
+        payments.pay_period_id,
         payments.amount,
-        payments."paymentDate",
-        payments."paymentMethod",
+        payments.date,
+        payments.method,
         payments.notes
       FROM payments
       WHERE payments.id = ${id};
@@ -175,7 +175,7 @@ export async function fetchPaymentById(id: string) {
 
 export async function fetchPayments() {
   try {
-    const data = await sql<Payments[]>`
+    const data = await sql<PaymentsTable[]>`
       SELECT
         payments.id,
         payments.agent_id,

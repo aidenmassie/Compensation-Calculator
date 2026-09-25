@@ -7,7 +7,7 @@ import { usePathname } from 'next/navigation';
 import clsx from 'clsx';
 
 const links = [
-  {name: 'Management', href: '/compensation-calculator/management'},
+  {name: 'Management', href: '/compensation-calculator/management/'},
   {name: 'Dashboard', href: '/compensation-calculator/dashboard'},
   {name: 'Reports', href: '/compensation-calculator/reports'},
   {name: 'Bonus Pool', href: '/compensation-calculator/bonus-pool'},
@@ -26,7 +26,7 @@ export default function NavLinks() {
             key={link.name}
             href={link.href}
             className={clsx(
-              'px-4 py-2 rounded hover:bg-[#101b30]',
+              'px-4 py-2 rounded hover:font-bold hover:bg-[#101b30]',
               {
                 'bg-[#101b30] font-bold': pathname === link.href,
               },

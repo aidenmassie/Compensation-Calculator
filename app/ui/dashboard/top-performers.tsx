@@ -1,7 +1,23 @@
-import { fetchSortedActiveAgents } from "@/app/lib/data"
+import { Agents, ReserveBalancesTable, Transactions } from '@/app/lib/definitions';
+import { getQuarter, convertNumberToDate } from '@/app/lib/utils';
 
-export default async function TopPerformers() {
-    const agents = await fetchSortedActiveAgents();
+import postgres from 'postgres';
+
+export default async function TopPerformers(
+  {
+    agents,
+    transactions,
+    reserve_balances
+  }
+  :
+  {
+    agents: postgres.RowList<Agents[]>,
+    transactions: postgres.RowList<Transactions[]>
+    reserve_balances: postgres.RowList<ReserveBalancesTable[]>
+  }
+) {
+  const year = new Date().getFullYear()
+  const quarter = getQuarter(new Date())
 
     return (
         <div className="bg-white rounded-lg shadow p-6">
@@ -45,16 +61,24 @@ export default async function TopPerformers() {
                             </span>
                           </td>
                           <td className="px-4 py-3 text-right text-sm font-bold text-green-600">
-                            {(agent.ytdPC || 0).toLocaleString()}
+                            {(transactions.filter(transaction => 
+                              transaction.agent_id == agent.agent_id && 
+                              convertNumberToDate(transaction.post_date).getFullYear() == year).reduce((accum, item) => 
+                                Number(accum) + Number(item.production_credit), 0)).toLocaleString()}
                           </td>
                           <td className="px-4 py-3 text-right text-sm text-gray-700">
-                            {(agent.qtdPC || 0).toLocaleString()}
+                            {(transactions.filter(transaction => 
+                              transaction.agent_id == agent.agent_id && 
+                              getQuarter(convertNumberToDate(transaction.post_date)) == quarter).reduce((accum, item) => 
+                                Number(accum) + Number(item.production_credit), 0)).toLocaleString()}
                           </td>
                           <td className="px-4 py-3 text-right text-sm">
-                            ${(agent.reserveBalance || 0).toLocaleString()}
+                            ${(reserve_balances.filter(reserve => reserve.agent_id == agent.agent_id).reduce((accum, item) => 
+                                Number(accum) + Number(item.balance), 0)).toLocaleString()}
                           </td>
                           <td className="px-4 py-3 text-center text-sm">
-                            {(agent.reserveBalance || 0) >= 2500 ? (
+                            {(reserve_balances.filter(reserve => reserve.agent_id == agent.agent_id).reduce((accum, item) => 
+                                Number(accum) + Number(item.balance), 0)) >= 2500 ? (
                               <span className="text-green-600 font-semibold">✓ Funded</span>
                             ) : (
                               <span className="text-orange-600 font-semibold">Building</span>
