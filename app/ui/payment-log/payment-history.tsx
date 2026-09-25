@@ -1,20 +1,25 @@
 import { DocumentTextIcon } from '@heroicons/react/24/outline';
 import Link from 'next/link';
-import { fetchPayments } from "@/app/lib/data"; 
 import { DeletePayment } from '@/app/ui/buttons';
+import { PaymentsTable } from '@/app/lib/definitions';
 
+import postgres from 'postgres';
 
-export default async function PaymentHistory() {
-    const payments = await fetchPayments();
-  
+export default async function PaymentHistory(  {
+    payments,
+  }
+  :
+  {
+    payments: postgres.RowList<PaymentsTable[]>,
+  }
+) {
     return(
         <div className="bg-white rounded-lg shadow-lg p-6">
               <h3 className="text-xl font-bold mb-4">Payment History</h3>
               {payments.length === 0 ? (
                 <div className="text-center py-12 text-gray-500">
                   <DocumentTextIcon className="w-16 h-16 mx-auto mb-4 opacity-50" />
-                  <p className="text-lg">No payments logged yet.</p>
-                  <p className="text-sm mt-2">Click on "Create Payment" to record your first payment</p>
+                  <p className="text-lg">No payments logged yet!</p>
                 </div>
               ) 
               :
@@ -33,8 +38,8 @@ export default async function PaymentHistory() {
                       </tr>
                     </thead>
                     <tbody className="divide-y">
-                    {payments?.map(payment => (
-                        <tr key={payment.id} className="hover:bg-gray-50">
+                    {payments?.map((payment,idx) => (
+                        <tr key={idx} className="hover:bg-gray-50">
                               <td className="px-4 py-3 text-sm">{(payment.date.toString())}</td>
                               <td className="px-4 py-3 text-sm font-semibold">
                                 {payment.name}

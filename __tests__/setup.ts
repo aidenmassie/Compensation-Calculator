@@ -150,6 +150,42 @@ export const mock_transactions = [
     },
 ]
 
+export const mock_payments = [
+    {
+        id: 'P001',
+        agent_id: 'A001',
+        name: 'Agent 1',
+        pay_period_id: null,
+        label: null,
+        amount: '1500.0',
+        date: new Date('2026-02-16'),
+        method: 'Direct Deposit',
+        notes: 'This is a note.'
+    },
+    {
+        id: 'P002',
+        agent_id: 'A001',
+        name: 'Agent 1',
+        pay_period_id: null,
+        label: null,
+        amount: '75.0',
+        date: new Date('2026-03-03'),
+        method: 'Check',
+        notes: null
+    },
+    {
+        id: 'P003',
+        agent_id: 'A002',
+        name: 'Agent 2',
+        pay_period_id: null,
+        label: null,
+        amount: '100.0',
+        date: new Date('2026-03-04'),
+        method: 'Check',
+        notes: null
+    },
+]
+
 export const mock_YTD = [
     {
         sum: 20000
