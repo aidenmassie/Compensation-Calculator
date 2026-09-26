@@ -25,31 +25,33 @@ const report_types = [
   { type: 'custom', name: 'Custom' }
 ]
 
+export const report_filters = {
+  agent_id: 'all',
+  type: 'pay_period',
+  pay_period: '',
+  start_date: new Date().getDate().toString(),
+  end_date: new Date().getDate().toString(),
+  month: new Date().getMonth().toString(),
+  // Credit to paxdiablo for the quarter code
+  quarter: (Math.floor((new Date().getMonth() + 3) / 3)).toString(),
+  year: new Date().getFullYear().toString(),
+}
+
 export default function GenerateReport(
   {
     agents,
     payPeriods,
     transactions
   }
-  :
-  {
-    agents: postgres.RowList<Agents[]>,
-    payPeriods: postgres.RowList<PayPeriods[]>,
-    transactions: postgres.RowList<Transactions[]>
-  }
-  ) {
+    :
+    {
+      agents: postgres.RowList<Agents[]>,
+      payPeriods: postgres.RowList<PayPeriods[]>,
+      transactions: postgres.RowList<Transactions[]>
+    }
+) {
 
-  const [reportFilters, setReportFilters] = useState({
-    agent_id: 'all',
-    type: 'pay_period',
-    payPeriods: new Array,
-    start_date: new Date().getDate().toString(),
-    end_date: new Date().getDate().toString(),
-    month: new Date().getMonth().toString(),
-    // Credit to paxdiablo for the quarter code
-    quarter: (Math.floor((new Date().getMonth() + 3) / 3)).toString(),
-    year: new Date().getFullYear().toString(),
-  });
+  const [reportFilters, setReportFilters] = useState(report_filters);
 
   return (
     <div className="container mx-auto p-6 space-y-6">
@@ -74,6 +76,7 @@ export default function GenerateReport(
             <label className="block text-sm font-semibold mb-2">Report Type</label>
             <select
               onChange={(e) => setReportFilters({ ...reportFilters, type: e.target.value })}
+              disabled
               className="w-full border rounded px-3 py-2"
             >
               {report_types?.map((type, idx) => (
@@ -85,25 +88,16 @@ export default function GenerateReport(
           <div className="mt-6">
             {reportFilters.type === 'pay_period' && (
               <div>
-                <label className="block text-sm font-semibold mb-2">Select Pay Period(s)</label>
-                <div className="border rounded p-3 max-h-60 overflow-y-auto">
+                <label className="block text-sm font-semibold mb-2">Select Pay Period</label>
+                <select
+                  onChange={(e) => { setReportFilters({ ...reportFilters, pay_period: e.target.value }) }}
+                  className="w-full border rounded px-3 py-2"
+                >
+                  <option key={null} value=''>Select a Pay Period</option>
                   {payPeriods?.map((pay_period, idx) => (
-                    <label key={idx} className="flex items-center p-2 hover:bg-gray-50 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        onChange={(e) => {
-                          const selected = e.target.checked
-                            ? [...reportFilters.payPeriods, pay_period.id]
-                            : reportFilters.payPeriods.filter(id => id !== pay_period.id);
-                          setReportFilters({ ...reportFilters, payPeriods: selected });
-                        }
-                        }
-                        className="mr-3"
-                      />
-                      <span>{pay_period.label} - Pay Date: {pay_period.pay_date.toDateString()}</span>
-                    </label>
+                    <option key={idx} value={pay_period.id}>{pay_period.label} - Pay Date: {pay_period.pay_date.toDateString()}</option>
                   ))}
-                </div>
+                </select>
               </div>
             )}
 
@@ -212,29 +206,18 @@ export default function GenerateReport(
             <PDFDownloadLink
               document={
                 <ReportPDF
-                  reportData={generateReport(reportFilters, transactions, payPeriods)}
+                  reportData={generateReport(reportFilters, transactions)}
                   agents={agents}
                   reportFilters={reportFilters}
                   payPeriods={payPeriods}
                 />
               }
-              fileName="report.pdf"
+              fileName="platinum_pay_period_report.pdf"
               onClick={() => {
+                console.log(reportFilters)
                 // Validate inputs based on report type
-                if (reportFilters.reportType === 'pay_period' && reportFilters.selectedPayPeriods.length === 0) {
-                  alert('Please select at least one pay period.');
-                  return;
-                }
-                if (reportFilters.reportType === 'monthly' && !reportFilters.month) {
-                  alert('Please select a month.');
-                  return;
-                }
-                if (reportFilters.reportType === 'quarterly' && !reportFilters.quarter) {
-                  alert('Please select a quarter.');
-                  return;
-                }
-                if (reportFilters.reportType === 'custom' && (!reportFilters.startDate || !reportFilters.endDate)) {
-                  alert('Please select both start and end dates.');
+                if (reportFilters.type === 'pay_period' && reportFilters.pay_period === '') {
+                  alert('Please select a pay period.');
                   return;
                 }
               }}

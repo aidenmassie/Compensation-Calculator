@@ -1,5 +1,5 @@
 import { match } from "assert";
-import { Agents, BonusQualifers, Transactions } from "./definitions";
+import { Agents, BonusQualifers, Transactions, PayPeriods } from "./definitions";
 import { fetchTransactions } from "./data";
 
 
@@ -165,65 +165,64 @@ export const getDaysUntilDate = (
 };
 
 export const generateReport = (
-  reportFilters, 
-  transactions, 
-  payPeriods,
+  reportFilters: any, 
+  transactions: Array<Transactions>, 
 ) => {
   let filtered = transactions || []
 
   // Filter agent data
-  if(reportFilters.agentId !== 'all') {
-    filtered = filtered.filter(transaction => transaction.agent_id == reportFilters.agentId)
+  if(reportFilters.agent_id !== 'all') {
+    filtered = filtered.filter(transaction => transaction.agent_id == reportFilters.agent_id)
   }
 
   switch (reportFilters.reportType) {
     case 'pay_period':
-      if (reportFilters.selectedPayPeriods.length > 0) {
-        filtered = filtered.filter(transaction => reportFilters.selectedPayPeriods.includes(transaction.pay_period_id));
+      if (reportFilters.selectedPayPeriods != '') {
+        filtered = filtered.filter(transaction => transaction.pay_period_id == reportFilters.pay_period);
       }
       break;
       
-      case 'monthly':
-        if (reportFilters.month && reportFilters.year) {
-          filtered = filtered.filter(transaction => 
-            transaction.post_date.getMonth() == reportFilters.month
-            &&
-            transaction.post_date.getFullYear() == reportFilters.year
-          );
-        }
-        break;
+      // case 'monthly':
+      //   if (reportFilters.month && reportFilters.year) {
+      //     filtered = filtered.filter(transaction => 
+      //       transaction.post_date.getMonth() == reportFilters.month
+      //       &&
+      //       transaction.post_date.getFullYear() == reportFilters.year
+      //     );
+      //   }
+      //   break;
       
-      case 'quarterly':
-        if (reportFilters.quarter && reportFilters.year) {
-          filtered = filtered.filter(transaction => 
-            transaction.post_date.getFullYear() == reportFilters.year && (Math.floor((transaction.post_date.getMonth() + 3) / 3)) == reportFilters.quarter
-          );
-        }
-        break;
+      // case 'quarterly':
+      //   if (reportFilters.quarter && reportFilters.year) {
+      //     filtered = filtered.filter(transaction => 
+      //       transaction.post_date.getFullYear() == reportFilters.year && (Math.floor((transaction.post_date.getMonth() + 3) / 3)) == reportFilters.quarter
+      //     );
+      //   }
+      //   break;
       
-      case 'annual':
-        if (reportFilters.year) {
-          filtered = filtered.filter(transaction => 
-            transaction.post_date.getFullYear() == reportFilters.year
-          );
-        }
-        break;
+      // case 'annual':
+      //   if (reportFilters.year) {
+      //     filtered = filtered.filter(transaction => 
+      //       transaction.post_date.getFullYear() == reportFilters.year
+      //     );
+      //   }
+      //   break;
       
-      case 'custom':
-        if (reportFilters.startDate && reportFilters.endDate) {
-          const start = new Date(reportFilters.startDate);
-          const end = new Date(reportFilters.endDate);
+      // case 'custom':
+      //   if (reportFilters.startDate && reportFilters.endDate) {
+      //     const start = new Date(reportFilters.startDate);
+      //     const end = new Date(reportFilters.endDate);
 
-          for (let index = 0; index < transactions.length; index++) {
-            console.log(transactions[index].post_date)
-          }
-          filtered = filtered.filter(transaction => 
-            new Date(transaction.post_date) >= start && new Date(transaction.post_date) <= end
-          );
-        }
-        break;
+      //     for (let index = 0; index < transactions.length; index++) {
+      //       console.log(transactions[index].post_date)
+      //     }
+      //     filtered = filtered.filter(transaction => 
+      //       new Date(transaction.post_date) >= start && new Date(transaction.post_date) <= end
+      //     );
+      //   }
+      //   break;
     }
-
+  
   return filtered
 }
 

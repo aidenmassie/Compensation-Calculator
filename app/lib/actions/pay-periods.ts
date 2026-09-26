@@ -29,7 +29,6 @@ export type CreateState = {
 
 export async function createPayPeriod(prevState: CreateState, formData: FormData) {
 
-    console.log(formData)
     const validatedFields = CreatePayPeriod.safeParse({
         start_date: formData.get('start_date'),
         end_date: formData.get('end_date'),
@@ -48,7 +47,7 @@ export async function createPayPeriod(prevState: CreateState, formData: FormData
     const pay_date = new Date(end_date);
     pay_date.setDate(pay_date.getDate() + 9);
 
-    const final_label = label || `${start_date} to ${end_date}`;
+    const final_label = label || `${start_date.toISOString().split('T')[0]} to ${end_date.toISOString().split('T')[0]}`;
     const creation_date = new Date().toISOString().split('T')[0];
 
     try {
