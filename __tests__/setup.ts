@@ -74,7 +74,8 @@ export const mock_reserve_balances = [
         name: 'Agent 3',
         tier: 'Junior',
         balance: 2500,
-        termination_date: new Date('2026-07-14'),
+        payout: 1250,
+        termination_date: new Date(2026, 6, 14),
         first_payout_date: null,
         second_payout_date: null,
     }
@@ -197,5 +198,5 @@ beforeEach(() => {
 
 afterEach(() => {
     cleanup()
-    vi.clearAllMocks()
+    vi.resetAllMocks()
 })

@@ -4,19 +4,19 @@ import { fetchBonusQualifers, fetchQualifyingAgents, fetchSummedYTD } from '@/ap
 
 export default async function Page() {
     const year = new Date().getFullYear()
-    
+
     const bonus_qualifiers = await fetchBonusQualifers()
     const qualifying_agents = await fetchQualifyingAgents()
-    const YTD = [ { sum: 0} ]
+    const YTD = [{ sum: 0 }]
 
     return (
-        <div className="container mx-auto p-6">
+        <div className="container mx-auto p-6 space-y-6">
             <div className='bg-[#1c2e4c] rounded-lg shadow p-6'>
-                <h3 className="text-3xl font-bold text-white p-6">Bonus Pool Distribution</h3>
+                <h3 className="text-3xl font-bold text-white">Bonus Pool Distribution</h3>
 
-                <BonusPoolManagement bonus_qualifiers={bonus_qualifiers}/>
+                <BonusPoolManagement bonus_qualifiers={bonus_qualifiers} />
 
-                <Grid bonus_qualifiers={bonus_qualifiers} qualifying_agents={qualifying_agents} YTD={YTD}/>
+                <Grid bonus_qualifiers={bonus_qualifiers} qualifying_agents={qualifying_agents} YTD={YTD} />
             </div>
         </div>
     )

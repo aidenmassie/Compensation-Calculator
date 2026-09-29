@@ -45,7 +45,7 @@ export async function createPayPeriod(prevState: CreateState, formData: FormData
     const { start_date, end_date, label } = validatedFields.data;
 
     const pay_date = new Date(end_date);
-    pay_date.setDate(pay_date.getDate() + 9);
+    pay_date.setDate(pay_date.getDate() + 10);
 
     const final_label = label || `${start_date.toISOString().split('T')[0]} to ${end_date.toISOString().split('T')[0]}`;
     const creation_date = new Date().toISOString().split('T')[0];

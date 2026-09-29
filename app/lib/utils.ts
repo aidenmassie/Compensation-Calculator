@@ -1,5 +1,5 @@
 import { match } from "assert";
-import { Agents, BonusQualifers, Transactions, PayPeriods } from "./definitions";
+import { Agents, BonusQualifers, Transactions, PayPeriods, ReserveBalancesTable } from "./definitions";
 import { fetchTransactions } from "./data";
 
 
@@ -144,6 +144,7 @@ export const getFirstPayoutDate = (
 export const getSecondPayoutDate = (
   terminationDate: Date,
 ) => {
+  console.log(terminationDate)
   // Handle leap date scenario
   if (terminationDate.getMonth() == 1 && terminationDate.getDate() == 29) {
     terminationDate.setFullYear(terminationDate.getFullYear() + 1);
@@ -164,6 +165,30 @@ export const getDaysUntilDate = (
   return days
 };
 
+// Credit to T.J. Crowder for this function (https://stackoverflow.com/a/2536445)
+export const getMonthsSinceDate = (
+  date: Date,
+) => {
+  const today = new Date();
+  const months = ((today.getFullYear() - date.getFullYear()) * 12) + (today.getMonth() - date.getMonth());
+
+  return months
+};
+
+// Returns the withholding percentage for agents
+export const getWithholdingPercentage = (
+  agent: Agents,
+  reserveBalance: ReserveBalancesTable,
+) => {
+  // If agent's reserve balance is already 2500, ignore
+  if (reserveBalance.balance >= 2500) {
+    return 0.00;
+  }
+
+  // Agents that started within 3 months have 10% witholding, otherwise 25% witholding
+  return getMonthsSinceDate(agent.hire_date) < 3 ? 0.10 : 0.25;
+};
+
 export const generateReport = (
   reportFilters: any, 
   transactions: Array<Transactions>, 
@@ -181,46 +206,6 @@ export const generateReport = (
         filtered = filtered.filter(transaction => transaction.pay_period_id == reportFilters.pay_period);
       }
       break;
-      
-      // case 'monthly':
-      //   if (reportFilters.month && reportFilters.year) {
-      //     filtered = filtered.filter(transaction => 
-      //       transaction.post_date.getMonth() == reportFilters.month
-      //       &&
-      //       transaction.post_date.getFullYear() == reportFilters.year
-      //     );
-      //   }
-      //   break;
-      
-      // case 'quarterly':
-      //   if (reportFilters.quarter && reportFilters.year) {
-      //     filtered = filtered.filter(transaction => 
-      //       transaction.post_date.getFullYear() == reportFilters.year && (Math.floor((transaction.post_date.getMonth() + 3) / 3)) == reportFilters.quarter
-      //     );
-      //   }
-      //   break;
-      
-      // case 'annual':
-      //   if (reportFilters.year) {
-      //     filtered = filtered.filter(transaction => 
-      //       transaction.post_date.getFullYear() == reportFilters.year
-      //     );
-      //   }
-      //   break;
-      
-      // case 'custom':
-      //   if (reportFilters.startDate && reportFilters.endDate) {
-      //     const start = new Date(reportFilters.startDate);
-      //     const end = new Date(reportFilters.endDate);
-
-      //     for (let index = 0; index < transactions.length; index++) {
-      //       console.log(transactions[index].post_date)
-      //     }
-      //     filtered = filtered.filter(transaction => 
-      //       new Date(transaction.post_date) >= start && new Date(transaction.post_date) <= end
-      //     );
-      //   }
-      //   break;
     }
   
   return filtered

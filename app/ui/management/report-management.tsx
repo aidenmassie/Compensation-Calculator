@@ -2,7 +2,7 @@
 
 import * as XLSX from 'xlsx';
 
-import { PayPeriods } from '@/app/lib/definitions';
+import { PayPeriods, Agents, ReserveBalancesTable } from '@/app/lib/definitions';
 import { ChangeEvent, useState } from 'react';
 
 import { ArrowUpTrayIcon } from '@heroicons/react/24/outline';
@@ -15,12 +15,16 @@ import postgres from 'postgres';
 
 export default function ReportManagement(
   {
-    payPeriods
+    agents,
+    payPeriods,
+    reserve_balances
   }
-  :
-  {
-    payPeriods: postgres.RowList<PayPeriods[]>
-  }
+    :
+    {
+      agents: postgres.RowList<Agents[]>,
+      payPeriods: postgres.RowList<PayPeriods[]>,
+      reserve_balances: postgres.RowList<ReserveBalancesTable[]>
+    }
 ) {
   const [file, setFile] = useState(null);
   const [payPeriod, setPayPeriod] = useState('');
@@ -51,7 +55,7 @@ export default function ReportManagement(
     }
     for (let i = 1; i < file.length; i++) {
       if (!file[i].every(v => v === '')) {
-        createTransaction(payPeriod, file[i]);
+        createTransaction(payPeriod, agents, reserve_balances, file[i]);
       }
     }
     setFile(null);

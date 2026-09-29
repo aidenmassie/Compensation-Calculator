@@ -38,10 +38,10 @@ export default function GridNotes(
   ];
 
   return (
-    <>
+    <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
       {notes.map((note, idx) => {
         return (
-          <div key={idx} className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg shadow-lg p-6 text-white">
+          <div key={idx} className="bg-[#faf3ea] rounded-lg shadow-lg p-6 text-black">
             <div className="flex items-center justify-between mb-4">
               <note.icon className="w-10 h-10 opacity-80" />
               <div className="text-right">
@@ -51,12 +51,9 @@ export default function GridNotes(
                 </p>
               </div>
             </div>
-            {/* <div className="pt-4 border-t border-blue-400">
-              <span className="text-sm font-medium">{note.text}</span>
-            </div> */}
           </div>
         );
       })}
-    </>
+    </div>
   );
 }

@@ -116,16 +116,18 @@ export async function payoutAgent(id: string, payout: number) {
     const date = new Date().toISOString().split('T')[0];
 
     if (payout == 1) {
-        await sql`
+    await sql`
       UPDATE reserve_balances
-      SET first_payout_date = ${date}
+        SET first_payout_date = ${date}
+        SET balance /= 2
       WHERE id = ${id}
     `;
     }
     else {
-        await sql`
+    await sql`
       UPDATE reserve_balances
-      SET second_payout_date = ${date}
+        SET second_payout_date = ${date}
+        SET balance = 0
       WHERE id = ${id}
       `;
     }

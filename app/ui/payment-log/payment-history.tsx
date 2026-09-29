@@ -2,7 +2,7 @@ import { DocumentTextIcon } from '@heroicons/react/24/outline';
 import Link from 'next/link';
 import { DeletePayment } from '@/app/ui/buttons';
 import { PaymentsTable } from '@/app/lib/definitions';
-
+import { CreatePayment } from '@/app/ui/buttons';
 import postgres from 'postgres';
 
 export default async function PaymentHistory(  {
@@ -14,8 +14,11 @@ export default async function PaymentHistory(  {
   }
 ) {
     return(
-        <div className="bg-white rounded-lg shadow-lg p-6">
-              <h3 className="text-xl font-bold mb-4">Payment History</h3>
+        <div className="bg-[#faf3ea] rounded-lg shadow-lg p-6">
+              <div className="flex justify-between items-center">
+                <h3 className="text-xl font-bold mb-4">Payment History</h3>
+                <CreatePayment />
+              </div>
               {payments.length === 0 ? (
                 <div className="text-center py-12 text-gray-500">
                   <DocumentTextIcon className="w-16 h-16 mx-auto mb-4 opacity-50" />

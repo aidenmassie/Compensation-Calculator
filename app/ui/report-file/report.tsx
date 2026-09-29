@@ -5,7 +5,7 @@ import { Table, TR, TH, TD } from '@ag-media/react-pdf-table';
 
 import { calculateCommissionRate, getAgentRate, convertNumberToDate } from '@/app/lib/utils';
 import { Agents, PayPeriods, Transactions } from '@/app/lib/definitions';
-import { report_filters } from '../generate-report';
+import { report_filters } from '../reports/generate-report';
 
 import postgres from 'postgres';
 

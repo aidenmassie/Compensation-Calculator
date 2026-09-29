@@ -61,9 +61,6 @@ export async function createPayment(prevState: CreateState, formData: FormData) 
     }
 
     const { agent_id, pay_period_id, amount, date, method, notes } = validatedFields.data;
-    // const payId = (payPeriodId == '' ? null : payPeriodId);
-    // const payNotes = (notes == '' ? null : notes);
-    // const date = new Date().toISOString().split('T')[0];
 
     try {
         await sql`

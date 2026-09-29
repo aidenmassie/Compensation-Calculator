@@ -85,6 +85,30 @@ export async function fetchReserveBalances() {
   }
 }
 
+export async function fetchActiveReserveBalances() {
+  try {
+    const data = await sql<ReserveBalancesTable[]>`
+    SELECT
+        reserve_balances.id,
+        agents.agent_id,
+        agents.name,
+        agents.tier,
+        agents.termination_date,
+        reserve_balances.balance,
+        reserve_balances.payout,
+        reserve_balances.first_payout_date,
+        reserve_balances.second_payout_date
+    FROM reserve_balances
+    INNER JOIN agents ON reserve_balances.agent_id = agents.agent_id
+    WHERE agents.status LIKE '%Active%'`;
+    return data;
+  } catch (error) {
+    console.error('Database Error:', error);
+    throw new Error('Failed to fetch reserve balance data.');
+  }
+}
+
+
 export async function fetchSummedYTD(year: number) {
   try {
     const data = await sql`
@@ -104,6 +128,7 @@ export async function fetchAgentById(id: string) {
     const data = await sql<Agents[]>`
       SELECT
         agents.id,
+        agents.agent_id,
         agents.name,
         agents.tier,
         agents.hire_date,
@@ -136,14 +161,43 @@ export async function fetchBonusQualifierById(id: string) {
       WHERE bonus_qualifiers.id = ${id};
     `;
 
-    const agent = data.map((agent) => ({
-      ...agent,
+    const qualifier = data.map((qualifier) => ({
+      ...qualifier,
     }));
 
-    return agent[0];
+    return qualifier[0];
   } catch (error) {
     console.error('Database Error:', error);
-    throw new Error('Failed to fetch agent.');
+    throw new Error('Failed to fetch bonus qualifier.');
+  }
+}
+
+export async function fetchReserveBalanceById(id: string) {
+  try {
+    const data = await sql<ReserveBalancesTable[]>`
+    SELECT
+        reserve_balances.id,
+        agents.agent_id,
+        agents.name,
+        agents.tier,
+        agents.termination_date,
+        reserve_balances.balance,
+        reserve_balances.payout,
+        reserve_balances.first_payout_date,
+        reserve_balances.second_payout_date
+    FROM reserve_balances
+    INNER JOIN agents ON reserve_balances.agent_id = agents.agent_id
+    WHERE agents.id = ${id};
+    `;
+
+    const reserve = data.map((reserve) => ({
+      ...reserve,
+    }));
+
+    return reserve[0];
+  } catch (error) {
+    console.error('Database Error:', error);
+    throw new Error('Failed to fetch reserve balance.');
   }
 }
 
@@ -209,6 +263,16 @@ export async function fetchPayPeriods() {
 export async function fetchTransactions() {
   try {
     const data = await sql<Transactions[]>`SELECT * FROM transactions`;
+    return data;
+  } catch (error) {
+    console.error('Database Error:', error);
+    throw new Error('Failed to fetch transactions data.');
+  }
+}
+
+export async function fetchTransactionsByAgentId(agent_id: string) {
+  try {
+    const data = await sql<Transactions[]>`SELECT * FROM transactions WHERE transactions.agent_id = ${agent_id}; `;
     return data;
   } catch (error) {
     console.error('Database Error:', error);

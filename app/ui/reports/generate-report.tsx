@@ -1,6 +1,6 @@
 'use client'
 
-import ReportPDF from './report/report';
+import ReportPDF from '../report-file/report';
 import { generateReport } from '@/app/lib/utils';
 import { useState } from 'react';
 import postgres from 'postgres';

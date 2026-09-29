@@ -8,7 +8,8 @@ import postgres from 'postgres';
 import { signIn } from '@/auth';
 import { AuthError } from 'next-auth';
 import { fetchAgentById } from './data';
-import { calculateCommissionRate, calculateBonusFunding } from './utils';
+import { calculateCommissionRate, calculateBonusFunding, calculateReserve } from './utils';
+import { Agents, ReserveBalancesTable } from './definitions';
 
 const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require' });
 
@@ -65,8 +66,24 @@ export async function deleteBonusQualifier(id: string) {
 }
 
 
-export async function createTransaction(id: string, formData) {
+export async function createTransaction(id: string, agents: Array<Agents>, reserve_balances: Array<ReserveBalancesTable>, formData: any) {
 
+  const mock_transaction = {
+    id: '',
+    agent_id: formData[1],
+    client_id: formData[0],
+    transaction_type: formData[4],
+    trade_date: formData[5],
+    post_date: formData[6],
+    description: formData[8],
+    gdc: formData[11],
+    earned_amount: formData[17],
+    production_credit: formData[20],
+    pay_period_id: id,
+    policy_credit: formData[21],
+    business: formData[9],
+    trade_rep: formData[3]
+  }
   const agent_id = formData[1]; // rep code from reference in excel table
   const client_id = formData[0]; // client reference in excel table
   const trade_rep = formData[3]; // trade rep code reference in excel table
@@ -80,18 +97,27 @@ export async function createTransaction(id: string, formData) {
   const production_credit = formData[20] // production credit in excel table
   const policy_credit = formData[21] // policy credit in excel table
 
+  const agent = agents.filter(agent => agent.agent_id == agent_id)[0]
+  const reserve_balance = reserve_balances.filter(balance => balance.agent_id == agent_id)[0]
+  var to_add = 0;
+
+  if (reserve_balance.balance < 2500) {
+    to_add = calculateReserve(agent, mock_transaction)
+  }
+
+  console.log(mock_transaction)
   try {
     await sql`
       INSERT INTO transactions (pay_period_id, agent_id, client_id, trade_rep, transaction_type, post_date, trade_date, description, business, gdc, earned_amount, production_credit, policy_credit)
-      VALUES (${id}, ${agent_id}, ${client_id}, ${trade_rep}, ${transaction_type}, ${post_date}, ${trade_date}, ${description}, ${business}, ${gdc}, ${earned_amount}, ${production_credit}, ${policy_credit})
-      `;
+        VALUES (${id}, ${agent_id}, ${client_id}, ${trade_rep}, ${transaction_type}, ${post_date}, ${trade_date}, ${description}, ${business}, ${gdc}, ${earned_amount}, ${production_credit}, ${policy_credit})
+        `;
   } catch (error) {
     return {
       message: 'Database error: Failed to create transaction.',
     };
   }
 
-  revalidatePath('/compensation-calculator/dashboard');
+  revalidatePath('/compensation-calculator/management');
   // redirect('/compensation/management');
 }
 
