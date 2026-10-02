@@ -14,7 +14,7 @@ export default async function RecentTransactions(
 
     return (
         <div className="bg-white rounded-lg shadow p-6">
-              <div className="flex justify-between items-center mb-4">
+              {/* <div className="flex justify-between items-center mb-4">
                 <h3 className="text-xl font-bold">Recent Transactions</h3>
               </div>
               {transactions?.length === 0 ? (
@@ -97,7 +97,7 @@ export default async function RecentTransactions(
                     </tbody>
                   </table>
                 </div>
-              )}
+              )} */}
             </div>
     )
 }
