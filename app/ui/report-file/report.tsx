@@ -3,7 +3,7 @@
 import { Page, Font, Text, View, Document, StyleSheet } from '@react-pdf/renderer';
 import { Table, TR, TH, TD } from '@ag-media/react-pdf-table';
 
-import { calculateCommissionRate, getAgentRate, convertNumberToDate } from '@/app/lib/utils';
+import { calculateCommissionRate, getAgentRate, convertNumberToDate, generateReport } from '@/app/lib/utils';
 import { Agents, PayPeriods, Transactions } from '@/app/lib/definitions';
 import { report_filters } from '../reports/generate-report';
 

@@ -29,23 +29,23 @@ export default function ReportManagement(
   const [file, setFile] = useState(null);
   const [payPeriod, setPayPeriod] = useState('');
 
-  const handleFileChange = (e) => {
+  const handleFileChange = (e: any) => {
     e.preventDefault();
 
     if (e.target.files) {
       var files = e.target.files, f = files[0];
       var reader = new FileReader();
-      reader.onload = function (e) {
-        var data = e.target.result;
-        let readedData = XLSX.read(data, { type: 'binary', cellDates: true });
-        const wsname = readedData.SheetNames[0];
-        const ws = readedData.Sheets[wsname];
+      // reader.onload = function (e) {
+      //   var data = e.target? e.target.result : [];
+      //   let readedData = XLSX.read(data, { type: 'binary', cellDates: true });
+      //   const wsname = readedData.SheetNames[0];
+      //   const ws = readedData.Sheets[wsname];
 
-        /* Convert array to json*/
-        const dataParse = XLSX.utils.sheet_to_json(ws, { header: 1 });
-        setFile(dataParse);
-      };
-      reader.readAsBinaryString(f)
+      //   /* Convert array to json*/
+      //   const dataParse = XLSX.utils.sheet_to_json(ws, { header: 1 });
+      //   setFile(dataParse);
+      // };
+      // reader.readAsBinaryString(f)
     }
   }
 
@@ -53,15 +53,14 @@ export default function ReportManagement(
     if (!file) {
       return;
     }
-    for (let i = 1; i < file.length; i++) {
-      if (!file[i].every(v => v === '')) {
-        createTransaction(payPeriod, agents, reserve_balances, file[i]);
-      }
-    }
-    setFile(null);
+    // for (let i = 1; i < file.length; i++) {
+    //   if (!file[i].every(v => v === '')) {
+    //     createTransaction(payPeriod, agents, reserve_balances, file[i]);
+    //   }
+    // }
+    // setFile(null);
   }
 
-  //[#faf3ea]
   return (
     <div className="bg-[#1c2e4c] rounded-lg shadow p-6">
       <h2 className="text-2xl text-white font-bold mb-4 flex items-center gap-2">Report Management</h2>

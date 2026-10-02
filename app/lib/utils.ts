@@ -191,19 +191,19 @@ export const getWithholdingPercentage = (
 
 export const generateReport = (
   reportFilters: any, 
-  transactions: Array<Transactions>, 
+  transactions: any
 ) => {
   let filtered = transactions || []
 
   // Filter agent data
   if(reportFilters.agent_id !== 'all') {
-    filtered = filtered.filter(transaction => transaction.agent_id == reportFilters.agent_id)
+    filtered = filtered.filter((transaction : any) => transaction.agent_id == reportFilters.agent_id)
   }
 
   switch (reportFilters.reportType) {
     case 'pay_period':
       if (reportFilters.selectedPayPeriods != '') {
-        filtered = filtered.filter(transaction => transaction.pay_period_id == reportFilters.pay_period);
+        filtered = filtered.filter((transaction : any) => transaction.pay_period_id == reportFilters.pay_period);
       }
       break;
     }
