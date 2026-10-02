@@ -21,11 +21,10 @@ const BonusQualifierSchema = z.object({
 });
 
 
-const CreateBonusQualifier = BonusQualifierSchema.omit({id: true});
+const CreateBonusQualifier = BonusQualifierSchema.omit({ id: true });
 
-export type BonusQualifierState = {
+export type CreateState = {
   errors?: {
-    id?: string[];
     quarter?: string[];
     year?: string[];
     qualifier_pc?: string[];
@@ -33,7 +32,7 @@ export type BonusQualifierState = {
   message?: string | null;
 }
 
-export async function createBonusQualifier(prevState: BonusQualifierState, formData: FormData) {
+export async function createBonusQualifier(prevState: CreateState, formData: FormData) {
   const validatedFields = CreateBonusQualifier.safeParse({
     quarter: formData.get('quarter'),
     year: formData.get('year'),

@@ -20,10 +20,10 @@ const attributes2 = (agent: Agents) => [
   { name: 'Reserve Rate', value: `25%` },
 ]
 
-const attributes3 = (reportFilters, payPeriods: Array<PayPeriods>) => [
-  { name: 'Start Date', value: `${ payPeriods.some(e => e.id === reportFilters.pay_period) ? payPeriods.find(e => e.id === reportFilters.pay_period).start_date.toLocaleDateString() : 'N/A'}` },
-  { name: 'End Date', value: `${ payPeriods.some(e => e.id === reportFilters.pay_period) ? payPeriods.find(e => e.id === reportFilters.pay_period).end_date.toLocaleDateString() : 'N/A'}` },
-  { name: 'Pay Date', value: `${ payPeriods.some(e => e.id === reportFilters.pay_period) ? payPeriods.find(e => e.id === reportFilters.pay_period).pay_date.toLocaleDateString() : 'N/A'}` },
+const attributes3 = (reportFilters: any, payPeriods: Array<PayPeriods>) => [
+  { name: 'Start Date', value: `${ payPeriods.some(e => e.id === reportFilters.pay_period) ? payPeriods.find(e => e.id === reportFilters.pay_period)?.start_date.toLocaleDateString() : 'N/A'}` },
+  { name: 'End Date', value: `${ payPeriods.some(e => e.id === reportFilters.pay_period) ? payPeriods.find(e => e.id === reportFilters.pay_period)?.end_date.toLocaleDateString() : 'N/A'}` },
+  { name: 'Pay Date', value: `${ payPeriods.some(e => e.id === reportFilters.pay_period) ? payPeriods.find(e => e.id === reportFilters.pay_period)?.pay_date.toLocaleDateString() : 'N/A'}` },
 ]
 
 const table_headers = [

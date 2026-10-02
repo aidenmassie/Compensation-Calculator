@@ -3,7 +3,7 @@
 // A component for the bonus qualifier create form
 
 import Link from 'next/link';
-import { createBonusQualifier, BonusQualifierState } from '@/app/lib/actions/bonus-qualifiers';
+import { createBonusQualifier, CreateState } from '@/app/lib/actions/bonus-qualifiers';
 import { useActionState } from 'react';
 
 const quarters = [
@@ -14,7 +14,7 @@ const quarters = [
 ];
 
 export default function CreateForm() {
-    const initialState: BonusQualifierState = { message: null, errors: {} };
+    const initialState: CreateState = { message: null, errors: {} };
     const [state, formAction] = useActionState(createBonusQualifier, initialState);
 
     return (
