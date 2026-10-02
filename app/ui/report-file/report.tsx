@@ -118,14 +118,9 @@ const styles = StyleSheet.create({
     fontSize: '12px',
     padding: '8px',
   },
-  line: {
-    borderTop: 'solid',
-    borderTopWidth: '2px',
-    borderTopColor: '#1c2e4c',
-  },
   header1: {
     textAlign: 'center',
-    color: '#efdfb8',
+    color: 'white',
     backgroundColor: '#101b30',
     padding: '8px',
     fontSize: '18px',

@@ -31,23 +31,23 @@ export default function AgentManagement(
   const quarter = getQuarter(new Date())
 
   return (
-    <div className="bg-white rounded-lg shadow p-6">
+    <div className="bg-[#1c2e4c] rounded-lg shadow p-6">
       <div className="flex justify-between items-center mb-4">
-        <h2 className="text-2xl font-bold mb-4">Agent Management</h2>
+        <h2 className="text-2xl text-white font-bold">Agent Management</h2>
         <CreateAgent />
       </div>
-      <div className="overflow-x-auto">
+      <div className="bg-[#faf3ea] rounded-lg p-4 overflow-x-auto">
         <table className="w-full">
-          <thead className="bg-gray-50">
+          <thead className="bg-white text-black">
             <tr>
-              {attributes?.map(attribute => (
-                <th key={attribute.name} className="px-4 py-3 text-left">{attribute.name}</th>
+              {attributes?.map((attribute, idx) => (
+                <th key={idx} className="px-4 py-3 text-left">{attribute.name}</th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {agents?.map(agent => (
-                <tr key={agent.id} className="border-t">
+            {agents?.map((agent,idx) => (
+                <tr key={idx} className={`border-t ${idx % 2 == 0 ? 'bg-white' : 'bg-white-200'}`}>
                     <td className="px-4 py-3">{agent.agent_id}</td>
                     <td className="px-4 py-3">{agent.name}</td>
                     <td className="px-4 py-3">

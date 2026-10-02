@@ -9,10 +9,10 @@ export default function GridNotes(
   {
     payments
   }
-  :
-  {
-    payments: postgres.RowList<PaymentsTable[]>
-  }
+    :
+    {
+      payments: postgres.RowList<PaymentsTable[]>
+    }
 ) {
   const year = new Date().getFullYear();
   const month = new Date().getMonth();
@@ -38,22 +38,25 @@ export default function GridNotes(
   ];
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-      {notes.map((note, idx) => {
-        return (
-          <div key={idx} className="bg-[#faf3ea] rounded-lg shadow-lg p-6 text-black">
-            <div className="flex items-center justify-between mb-4">
-              <note.icon className="w-10 h-10 opacity-80" />
-              <div className="text-right">
-                <p className="text-sm font-semibold opacity-90">{note.title}</p>
-                <p className="text-3xl font-bold">
-                  {note.value}
-                </p>
+    <div className="bg-[#1c2e4c] rounded-lg shadow p-6">
+      <h2 className="text-2xl text-white font-bold mb-4 flex items-center gap-2">Payment Summary</h2>
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+        {notes.map((note, idx) => {
+          return (
+            <div key={idx} className="bg-[#faf3ea] rounded-lg shadow-lg p-6 text-black">
+              <div className="flex items-center justify-between mb-4">
+                <note.icon className="w-10 h-10 opacity-80" />
+                <div className="text-right">
+                  <p className="text-sm font-semibold opacity-90">{note.title}</p>
+                  <p className="text-3xl font-bold">
+                    {note.value}
+                  </p>
+                </div>
               </div>
             </div>
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
     </div>
   );
 }

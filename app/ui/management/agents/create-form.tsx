@@ -5,10 +5,11 @@ import { createAgent, CreateState } from '@/app/lib/actions/agents';
 import { useActionState } from 'react';
 
 const tiers = [
+    { name: 'Associate' },
     { name: 'Junior' },
     { name: 'Senior' },
-    { name: 'Executive' },
     { name: 'Staff' },
+    { name: 'Partner' },
 ];
 
 export default function Form() {

@@ -61,14 +61,13 @@ export default function ReportManagement(
     setFile(null);
   }
 
+  //[#faf3ea]
   return (
-    <div className="bg-[#faf3ea] rounded-lg shadow p-6">
-      <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">Report Management</h2>
+    <div className="bg-[#1c2e4c] rounded-lg shadow p-6">
+      <h2 className="text-2xl text-white font-bold mb-4 flex items-center gap-2">Report Management</h2>
 
-      <div className="mb-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-        <label className="block text-sm font-semibold text-gray-700 mb-2">
-          Select Pay Period
-        </label>
+      <div className="mb-4 p-4 bg-[#faf3ea] rounded-lg">
+        <label className="block text-sm font-semibold text-gray-700 mb-2">Select Pay Period</label>
         <div className="flex gap-2">
           <select
             className='flex-1 border border-gray-300 rounded px-3 py-2 bg-white'
@@ -77,7 +76,7 @@ export default function ReportManagement(
               setPayPeriod(e.target.value)
             }}
           >
-            <option value={''} >Select Pay Period</option>
+            <option value={''}>Select Pay Period</option>
 
             {payPeriods?.map((payPeriod, idx) => (
               <option key={idx} value={payPeriod.id}>
@@ -93,8 +92,7 @@ export default function ReportManagement(
                     ✓ Transactions will be tagged to: {payPeriods.find(pp => pp.id === selectedPayPeriod)?.label}
                   </p>
                 )} */}
-      </div>
-      {
+        {
         payPeriod == ''
           ?
           <div className="text-center mb-4 p-3 bg-red-100 border border-red-300 rounded text-red-700">
@@ -133,6 +131,8 @@ export default function ReportManagement(
             </>
           )
       }
+      </div>
+      
 
       {/* {(
                 <div className={`mt-4 p-3 rounded ${

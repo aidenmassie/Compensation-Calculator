@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
-import { deletePayment, deleteBonusQualifier } from '@/app/lib/actions';
+import { deleteBonusQualifier } from '@/app/lib/actions/bonus-qualifiers';
+import { deletePayment } from '@/app/lib/actions/payments';
 
 import { payoutAgent } from '@/app/lib/actions/agents';
 

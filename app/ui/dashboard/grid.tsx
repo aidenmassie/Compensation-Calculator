@@ -45,7 +45,7 @@ export default async function GridNotes(
         <>
             {notes.map((note) => {
                 return (
-                    <div key={note.name} className={`bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg shadow-lg p-6 text-white cursor-pointer hover:shadow-xl transition-all transform hover:scale-105`}>
+                    <div key={note.name} className={`bg-[#faf3ea] rounded-lg shadow-lg p-6 text-black cursor-pointer hover:shadow-xl transition-all transform hover:scale-105`}>
                         <div className="flex items-center justify-between mb-4">
                             <note.icon className="w-12 h-12 opacity-80" />
                             <div className="text-right">
@@ -53,7 +53,7 @@ export default async function GridNotes(
                                 <p className="text-4xl font-bold">{note.data}</p>
                             </div>
                         </div>
-                        <div className="flex justify-between items-center pt-4 border-t border-blue-400">
+                        <div className="flex justify-between items-center pt-4 border-t border-black">
                             <span className="text-sm font-medium">{note.text}</span>
                             <span className="text-xs font-semibold">View All →</span>
                         </div>

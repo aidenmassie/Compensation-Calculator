@@ -13,59 +13,6 @@ import { Agents, ReserveBalancesTable } from './definitions';
 
 const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require' });
 
-
-
-const BonusQualifierSchema = z.object({
-  id: z.string(),
-  quarter: z.coerce.number().gt(-1, {
-    message: 'Please enter a valid quarter.'
-  }),
-  year: z.coerce.number().gt(-1, {
-    message: 'Please enter a valid year.'
-  }),
-  qualifier_pc: z.coerce.number().gt(-1, {
-    message: 'Please enter a non-negative PC.'
-  }),
-});
-
-
-const CreateBonusQualifier = BonusQualifierSchema.omit({id: true});
-
-export type PaymentState = {
-  errors?: {
-    id?: string[];
-    agentId?: string[];
-    payPeriodId?: string[];
-    amount?: string[];
-    paymentDate?: string[];
-    paymentMethod?: string[];
-    notes?: string[];
-  };
-  message?: string | null;
-}
-
-export type BonusQualifierState = {
-  errors?: {
-    id?: string[];
-    quarter?: string[];
-    year?: string[];
-    qualifier_pc?: string[];
-  };
-  message?: string | null;
-}
-
-
-export async function deletePayment(id: string) {
-  await sql`DELETE FROM payments WHERE id = ${id}`;
-  revalidatePath('/compensation/payment-log');
-}
-
-export async function deleteBonusQualifier(id: string) {
-  await sql`DELETE FROM bonus_qualifiers WHERE id = ${id}`;
-  revalidatePath('/compensation-calculator/bonus-pool');
-}
-
-
 export async function createTransaction(id: string, agents: Array<Agents>, reserve_balances: Array<ReserveBalancesTable>, formData: any) {
 
   const mock_transaction = {
@@ -121,36 +68,6 @@ export async function createTransaction(id: string, agents: Array<Agents>, reser
   // redirect('/compensation/management');
 }
 
-export async function createBonusQualifier(prevState: BonusQualifierState,  formData: formData) {
-  const validatedFields = CreateBonusQualifier.safeParse({
-    quarter: formData.get('quarter'),
-    year: formData.get('year'),
-    qualifier_pc: formData.get('qualifier_pc')
-  });
-
-  if (!validatedFields.success) {
-    return {
-      errors: validatedFields.error.flatten().fieldErrors,
-      message: 'Missing Fields. Failed to Create Bonus Qualifier.',
-    };
-  }
-
-  const { quarter, year, qualifier_pc } = validatedFields.data;
-
-  try {
-    await sql`
-      INSERT INTO bonus_qualifiers (quarter, year, qualifier_pc)
-      VALUES (${quarter}, ${year}, ${qualifier_pc})
-      `;
-  } catch (error) {
-    return {
-      message: 'Database Error: Failed to Create Bonus Qualifier.',
-    };
-  }
-
-  revalidatePath('/compensation-calculator/bonus-pool');
-  redirect('/compensation-calculator/bonus-pool');
-}
 
 export async function authenticate(
   prevState: string | undefined,

@@ -13,7 +13,7 @@ export default function Grid(
     { 
         bonus_qualifiers : postgres.RowList<BonusQualifers[]>, 
         qualifying_agents : postgres.RowList<Agents[]>, 
-        YTD : postgres.RowList<postgres.Row[]> 
+        YTD : any
     }
     ) {
 

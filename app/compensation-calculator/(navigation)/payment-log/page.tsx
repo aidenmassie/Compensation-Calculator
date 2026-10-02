@@ -7,13 +7,11 @@ export default async function Page() {
 
     return (
         <div className="container mx-auto p-6 space-y-6">
-            <div className='bg-[#1c2e4c] rounded-lg shadow p-6'>
-                <h3 className="text-3xl font-bold text-white">Payment Log</h3>
+            <h3 className="bg-[#1c2e4c] rounded-lg shadow p-6 text-3xl font-bold text-white">Payment Log</h3>
 
-                <GridNotes payments={payments} />
+            <GridNotes payments={payments} />
 
-                <PaymentHistory payments={payments} />
-            </div>
+            <PaymentHistory payments={payments} />
         </div>
     )
 }

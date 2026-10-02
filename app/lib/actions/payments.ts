@@ -108,3 +108,8 @@ export async function updatePayment(id: string, prevState: UpdateState, formData
   revalidatePath('/compensation-calculator/payment-log');
   redirect('/compensation-calculator/payment-log');
 }
+
+export async function deletePayment(id: string) {
+  await sql`DELETE FROM payments WHERE id = ${id}`;
+  revalidatePath('/compensation-calculator/payment-log');
+}

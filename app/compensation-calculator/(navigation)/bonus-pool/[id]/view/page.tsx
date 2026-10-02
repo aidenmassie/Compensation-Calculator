@@ -12,6 +12,10 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
     const transactions = await fetchQuarterlyTransactions(bonus_qualifier)
 
     return (
-        <BonusPoolDistribution bonus_qualifier={bonus_qualifier} agents={qualifying_agents} transactions={transactions}/>
+        <div className="container mx-auto p-6 space-y-6">
+            <h3 className="bg-[#1c2e4c] rounded-lg shadow p-6 text-3xl font-bold text-white">Bonus Pool</h3>
+
+            <BonusPoolDistribution bonus_qualifier={bonus_qualifier} agents={qualifying_agents} transactions={transactions}/>
+        </div>
     );
 }

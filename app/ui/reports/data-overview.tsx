@@ -17,9 +17,9 @@ export default async function DataOverview(
     {
 
     return (
-        <div className="bg-blue-50 rounded-lg shadow p-6">
-            <h3 className="text-lg font-bold mb-4">Current Data Overview</h3>
-            <div className="grid grid-cols-4 gap-4">
+        <div className="bg-[#1c2e4c] rounded-lg shadow p-6">
+            <h2 className="text-2xl text-white font-bold">Current Data Overview</h2>
+            <div className="bg-[#faf3ea] rounded-lg p-4 grid grid-cols-4 gap-4">
                 <div>
                     <div className="text-sm text-gray-600">Total Agents</div>
                     <div className="text-2xl font-bold">{agents.length}</div>

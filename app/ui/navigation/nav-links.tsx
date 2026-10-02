@@ -7,7 +7,7 @@ import { usePathname } from 'next/navigation';
 import clsx from 'clsx';
 
 const links = [
-  {name: 'Management', href: '/compensation-calculator/management/'},
+  {name: 'Management', href: '/compensation-calculator/management'},
   {name: 'Dashboard', href: '/compensation-calculator/dashboard'},
   {name: 'Reports', href: '/compensation-calculator/reports'},
   {name: 'Bonus Pool', href: '/compensation-calculator/bonus-pool'},
