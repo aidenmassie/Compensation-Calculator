@@ -114,7 +114,7 @@ Font.registerHyphenationCallback((word) => [word]);
 
 const styles = StyleSheet.create({
   page: {
-    backgroundColor: '#f5e9dd',
+    backgroundColor: 'white',
     fontSize: '12px',
     padding: '8px',
   },
@@ -147,7 +147,7 @@ const styles = StyleSheet.create({
     // display: 'flex',
     // flexDirection: 'column',
     // flexWrap: "wrap",
-    color: '#ffffff',
+    color: 'white',
     padding: 2,
     height: '40px',
   },
@@ -225,7 +225,7 @@ const ReportPDF = (
               {(reportData.filter(transaction => transaction.agent_id == agent.agent_id) || []).map((data) => (
                 <TR>
                   {table_cells(data, agent).map((cell,idx) => (
-                    <TD key={idx} style={[styles.td, { color: '#bf9552', backgroundColor: '#faf3ea', fontWeight: 'normal' }]}>{cell.value}</TD>
+                    <TD key={idx} style={[styles.td, { color: 'black', backgroundColor: 'white', fontWeight: 'normal' }]}>{cell.value}</TD>
                   ))}
                 </TR>
               ))}
@@ -239,7 +239,7 @@ const ReportPDF = (
               </TH>
               {(reportData.filter(transaction => transaction.agent_id == agent.agent_id) || []).map((data, idx) => (
                 <TR>
-                  <TD style={[styles.td, { color: '#bf9552', backgroundColor: '#faf3ea', fontWeight: 'normal' }]} key={idx}>{(Math.round(((data.earned_amount * 0.10) + Number.EPSILON) * 100) / 100).toLocaleString('en-US')}</TD>
+                  <TD style={[styles.td, { color: 'black', backgroundColor: 'white', fontWeight: 'normal' }]} key={idx}>{(Math.round(((data.earned_amount * 0.10) + Number.EPSILON) * 100) / 100).toLocaleString('en-US')}</TD>
                 </TR>
               ))}
             </Table>

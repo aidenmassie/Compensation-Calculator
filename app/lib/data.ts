@@ -1,12 +1,13 @@
 import postgres from 'postgres';
 import {
-  Agents,BonusQualifers,Payments,PaymentsTable,PayPeriods,ReserveBalancesTable,Transactions
+  Agents, BonusQualifers, Payments, PaymentsTable, PayPeriods, ReserveBalancesTable, Transactions
 } from '@/app/lib/definitions';
 
 import { convertDateToNumber, convertNumberToDate } from './utils';
 
 const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require' });
 
+// Fetches all agents
 export async function fetchAgents() {
   try {
     const data = await sql<Agents[]>`SELECT * FROM agents`;
@@ -15,8 +16,9 @@ export async function fetchAgents() {
     console.error('Database Error:', error);
     throw new Error('Failed to fetch agent data.');
   }
-} 
+}
 
+// Fetches all agents with active status only
 export async function fetchActiveAgents() {
   try {
     const data = await sql<Agents[]>`SELECT * FROM agents WHERE status LIKE '%Active%'`;
@@ -27,19 +29,10 @@ export async function fetchActiveAgents() {
   }
 }
 
+// Fetches all agents with terminated status only
 export async function fetchTerminatedAgents() {
   try {
     const data = await sql<Agents[]>`SELECT * FROM agents WHERE status LIKE '%Terminated%'`;
-    return data;
-  } catch (error) {
-    console.error('Database Error:', error);
-    throw new Error('Failed to fetch agent data.');
-  }
-}
-
-export async function fetchSortedActiveAgents() {
-  try {
-    const data = await sql<Agents[]>`SELECT * FROM agents WHERE status LIKE '%Active%'`;
     return data;
   } catch (error) {
     console.error('Database Error:', error);
@@ -62,6 +55,7 @@ export async function fetchQualifyingAgents() {
   }
 }
 
+// Fetches all reserve balances for terminated agents only
 export async function fetchReserveBalances() {
   try {
     const data = await sql<ReserveBalancesTable[]>`
@@ -85,6 +79,7 @@ export async function fetchReserveBalances() {
   }
 }
 
+// Fetches all reserve balances for active agents only
 export async function fetchActiveReserveBalances() {
   try {
     const data = await sql<ReserveBalancesTable[]>`
@@ -123,6 +118,7 @@ export async function fetchSummedYTD(year: number) {
   }
 }
 
+// Fetches an agent with a given id, if available
 export async function fetchAgentById(id: string) {
   try {
     const data = await sql<Agents[]>`
@@ -149,6 +145,7 @@ export async function fetchAgentById(id: string) {
   }
 }
 
+// Fetches a bonus qualifier with a given id, if available
 export async function fetchBonusQualifierById(id: string) {
   try {
     const data = await sql<BonusQualifers[]>`
@@ -201,6 +198,7 @@ export async function fetchReserveBalanceById(id: string) {
   }
 }
 
+// Fetches a payment with a given id, if available
 export async function fetchPaymentById(id: string) {
   try {
     const data = await sql<PaymentsTable[]>`
@@ -227,6 +225,7 @@ export async function fetchPaymentById(id: string) {
   }
 }
 
+// Fetches all payments
 export async function fetchPayments() {
   try {
     const data = await sql<PaymentsTable[]>`
@@ -250,6 +249,7 @@ export async function fetchPayments() {
   }
 }
 
+// Fetches all pay periods
 export async function fetchPayPeriods() {
   try {
     const data = await sql<PayPeriods[]>`SELECT * FROM "pay_periods"`;
@@ -258,8 +258,9 @@ export async function fetchPayPeriods() {
     console.error('Database Error:', error);
     throw new Error('Failed to fetch pay period data.');
   }
-} 
+}
 
+// Fetches all transactions
 export async function fetchTransactions() {
   try {
     const data = await sql<Transactions[]>`SELECT * FROM transactions`;
@@ -273,6 +274,34 @@ export async function fetchTransactions() {
 export async function fetchTransactionsByAgentId(agent_id: string) {
   try {
     const data = await sql<Transactions[]>`SELECT * FROM transactions WHERE transactions.agent_id = ${agent_id}; `;
+    return data;
+  } catch (error) {
+    console.error('Database Error:', error);
+    throw new Error('Failed to fetch transactions data.');
+  }
+}
+
+// Fetches all transactions in a given year
+export async function fetchYearlyTransactions(year: number) {
+  const start_date = new Date()
+  const end_date = new Date()
+
+  start_date.setFullYear(year)
+  end_date.setFullYear(year)
+
+  start_date.setMonth(1)
+  start_date.setDate(1)
+
+  end_date.setMonth(11)
+  end_date.setDate(31)
+
+  const start_date_number = convertDateToNumber(start_date)
+  const end_date_number = convertDateToNumber(end_date)
+
+  try {
+    const data = await sql<Transactions[]>`
+    SELECT * FROM transactions
+    WHERE post_date BETWEEN ${start_date_number} AND ${end_date_number}`;
     return data;
   } catch (error) {
     console.error('Database Error:', error);

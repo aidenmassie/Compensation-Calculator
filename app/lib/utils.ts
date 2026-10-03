@@ -17,6 +17,29 @@ import { fetchTransactions } from "./data";
 //   return formatter.format(date);
 // };
 
+// Returns a number rounded to two decimal places.
+export const getRoundedNumber = (
+  number: number,
+) => {
+  // Credit to Brian Ustas for this rounding code (https://stackoverflow.com/a/11832950)
+  return Math.round((number + Number.EPSILON) * 100) / 100
+}
+
+// Returns the sum of a given object property over an array of Javascript objects
+export const getSummedProperty = (
+  array: {[index: string]:any},
+  property: string,
+) => {
+  // Credit to Gruff Bunny and Claytronicon for this summing code (https://stackoverflow.com/a/23249575)
+  return getRoundedNumber(array.reduce(
+    function(a: any, b: any){
+      if (!isNaN(b[property])) { 
+        return Number(a) + Number(b[property])
+      };
+    }, 0));
+}
+
+
 // Returns the rate of an agent
 export const getAgentRate = (
   agent: Agents,

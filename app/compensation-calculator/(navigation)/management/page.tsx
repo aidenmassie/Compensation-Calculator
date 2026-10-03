@@ -2,13 +2,15 @@ import DataManagement from "@/app/ui/management/data-management";
 import AgentManagement from "@/app/ui/management/agent-management";
 import ReportManagement from "@/app/ui/management/report-management";
 
-import { fetchActiveAgents, fetchPayPeriods, fetchActiveReserveBalances, fetchTransactions } from "@/app/lib/data";
+import { fetchActiveAgents, fetchPayPeriods, fetchActiveReserveBalances, fetchYearlyTransactions } from "@/app/lib/data";
 
 // Returns a page providing management options for report and agent data.
 export default async function Page() {
+  const year = new Date().getFullYear()
+
   const agents = await fetchActiveAgents()
   const payPeriods = await fetchPayPeriods()
-  const transactions = await fetchTransactions()
+  const transactions = await fetchYearlyTransactions(year)
   const reserve_balances = await fetchActiveReserveBalances()
 
   return (

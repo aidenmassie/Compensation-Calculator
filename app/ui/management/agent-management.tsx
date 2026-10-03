@@ -4,15 +4,15 @@ import { CreateAgent } from '@/app/ui/buttons';
 import postgres from 'postgres';
 import { Agents, Transactions } from '@/app/lib/definitions';
 import Link from 'next/link';
-import { convertNumberToDate, getQuarter } from '@/app/lib/utils';
+import { getSummedProperty, convertNumberToDate, getQuarter } from '@/app/lib/utils';
 
 const attributes = [
-  { name: 'ID'},
-  { name: 'Name'},
-  { name: 'Tier'},
-  { name: 'YTD PC'},
-  { name: 'QTD PC'},
-  { name: 'Actions'},
+  { name: 'ID' },
+  { name: 'Name' },
+  { name: 'Tier' },
+  { name: 'YTD PC' },
+  { name: 'QTD PC' },
+  { name: 'Actions' },
 ];
 
 export default function AgentManagement(
@@ -20,14 +20,12 @@ export default function AgentManagement(
     agents,
     transactions
   }
-  :
-  {
-    agents: postgres.RowList<Agents[]>,
-    transactions: postgres.RowList<Transactions[]>
-  }
+    :
+    {
+      agents: postgres.RowList<Agents[]>,
+      transactions: postgres.RowList<Transactions[]>
+    }
 ) {
-
-  const year = new Date().getFullYear()
   const quarter = getQuarter(new Date())
 
   return (
@@ -46,51 +44,48 @@ export default function AgentManagement(
             </tr>
           </thead>
           <tbody>
-            {agents?.map((agent,idx) => (
+            {agents?.map((agent, idx) => {
+              const agentTransactions = transactions.filter(
+                transaction => transaction.agent_id == agent.agent_id);
+              const quarterlyTransactions = transactions.filter(
+                transaction => getQuarter(convertNumberToDate(transaction.post_date)) == quarter);
+
+              return (
                 <tr key={idx} className={`border-t ${idx % 2 == 0 ? 'bg-white' : 'bg-white-200'}`}>
-                    <td className="px-4 py-3">{agent.agent_id}</td>
-                    <td className="px-4 py-3">{agent.name}</td>
-                    <td className="px-4 py-3">
-                          <span className={`px-2 py-1 text-xs rounded-full ${
-                            agent.tier === 'Executive' ? 'bg-amber-100 text-amber-800' :
-                            agent.tier === 'Senior' ? 'bg-purple-100 text-purple-800' :
-                            'bg-blue-100 text-blue-800'
-                          }`}>
-                            {agent.tier}
-                          </span>
-                    </td>
-                    <td className="px-4 py-3">{`${transactions ? transactions.filter(
-                      transaction => 
-                        transaction.agent_id == agent.agent_id
-                        && convertNumberToDate(transaction.post_date).getFullYear() == year).reduce(
-                        (accum, item) => 
-                          Number(accum) + Number(item.production_credit), 0) : 0}`}</td>
-                    <td className="px-4 py-3">{`${transactions ? transactions.filter(
-                      transaction => 
-                        transaction.agent_id == agent.agent_id
-                        && convertNumberToDate(transaction.post_date).getFullYear() == year
-                          && getQuarter(convertNumberToDate(transaction.post_date)) == quarter).reduce(
-                          (accum, item) => 
-                            Number(accum) + Number(item.production_credit), 0) : 0}`}</td>
-                    <td className="px-4 py-3">
-                        <div className="flex gap-2">
-                            <Link
-                                href={`/compensation-calculator/management/agents/${agent.id}/edit/`}
-                                className="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700"
-                            >
-                                <span className="">Edit</span>
-                            </Link>
-                            <Link
-                                href={`/compensation-calculator/management/agents/${agent.id}/view/`}
-                            className="bg-indigo-600 text-white px-3 py-1 rounded text-sm hover:bg-indigo-700"
-                            >
-                                <span className="">View Report</span>
-                            </Link>
-                        </div>
-                    </td>
+                  <td className="px-4 py-3">{agent.agent_id}</td>
+                  <td className="px-4 py-3">{agent.name}</td>
+                  <td className="px-4 py-3">
+                    <span className={`px-2 py-1 text-xs rounded-full ${agent.tier === 'Executive' ? 'bg-amber-100 text-amber-800' :
+                      agent.tier === 'Senior' ? 'bg-purple-100 text-purple-800' :
+                        'bg-blue-100 text-blue-800'
+                      }`}>
+                      {agent.tier}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3">{`${getSummedProperty(agentTransactions, 'production_credit').toLocaleString(
+                    undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}</td>
+                  <td className="px-4 py-3">{`${getSummedProperty(quarterlyTransactions, 'production_credit').toLocaleString(
+                    undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}</td>
+                  <td className="px-4 py-3">
+                    <div className="flex gap-2">
+                      <Link
+                        href={`/compensation-calculator/management/agents/${agent.id}/edit/`}
+                        className="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700"
+                      >
+                        <span className="">Edit</span>
+                      </Link>
+                      <Link
+                        href={`/compensation-calculator/management/agents/${agent.id}/view/`}
+                        className="bg-indigo-600 text-white px-3 py-1 rounded text-sm hover:bg-indigo-700"
+                      >
+                        <span className="">View Report</span>
+                      </Link>
+                    </div>
+                  </td>
                 </tr>
-            ))}
-        </tbody>
+              )
+            })}
+          </tbody>
         </table>
       </div>
     </div>
