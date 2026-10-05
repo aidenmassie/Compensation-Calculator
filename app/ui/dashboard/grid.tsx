@@ -1,6 +1,6 @@
 import { UserIcon, ArrowTrendingUpIcon, TrophyIcon, DocumentTextIcon } from '@heroicons/react/24/outline';
 import { Agents, BonusQualifers, PayPeriods, ReserveBalancesTable, Transactions } from '@/app/lib/definitions';
-import { convertNumberToDate, getQuarter } from '@/app/lib/utils';
+import { convertNumberToDate, getQuarter, getSummedProperty } from '@/app/lib/utils';
 
 import postgres from 'postgres';
 
@@ -21,22 +21,22 @@ export default async function GridNotes(
     bonus_qualifiers: postgres.RowList<BonusQualifers[]>
   }
 ) {
-    const year = new Date().getFullYear()
     const quarter = getQuarter(new Date())
+    const quarterlyTransactions = transactions.filter(
+        transaction => getQuarter(convertNumberToDate(transaction.post_date)) == quarter);
 
     const notes = [
         { name: 'Total Agents', color: 'blue', icon: UserIcon, data: `${agents.length}`, text: `${agents.length} Active`},
-        { name: 'YTD Production', color: 'green', icon: ArrowTrendingUpIcon, data: `${transactions.filter(transaction => 
-            convertNumberToDate(transaction.post_date).getFullYear() == year).reduce((accum, item) => 
-            Number(accum) + Number(item.earned_amount), 0)}`, text: ''},
-        { name: 'QTD Production', color: 'purple', icon: ArrowTrendingUpIcon, data: `${transactions.filter(transaction => 
-            getQuarter(convertNumberToDate(transaction.post_date)) == quarter).reduce((accum, item) => 
-            Number(accum) + Number(item.earned_amount), 0)}`, text: ''},
+        { name: 'YTD Production', color: 'green', icon: ArrowTrendingUpIcon, data: `$${getSummedProperty(transactions, 'earned_amount').toLocaleString(
+            undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, text: ''},
+        { name: 'QTD Production', color: 'purple', icon: ArrowTrendingUpIcon, data: `$${getSummedProperty(quarterlyTransactions, 'earned_amount').toLocaleString(
+            undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, text: ''},
         { name: 'Total Comissions', color: 'emerald', icon: TrophyIcon, data:  `${transactions.length}`, text: ''},
-        { name: 'Reserve Held', color: 'indigo', icon: DocumentTextIcon, data: `${reserve_balances.reduce((accum, item) => 
-            Number(accum) + Number(item.balance), 0)}`, text: ''},
+        { name: 'Reserve Held', color: 'indigo', icon: DocumentTextIcon, data: `$${getSummedProperty(reserve_balances, 'balance').toLocaleString(
+            undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, text: ''},
         { name: 'Bonus Pool', color: 'amber', icon: TrophyIcon, data: '', text: ''},
-        { name: 'Avg. PC per Agent', color: 'cyan', icon: ArrowTrendingUpIcon, data: '', text: ''},
+        { name: 'Avg. PC per Agent', color: 'cyan', icon: ArrowTrendingUpIcon, data: `${(getSummedProperty(transactions, 'production_credit') / 2).toLocaleString(
+            undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, text: ''},
         { name: 'Total Pay Periods', color: 'teal', icon: DocumentTextIcon, data: `${pay_periods.length}`, text: ''},
         { name: 'Bonus Qualifiers', color: 'pink', icon: TrophyIcon, data: `${bonus_qualifiers.length}`, text: ''}
     ];

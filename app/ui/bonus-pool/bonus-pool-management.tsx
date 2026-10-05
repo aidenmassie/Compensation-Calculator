@@ -7,6 +7,7 @@ import { CreateBonusQualifier, DeleteBonusQualifier } from '../buttons';
 import postgres from 'postgres';
 import { BonusQualifers } from '@/app/lib/definitions';
 import { useState } from 'react';
+import { getQuarter } from '@/app/lib/utils';
 
 export default function BonusPoolManagement(
     {
@@ -21,25 +22,7 @@ export default function BonusPoolManagement(
     const [qualifier_id, setQualifierId] = useState('');
 
     const today = new Date();
-    let current_quarter = 1;
-
-    switch (today.getMonth()) {
-        case 11:
-        case 10:
-        case 9:
-            current_quarter = 4;
-            break;
-        case 8:
-        case 7:
-        case 6:
-            current_quarter = 3;
-            break;
-        case 5:
-        case 4:
-        case 3:
-            current_quarter = 2;
-            break;
-    }
+    const current_quarter = getQuarter(today)
 
     const current_qualifier = bonus_qualifiers.filter(qualifier => qualifier.quarter == current_quarter && qualifier.year == today.getFullYear())[0]
     const upcoming_qualifier = bonus_qualifiers.filter(qualifier => qualifier.quarter == (current_quarter + 1) && qualifier.year == today.getFullYear())[0]
@@ -63,7 +46,8 @@ export default function BonusPoolManagement(
                                         <div className='bg-blue-50 border border-blue-200 rounded-lg p-4 relative group'>
                                             <DeleteBonusQualifier id={current_qualifier.id} />
                                             <div className="font-semibold text-lg">{`Quarter ${current_qualifier.quarter} ${current_qualifier.year}`}</div>
-                                            <div className="text-2xl font-bold text-blue-600">{current_qualifier.qualifier_pc} PC</div>
+                                            <div className="text-2xl font-bold text-blue-600">{current_qualifier.qualifier_pc.toLocaleString(
+                                                undefined, {})} PC</div>
                                             <div className="text-xs text-gray-600 mt-1">Minimum to qualify</div>
                                         </div>
                                     )

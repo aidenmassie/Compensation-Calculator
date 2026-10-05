@@ -47,7 +47,7 @@ export default function AgentManagement(
             {agents?.map((agent, idx) => {
               const agentTransactions = transactions.filter(
                 transaction => transaction.agent_id == agent.agent_id);
-              const quarterlyTransactions = transactions.filter(
+              const quarterlyTransactions = agentTransactions.filter(
                 transaction => getQuarter(convertNumberToDate(transaction.post_date)) == quarter);
 
               return (

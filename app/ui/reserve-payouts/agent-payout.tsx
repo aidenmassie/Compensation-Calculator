@@ -16,6 +16,7 @@ export default function AgentPayout(
       reserveBalance: ReserveBalancesTable
     }
 ) {
+  console.log(reserveBalance)
   return (
     <div>
       <div className="flex justify-between items-start mb-4">
@@ -23,13 +24,14 @@ export default function AgentPayout(
           <h3 className="text-xl font-bold">{reserveBalance.name}</h3>
           <p className="text-gray-600">{`Agent ID: ${reserveBalance.agent_id} • ${reserveBalance.tier}`}</p>
           <p className="text-sm text-gray-500 mt-1">
-            {`Terminated: ${reserveBalance.termination_date.toLocaleDateString('en-US')}`}
+            {`Terminated: ${reserveBalance.termination_date}`}
           </p>
         </div>
         <div className="text-right">
           <div className="text-sm text-gray-600">Reserve Balance</div>
           <div className="text-2xl font-bold text-purple-600">
-            {`$${reserveBalance.balance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+            {`$${reserveBalance.balance.toLocaleString(
+              undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
           </div>
         </div>
       </div>
