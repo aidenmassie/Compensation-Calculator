@@ -2,7 +2,7 @@ import { Page, Font, Text, View, Document } from '@react-pdf/renderer';
 import { Table, TR, TH, TD } from '@ag-media/react-pdf-table';
 import { styles } from './styles/styles';
 
-import { calculateCommissionRate, convertNumberToDate } from '@/app/lib/utils';
+import { calculateCommissionRate, convertNumberToDate, getRoundedNumber } from '@/app/lib/utils';
 
 import { Agents, Transactions } from '@/app/lib/definitions';
 
@@ -48,6 +48,10 @@ const AgentTable = (
     { value: `${Number(transaction.policy_credit).toLocaleString('en-US')}` },
     ]
 
+    const profit = (transaction: Transactions) => [
+        { value: `${getRoundedNumber(transaction.earned_amount - calculateCommissionRate(agent, transaction) - (transaction.earned_amount * 0.1))}` },
+    ]
+
     return (
         <>
             <Text style={{ fontWeight: 'bold' }}>Transaction Details:</Text>
@@ -87,9 +91,11 @@ const AgentTable = (
                     <TH>
                         <TD style={styles.td} key={null}>Profit</TD>
                     </TH>
-                    {transactions.map((data, idx) => (
+                    {transactions.map((transaction) => (
                         <TR>
-                            <TD style={[styles.td, { color: 'black', backgroundColor: 'white', fontWeight: 'normal' }]} key={idx}>{(Math.round(((data.earned_amount * 0.10) + Number.EPSILON) * 100) / 100).toLocaleString('en-US')}</TD>
+                            {profit(transaction).map((cell, idx) => (
+                                <TD key={idx} style={[styles.td, { color: 'black', backgroundColor: 'white', fontWeight: 'normal' }]}>{cell.value}</TD>
+                            ))}
                         </TR>
                     ))}
                 </Table>

@@ -3,11 +3,10 @@
 import * as XLSX from 'xlsx';
 
 import { PayPeriods, Agents, ReserveBalancesTable } from '@/app/lib/definitions';
-import { ChangeEvent, useState } from 'react';
+import { createTransaction, CreateState } from '@/app/lib/actions';
+import { useActionState, useState } from 'react';
 
 import { ArrowUpTrayIcon } from '@heroicons/react/24/outline';
-
-import { createTransaction } from '@/app/lib/actions';
 
 import { CreatePayPeriod } from '../buttons';
 
@@ -26,7 +25,8 @@ export default function ReportManagement(
       reserve_balances: postgres.RowList<ReserveBalancesTable[]>
     }
 ) {
-  const [file, setFile] = useState(null);
+
+  const [file, setFile] = useState<null | any>(null);
   const [payPeriod, setPayPeriod] = useState('');
 
   const handleFileChange = (e: any) => {
@@ -35,30 +35,30 @@ export default function ReportManagement(
     if (e.target.files) {
       var files = e.target.files, f = files[0];
       var reader = new FileReader();
-      // reader.onload = function (e) {
-      //   var data = e.target? e.target.result : [];
-      //   let readedData = XLSX.read(data, { type: 'binary', cellDates: true });
-      //   const wsname = readedData.SheetNames[0];
-      //   const ws = readedData.Sheets[wsname];
+      reader.onload = function (e) {
+        var data = e.target? e.target.result : [];
+        let readedData = XLSX.read(data, { type: 'binary', cellDates: true });
+        const wsname = readedData.SheetNames[0];
+        const ws = readedData.Sheets[wsname];
 
-      //   /* Convert array to json*/
-      //   const dataParse = XLSX.utils.sheet_to_json(ws, { header: 1 });
-      //   setFile(dataParse);
-      // };
-      // reader.readAsBinaryString(f)
+        /* Convert array to json*/
+        const dataParse = XLSX.utils.sheet_to_json(ws, { header: 1 });
+        setFile(dataParse);
+      };
+      reader.readAsBinaryString(f)
     }
   }
 
   function handleFileUpload() {
-    if (!file) {
-      return;
+    if (file) {
+      for (let i = 1; i < file.length; i++) {
+        if (!file[i].every((v : any) => v === '')) {
+          createTransaction(payPeriod, agents, reserve_balances, file[i]);
+        }
+      }
+      setFile(null);
     }
-    // for (let i = 1; i < file.length; i++) {
-    //   if (!file[i].every(v => v === '')) {
-    //     createTransaction(payPeriod, agents, reserve_balances, file[i]);
-    //   }
-    // }
-    // setFile(null);
+    return;
   }
 
   return (
