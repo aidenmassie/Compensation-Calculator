@@ -1,4 +1,4 @@
-import { fetchActiveAgents, fetchPayPeriods, fetchTransactions } from "@/app/lib/data"
+import { fetchActiveAgents, fetchBonusQualifiers, fetchPayPeriods, fetchTransactions } from "@/app/lib/data"
 
 import DataOverview from "@/app/ui/reports/data-overview"
 import GenerateReport from "@/app/ui/reports/generate-report"
@@ -7,6 +7,7 @@ export default async function Page() {
     const agents = await fetchActiveAgents()
     const payPeriods = await fetchPayPeriods()
     const transactions = await fetchTransactions()
+    const bonusQualifiers = await fetchBonusQualifiers()
 
     return (
         <div className="container mx-auto p-6 space-y-6">
@@ -16,6 +17,7 @@ export default async function Page() {
                 agents={agents}
                 payPeriods={payPeriods}
                 transactions={transactions}
+                bonusQualifiers={bonusQualifiers}
             />
             <DataOverview 
                 agents={agents}

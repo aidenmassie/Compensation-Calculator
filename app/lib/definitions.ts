@@ -91,3 +91,12 @@ export type BonusQualifers = {
   year: number;
   qualifier_pc: number;
 };
+
+export type BonusPool = {
+  name: string,
+  tier: string,
+  pc: number,
+  contribution: number,
+  percentage: number,
+  payout: number,
+}

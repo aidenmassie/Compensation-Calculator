@@ -1,6 +1,7 @@
 import { match } from "assert";
-import { Agents, BonusQualifers, Transactions, PayPeriods, ReserveBalancesTable } from "./definitions";
+import { Agents, BonusQualifers, Transactions, PayPeriods, ReserveBalancesTable, BonusPool } from "./definitions";
 import { fetchTransactions } from "./data";
+import { BoundFunction } from "@testing-library/react";
 
 // Returns a number rounded to two decimal places.
 export const getRoundedNumber = (
@@ -67,27 +68,9 @@ export const getQuarter = (
   date: Date,
 ) => {
   const month = date.getMonth()
-  
-  switch(month) {
-    case 0:
-    case 1:
-    case 2:
-      return 1;
-    case 3:
-    case 4:
-    case 5:
-      return 2;
-    case 6:
-    case 7:
-    case 8:
-      return 3;
-    case 9:
-    case 10:
-    case 11:
-      return 4;
-  }
 
-  return -1;
+  // Credit to paxdiablo for the quarter code: https://stackoverflow.com/a/11981653
+  return Math.floor((month + 3) / 3)
 }
 
 // Calculates the commission of an agent's transition.
@@ -225,13 +208,14 @@ export const createBonusDistribution = (
     transactions: Array<Transactions>,
     bonus_qualifier: BonusQualifers
   ) => {
+    var distribution = Array();
+
     agents = agents.filter((agent) => (agent.tier == 'Junior' || agent.tier == 'Senior') && agent.status == 'Active');
     transactions = transactions.filter(transaction => 
       getQuarter(convertNumberToDate(transaction.post_date)) == bonus_qualifier.quarter
       && 
       convertNumberToDate(transaction.post_date).getFullYear() == bonus_qualifier.year)
 
-    var distribution = Array();
     const bonus_pool = transactions.reduce(
       (accum, item) => Number(accum) + Number(item.earned_amount), 0) * 0.10
     var qualified_pc = 0

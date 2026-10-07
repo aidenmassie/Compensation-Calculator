@@ -361,7 +361,7 @@ export async function fetchQuarterlyTransactions(bonus_qualifier: BonusQualifers
   }
 }
 
-export async function fetchBonusQualifers() {
+export async function fetchBonusQualifiers() {
   try {
     const data = await sql<BonusQualifers[]>`SELECT * FROM bonus_qualifiers`;
     return data;

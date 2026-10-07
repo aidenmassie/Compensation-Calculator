@@ -17,9 +17,16 @@ export default async function Page() {
     <div className="container mx-auto p-6 space-y-6">
       <h3 className="bg-[#1c2e4c] rounded-lg shadow p-6 text-3xl font-bold text-white">Management</h3>
 
-      <ReportManagement agents={agents} payPeriods={payPeriods} reserve_balances={reserve_balances} />
+      <ReportManagement 
+        agents={agents}
+        payPeriods={payPeriods}
+        reserve_balances={reserve_balances} 
+      />
 
-      <AgentManagement agents={agents} transactions={transactions} />
+      <AgentManagement 
+        agents={agents}
+        transactions={transactions} 
+      />
 
       {/* <DataManagement agents={agents} payPeriods={payPeriods} transactions={transactions} /> */}
     </div>

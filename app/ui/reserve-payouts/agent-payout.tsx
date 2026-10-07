@@ -16,7 +16,7 @@ export default function AgentPayout(
       reserveBalance: ReserveBalancesTable
     }
 ) {
-  console.log(reserveBalance)
+  
   return (
     <div>
       <div className="flex justify-between items-start mb-4">

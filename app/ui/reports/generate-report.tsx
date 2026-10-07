@@ -1,10 +1,10 @@
 'use client'
 
 import ReportPDF from '../report-file/report';
-import { generateReport } from '@/app/lib/utils';
+import { createBonusDistribution, generateReport, getQuarter } from '@/app/lib/utils';
 import { useState } from 'react';
 import postgres from 'postgres';
-import { Agents, PayPeriods, Transactions } from '@/app/lib/definitions';
+import { Agents, BonusQualifers, PayPeriods, Transactions } from '@/app/lib/definitions';
 
 // Credit to thomasbabuj for the following importation method for PDFDownloadLInk
 import dynamic from "next/dynamic";
@@ -17,37 +17,25 @@ const PDFDownloadLink = dynamic(
   },
 );
 
-const report_types = [
-  { type: 'pay_period', name: 'Pay Period' },
-  { type: 'monthly', name: 'Monthly' },
-  { type: 'quarterly', name: 'Quarterly' },
-  { type: 'annual', name: 'Annual' },
-  { type: 'custom', name: 'Custom' }
-]
-
 export const report_filters = {
   agent_id: 'all',
   type: 'pay_period',
   pay_period: '',
-  start_date: new Date().getDate().toString(),
-  end_date: new Date().getDate().toString(),
-  month: new Date().getMonth().toString(),
-  // Credit to paxdiablo for the quarter code
-  quarter: (Math.floor((new Date().getMonth() + 3) / 3)).toString(),
-  year: new Date().getFullYear().toString(),
 }
 
 export default function GenerateReport(
   {
     agents,
     payPeriods,
-    transactions
+    transactions,
+    bonusQualifiers
   }
     :
     {
       agents: postgres.RowList<Agents[]>,
       payPeriods: postgres.RowList<PayPeriods[]>,
       transactions: postgres.RowList<Transactions[]>
+      bonusQualifiers: postgres.RowList<BonusQualifers[]>
     }
 ) {
 
@@ -79,9 +67,6 @@ export default function GenerateReport(
             className="w-full border rounded px-3 py-2"
           >
             <option key={null} value={'pay_period'}>{'Pay Period'}</option>
-            {/* {report_types?.map((type, idx) => (
-                <option key={idx} value={type.type}>{type.name}</option>
-              ))} */}
           </select>
         </div>
 
@@ -90,7 +75,13 @@ export default function GenerateReport(
             <div>
               <label className="block text-sm font-semibold mb-2">Select Pay Period</label>
               <select
-                onChange={(e) => { setReportFilters({ ...reportFilters, pay_period: e.target.value }) }}
+                onChange={(e) => { 
+                  setReportFilters({ ...reportFilters, pay_period: e.target.value });
+                  const payPeriod = payPeriods.filter(payPeriod => 
+                    payPeriod.id == e.target.value
+                  )[0]
+                  
+                }}
                 className="w-full border rounded px-3 py-2"
               >
                 <option key={null} value=''>Select a Pay Period</option>
@@ -106,15 +97,15 @@ export default function GenerateReport(
           <PDFDownloadLink
             document={
               <ReportPDF
-                reportData={generateReport(reportFilters, transactions)}
                 agents={agents}
                 reportFilters={reportFilters}
                 payPeriods={payPeriods}
+                transactions={transactions}
+                bonusQualifiers={bonusQualifiers}
               />
             }
-            fileName="platinum_pay_period_report.pdf"
+            fileName="platinum.pdf"
             onClick={() => {
-              console.log(reportFilters)
               // Validate inputs based on report type
               if (reportFilters.type === 'pay_period' && reportFilters.pay_period === '') {
                 alert('Please select a pay period.');

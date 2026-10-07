@@ -1,11 +1,11 @@
 import BonusPoolManagement from "@/app/ui/bonus-pool/bonus-pool-management";
 import Grid from "@/app/ui/bonus-pool/grid";
-import { fetchBonusQualifers, fetchQualifyingAgents, fetchSummedYTD } from '@/app/lib/data';
+import { fetchBonusQualifiers, fetchQualifyingAgents, fetchSummedYTD } from '@/app/lib/data';
 
 export default async function Page() {
     const year = new Date().getFullYear()
 
-    const bonus_qualifiers = await fetchBonusQualifers()
+    const bonus_qualifiers = await fetchBonusQualifiers()
     const qualifying_agents = await fetchQualifyingAgents()
     const YTD = [{ sum: 0 }]
 

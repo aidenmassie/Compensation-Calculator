@@ -1,268 +1,96 @@
 'use client'
 
-import { Page, Font, Text, View, Document, StyleSheet } from '@react-pdf/renderer';
-import { Table, TR, TH, TD } from '@ag-media/react-pdf-table';
+import { Page, Font, Text, View, Document } from '@react-pdf/renderer';
+import { styles } from './styles/styles';
 
-import { calculateCommissionRate, getAgentRate, convertNumberToDate, generateReport } from '@/app/lib/utils';
-import { Agents, PayPeriods, Transactions } from '@/app/lib/definitions';
-import { report_filters } from '../reports/generate-report';
+import { getQuarter, generateReport, createBonusDistribution } from '@/app/lib/utils';
+import { Agents, PayPeriods, Transactions, BonusPool, BonusQualifers } from '@/app/lib/definitions';
 
 import postgres from 'postgres';
-
-const attributes1 = (agent: Agents) => [
-  { name: 'Agent Name', value: `${agent.name}` },
-  { name: 'Agent Number', value: `${agent.agent_id}` },
-]
-
-const attributes2 = (agent: Agents) => [
-  { name: 'Agent Tier', value: `${agent.tier}` },
-  { name: 'Commission Rate', value: `${getAgentRate(agent) * 100}%` },
-  { name: 'Reserve Rate', value: `25%` },
-]
-
-const attributes3 = (reportFilters: any, payPeriods: Array<PayPeriods>) => [
-  { name: 'Start Date', value: `${ payPeriods.some(e => e.id === reportFilters.pay_period) ? payPeriods.find(e => e.id === reportFilters.pay_period)?.start_date.toLocaleDateString() : 'N/A'}` },
-  { name: 'End Date', value: `${ payPeriods.some(e => e.id === reportFilters.pay_period) ? payPeriods.find(e => e.id === reportFilters.pay_period)?.end_date.toLocaleDateString() : 'N/A'}` },
-  { name: 'Pay Date', value: `${ payPeriods.some(e => e.id === reportFilters.pay_period) ? payPeriods.find(e => e.id === reportFilters.pay_period)?.pay_date.toLocaleDateString() : 'N/A'}` },
-]
-
-const table_headers = [
-  { name: 'Client ID' },
-  { name: 'Rep Name' },
-  { name: 'Trade Rep Code' },
-  { name: 'Trade/Activity Date' },
-  { name: 'Post Date' },
-  { name: 'Description' },
-  { name: 'Business Category' },
-  { name: 'GDC' },
-  { name: 'PAC' },
-  { name: 'Earned Commission' },
-  { name: 'Production Credit' },
-  { name: 'Policy Credit' },
-]
-
-const table_cells = (data: Transactions, agent: Agents) => [
-  { value: `${data.client_id}` },
-  { value: `${agent.name}` },
-  { value: `${data.trade_rep}` },
-  { value: `${convertNumberToDate(data.trade_date).toLocaleDateString()}` },
-  { value: `${convertNumberToDate(data.post_date).toLocaleDateString()}` },
-  { value: `${data.description}` },
-  { value: `${data.business}` },
-  { value: `$${Number(data.gdc).toLocaleString('en-US')}` },
-  { value: `$${Number(data.earned_amount.toLocaleString()).toLocaleString('en-US')}` },
-  { value: `$${Number(calculateCommissionRate(agent, data)).toLocaleString('en-US')}` },
-  { value: `${Number(data.production_credit).toLocaleString('en-US')}` },
-  { value: `${Number(data.policy_credit).toLocaleString('en-US')}` },
-]
-
-const payments1 = (agent: Agents, reportData: Array<Transactions>) => [
-  {
-    text: 'Gross Commissions', value: `${(Math.round(((reportData.filter(
-      transaction => transaction.agent_id == agent.agent_id) || []).reduce(
-        (accum, item) => Number(accum) + Number(item.earned_amount), 0) + Number.EPSILON) * 100) / 100).toLocaleString('en-US')}`
-  },
-  {
-    text: 'Deposit to Reserves', value: `${(Math.round((((reportData.filter(
-      transaction => transaction.agent_id == agent.agent_id) || []).reduce(
-        (accum, item) => Number(accum) + Number(item.earned_amount), 0) * -0.25) + Number.EPSILON) * 100) / 100).toLocaleString('en-US')}`
-  },
-  {
-    text: 'Withdrawl from Reserves', value: `${(Math.round((((reportData.filter(
-      transaction => transaction.agent_id == agent.agent_id) || []).reduce(
-        (accum, item) => Number(accum) + Number(item.earned_amount), 0) < 0
-      ? (reportData.filter(
-        transaction => transaction.agent_id == agent.agent_id) || []).reduce(
-          (accum, item) => Number(accum) + Number(item.earned_amount), 0) * -1
-      :
-      0) + Number.EPSILON) * 100) / 100).toLocaleString('en-US')}`
-  },
-  {
-    text: 'Net Pay', value: `${(Math.round((((Math.round(((reportData.filter(
-      transaction => transaction.agent_id == agent.agent_id) || []).reduce(
-        (accum, item) => Number(accum) + Number(item.earned_amount), 0) + Number.EPSILON) * 100) / 100)
-      +
-      (Math.round((((reportData.filter(
-        transaction => transaction.agent_id == agent.agent_id) || []).reduce(
-          (accum, item) => Number(accum) + Number(item.earned_amount), 0) * -0.25) + Number.EPSILON) * 100) / 100)
-      +
-      (Math.round((((reportData.filter(
-        transaction => transaction.agent_id == agent.agent_id) || []).reduce(
-          (accum, item) => Number(accum) + Number(item.earned_amount), 0) < 0
-        ? (reportData.filter(
-          transaction => transaction.agent_id == agent.agent_id) || []).reduce(
-            (accum, item) => Number(accum) + Number(item.earned_amount), 0) * -1
-        :
-        0) + Number.EPSILON) * 100) / 100)) + Number.EPSILON) * 100) / 100).toLocaleString('en-US')}`
-  }
-]
-
-const payments2 = (agent: Agents, reportData: Array<Transactions>) => [
-  {
-    text: 'Total Production Credit for Commission Period', value: `${Math.round(((reportData.filter(
-      transaction => transaction.agent_id == agent.agent_id) || []).reduce(
-        (accum, item) => Number(accum) + Number(item.production_credit), 0) + Number.EPSILON) * 100) / 100}`
-  },
-  {
-    text: 'Total Item Policy Credit for Commission Period', value: `${Math.round(((reportData.filter(
-      transaction => transaction.agent_id == agent.agent_id) || []).reduce(
-        (accum, item) => Number(accum) + Number(item.policy_credit), 0) + Number.EPSILON) * 100) / 100}`
-  },
-]
+import AgentDisplay from './agent-display';
+import AgentPayment from './agent-payment';
+import AgentTable from './agent-table';
+import AgentPool from './agent.pool';
 
 Font.registerHyphenationCallback((word) => [word]);
 
-const styles = StyleSheet.create({
-  page: {
-    backgroundColor: 'white',
-    fontSize: '12px',
-    padding: '8px',
-  },
-  header1: {
-    textAlign: 'center',
-    color: 'white',
-    backgroundColor: '#101b30',
-    padding: '8px',
-    fontSize: '18px',
-    fontWeight: 'bold',
-  },
-  header2: {
-    padding: '4px',
-    fontSize: '16px',
-    fontWeight: 'normal',
-  },
-  header3: {
-    padding: '4px',
-    fontWeight: 'bold',
-    backgroundColor: '#acb2cb',
-  },
-  table: {
-    fontSize: '8px',
-    margin: '10px',
-  },
-  td: {
-    backgroundColor: '#101b30',
-    fontWeight: 'bold',
-    alignContent: 'center',
-    // display: 'flex',
-    // flexDirection: 'column',
-    // flexWrap: "wrap",
-    color: 'white',
-    padding: 2,
-    height: '40px',
-  },
-  inline: {
-    display: 'flex',
-    flexDirection: 'row',
-  }
-});
-
 const ReportPDF = (
   {
-    reportData,
     agents,
     reportFilters,
-    payPeriods
+    payPeriods,
+    transactions,
+    bonusQualifiers
   }
     :
     {
-      reportData: postgres.RowList<Transactions[]>,
       agents: postgres.RowList<Agents[]>,
       reportFilters: any,
       payPeriods: postgres.RowList<PayPeriods[]>,
+      transactions: postgres.RowList<Transactions[]>,
+      bonusQualifiers: postgres.RowList<BonusQualifers[]>,
     }
-) => (
+) => {
 
-  <Document>
-    {
-      ((reportFilters.agent_id == 'all' ? agents : agents?.filter(agent => agent.agent_id == reportFilters.agent_id))).map((agent,idx) => (
-        <Page key={idx} size="A4" orientation="landscape" style={styles.page}>
+  const agentSelection =
+    reportFilters.agent_id == 'all'
+      ?
+      agents
+      :
+      agents?.filter(
+        agent => agent.agent_id == reportFilters.agent_id)
+  const payPeriod = payPeriods.filter(payPeriod => payPeriod.id == reportFilters.pay_period)[0]
+  const reportData = generateReport(reportFilters, transactions)
 
-          {/* The header */}
-          <View style={styles.header1}>
-            <Text>Platinum Insurance and Financial Services, LLC</Text>
-            <Text style={styles.header2}>
-              Weekly Commission Pay Statement
-            </Text>
-          </View>
+  const quarter = payPeriod ? getQuarter(payPeriod.pay_date) : -1
+  const year = payPeriod ? (payPeriod.pay_date).getFullYear() : 0
+  const bonus_qualifier = bonusQualifiers.filter(qualifier => 
+    qualifier.quarter == quarter
+    && qualifier.year == year)[0]
+  
+  const bonus_pool = bonus_qualifier ? createBonusDistribution(agents, transactions, bonus_qualifier) : []
 
-          {/* The agent values */}
-          <View style={{ display: 'flex', flexDirection: 'row', justifyContent: 'center' }}>
-            <View style={{ display: 'flex', flexDirection: 'column', padding: '16px' }}>
-              {attributes1(agent).map((attribute, idx) => (
-                <Text key={idx} style={{ fontWeight: 'bold' }}>{`${attribute.name}: `}
-                  <Text style={{ fontWeight: 'normal' }}>{`${attribute.value}`}</Text>
-                </Text>
-              ))}
+  return (
+    <Document>
+      {
+        agentSelection.map((agent, idx) =>
+        {
+          const agent_transactions = reportData.filter((transaction: any) => transaction.agent_id == agent.agent_id)
+          const agent_bonus = bonus_pool.filter(bonus => bonus.name == agent.name) 
+  
+          return (
+          <Page key={idx} size="A4" orientation="landscape" style={styles.page}>
+
+            {/* The header */}
+            <View style={styles.header1}>
+              <Text>Platinum Insurance and Financial Services, LLC</Text>
+              <Text style={styles.header2}>
+                Weekly Commission Pay Statement
+              </Text>
             </View>
-            <View style={{ display: 'flex', flexDirection: 'column', padding: '16px' }}>
-              {attributes2(agent).map((attribute, idx) => (
-                <Text key={idx} style={{ fontWeight: 'bold' }}>{`${attribute.name}: `}
-                  <Text style={{ fontWeight: 'normal' }}>{`${attribute.value}`}</Text>
-                </Text>
-              ))}
-            </View>
-            <View style={{ display: 'flex', flexDirection: 'column', padding: '16px' }}>
-              {attributes3(reportFilters, payPeriods).map((attribute, idx) => (
-                <Text key={idx} style={{ fontWeight: 'bold' }}>{`${attribute.name}: `}
-                  <Text style={{ fontWeight: 'normal' }}>{`${attribute.value}`}</Text>
-                </Text>
-              ))}
-            </View>
-          </View>
 
+            {/* The agent values */}
+            <AgentDisplay agent={agent} payPeriod={payPeriod} />
 
-          {/* The transactions */}
-          <Text style={{ fontWeight: 'bold' }}>Transaction Details:</Text>
+            {/* The transactions */}
+            <AgentTable agent={agent} transactions={agent_transactions} />
 
-          <View style={styles.inline}>
-            <Table style={[styles.table, { width: '90%' }]}>
-              <TH>
-                {table_headers.map((header,idx) => (
-                  <TD key={idx} style={styles.td}>{header.name}</TD>
-                ))}
-              </TH>
-              {(reportData.filter(transaction => transaction.agent_id == agent.agent_id) || []).map((data) => (
-                <TR>
-                  {table_cells(data, agent).map((cell,idx) => (
-                    <TD key={idx} style={[styles.td, { color: 'black', backgroundColor: 'white', fontWeight: 'normal' }]}>{cell.value}</TD>
-                  ))}
-                </TR>
-              ))}
-            </Table>
+            {/* The payments */}
+            <AgentPayment transactions={agent_transactions} />
 
-            <View style={{ width: '2%' }}></View>
-
-            <Table style={[styles.table, { width: '8%' }]}>
-              <TH>
-                <TD style={styles.td} key={null}>Bonus Pool</TD>
-              </TH>
-              {(reportData.filter(transaction => transaction.agent_id == agent.agent_id) || []).map((data, idx) => (
-                <TR>
-                  <TD style={[styles.td, { color: 'black', backgroundColor: 'white', fontWeight: 'normal' }]} key={idx}>{(Math.round(((data.earned_amount * 0.10) + Number.EPSILON) * 100) / 100).toLocaleString('en-US')}</TD>
-                </TR>
-              ))}
-            </Table>
-          </View>
-
-          {/* The payments */}
-          {payments1(agent, reportData).map((payment, idx) => (
-            <View key={idx} style={[styles.inline, { width: '80%' }, idx == 1 || idx == 4 ? styles.header3 : { padding: '4px' }]}>
-              <Text>{payment.text}:</Text>
-              <Text style={{ marginLeft: 'auto', marginRight: 0 }}>{Number(payment.value) !== 0 ? `$${payment.value}` : '--'}</Text>
-            </View>
-          ))}
-
-          {payments2(agent, reportData).map((payment, idx) => (
-            <View key={idx} style={[styles.inline, { width: '80%' }, { padding: '4px' }]}>
-              <Text>{payment.text}:</Text>
-              <Text style={{ marginLeft: 'auto', marginRight: 0 }}>{Number(payment.value) !== 0 ? `$${payment.value}` : '--'}</Text>
-            </View>
-          ))}
-        </Page>
-      ))
-    }
-  </Document>
-)
+            <>
+            {
+              bonus_qualifier && agent_bonus
+              ?
+               <AgentPool agent={agent} bonusQualifier={bonus_qualifier} bonusPool={bonus_pool} />
+              :
+              <Text>No bonus qualifier was set.</Text>
+            }
+            </>
+          </Page>
+        )})
+      }
+    </Document>)
+}
 
 export default ReportPDF;

@@ -2,7 +2,7 @@ import GridNotes from "@/app/ui/dashboard/grid"
 import TopPerformers from "@/app/ui/dashboard/top-performers"
 import AgentsOverview from "@/app/ui/dashboard/agents-overview"
 import RecentTransactions from "@/app/ui/dashboard/recent-transactions"
-import { fetchActiveAgents, fetchPayPeriods, fetchBonusQualifers, fetchReserveBalances, fetchYearlyTransactions } from "@/app/lib/data"
+import { fetchActiveAgents, fetchPayPeriods, fetchBonusQualifiers, fetchReserveBalances, fetchYearlyTransactions } from "@/app/lib/data"
 
 export default async function Page() {
     const year = new Date().getFullYear()
@@ -11,7 +11,7 @@ export default async function Page() {
     const transactions = await fetchYearlyTransactions(year)
     const reserve_balances = await fetchReserveBalances()
     const pay_periods = await fetchPayPeriods()
-    const bonus_qualifiers = await fetchBonusQualifers()
+    const bonus_qualifiers = await fetchBonusQualifiers()
 
     return (
         <div className="container mx-auto p-6 space-y-6">
