@@ -21,7 +21,7 @@ export type Payments = {
   agent_id: string;
   pay_period_id: string | null;
   amount: number;
-  date: Date;
+  date: string;
   method: 'Direct Deposit' | 'Check' | 'Wire Transfer' | 'Cash' | 'Other';
   notes: string | null;
 };
@@ -33,7 +33,7 @@ export type PaymentsTable = {
   pay_period_id: string | null;
   label: string | null;
   amount: number;
-  date: Date;
+  date: string;
   method: 'Direct Deposit' | 'Check' | 'Wire Transfer' | 'Cash' | 'Other';
   notes: string | null;
 };

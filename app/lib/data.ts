@@ -224,7 +224,6 @@ export async function fetchPaymentById(id: string) {
     throw new Error('Failed to fetch payment.');
   }
 }
-
 // Fetches all payments
 export async function fetchPayments() {
   try {

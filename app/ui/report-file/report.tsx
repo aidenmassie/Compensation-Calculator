@@ -53,15 +53,12 @@ const ReportPDF = (
   
   const bonus_pool = bonus_qualifier ? createBonusDistribution(agents, transactions, bonus_qualifier) : []
 
-  console.log(payPeriod)
-  console.log(bonus_qualifier)
   return (
     <Document>
       {
         agentSelection.map((agent, idx) =>
         {
           const agent_transactions = reportData.filter((transaction: any) => transaction.agent_id == agent.agent_id)
-          console.log(bonus_pool)
           const agent_bonus = bonus_pool.filter(bonus => bonus.name == agent.name)[0]
           const agent_reserve = reserveBalances.filter(balance => balance.agent_id == agent.agent_id)[0]
   
@@ -85,11 +82,16 @@ const ReportPDF = (
             {/* The payments */}
             <AgentPayment transactions={agent_transactions} />
 
+            {/* The bonus pool */}
             <>
               {
-                bonus_qualifier && agent_bonus
+                bonus_qualifier
+                ?
+                agent_bonus
                 ?
                 <AgentPool agent={agent} bonusQualifier={bonus_qualifier} bonusPool={bonus_pool} />
+                :
+                <Text>Agent not part of bonus pool.</Text>
                 :
                 <Text>No bonus qualifier was set.</Text>
               }

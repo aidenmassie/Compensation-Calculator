@@ -3,6 +3,20 @@ import { Agents, BonusQualifers, Transactions, PayPeriods, ReserveBalancesTable,
 import { fetchTransactions } from "./data";
 import { BoundFunction } from "@testing-library/react";
 
+export const formatDateToLocal = (
+  dateStr: string,
+  locale: string = 'en-US',
+) => {
+  const date = new Date(dateStr);
+  const options: Intl.DateTimeFormatOptions = {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  };
+  const formatter = new Intl.DateTimeFormat(locale, options);
+  return formatter.format(date);
+};
+
 // Returns a number rounded to two decimal places.
 export const getRoundedNumber = (
   number: number,

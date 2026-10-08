@@ -12,7 +12,7 @@ const FormSchema = z.object({
     agent_id: z.string(),
     pay_period_id: z.string(),
     amount: z.coerce.number(),
-    date: z.coerce.date(),
+    date: z.coerce.string(),
     method: z.string(),
     notes: z.string()
 });
