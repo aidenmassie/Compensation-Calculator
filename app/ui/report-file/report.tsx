@@ -4,7 +4,7 @@ import { Page, Font, Text, View, Document } from '@react-pdf/renderer';
 import { styles } from './styles/styles';
 
 import { getQuarter, generateReport, createBonusDistribution } from '@/app/lib/utils';
-import { Agents, PayPeriods, Transactions, BonusPool, BonusQualifers } from '@/app/lib/definitions';
+import { Agents, PayPeriods, Transactions, BonusQualifers, ReportFilters, ReserveBalancesTable } from '@/app/lib/definitions';
 
 import postgres from 'postgres';
 import AgentDisplay from './agent-display';
@@ -20,15 +20,17 @@ const ReportPDF = (
     reportFilters,
     payPeriods,
     transactions,
-    bonusQualifiers
+    bonusQualifiers,
+    reserveBalances
   }
     :
     {
       agents: postgres.RowList<Agents[]>,
-      reportFilters: any,
+      reportFilters: ReportFilters,
       payPeriods: postgres.RowList<PayPeriods[]>,
       transactions: postgres.RowList<Transactions[]>,
       bonusQualifiers: postgres.RowList<BonusQualifers[]>,
+      reserveBalances: postgres.RowList<ReserveBalancesTable[]>
     }
 ) => {
 
@@ -39,6 +41,7 @@ const ReportPDF = (
       :
       agents?.filter(
         agent => agent.agent_id == reportFilters.agent_id)
+
   const payPeriod = payPeriods.filter(payPeriod => payPeriod.id == reportFilters.pay_period)[0]
   const reportData = generateReport(reportFilters, transactions)
 
@@ -50,13 +53,17 @@ const ReportPDF = (
   
   const bonus_pool = bonus_qualifier ? createBonusDistribution(agents, transactions, bonus_qualifier) : []
 
+  console.log(payPeriod)
+  console.log(bonus_qualifier)
   return (
     <Document>
       {
         agentSelection.map((agent, idx) =>
         {
           const agent_transactions = reportData.filter((transaction: any) => transaction.agent_id == agent.agent_id)
-          const agent_bonus = bonus_pool.filter(bonus => bonus.name == agent.name) 
+          console.log(bonus_pool)
+          const agent_bonus = bonus_pool.filter(bonus => bonus.name == agent.name)[0]
+          const agent_reserve = reserveBalances.filter(balance => balance.agent_id == agent.agent_id)[0]
   
           return (
           <Page key={idx} size="A4" orientation="landscape" style={styles.page}>
@@ -70,22 +77,22 @@ const ReportPDF = (
             </View>
 
             {/* The agent values */}
-            <AgentDisplay agent={agent} payPeriod={payPeriod} />
+            <AgentDisplay agent={agent} payPeriod={payPeriod} reserveBalance={agent_reserve}/>
 
             {/* The transactions */}
-            <AgentTable agent={agent} transactions={agent_transactions} />
+            <AgentTable agent={agent} transactions={agent_transactions} reportFilters={reportFilters} />
 
             {/* The payments */}
             <AgentPayment transactions={agent_transactions} />
 
             <>
-            {
-              bonus_qualifier && agent_bonus
-              ?
-               <AgentPool agent={agent} bonusQualifier={bonus_qualifier} bonusPool={bonus_pool} />
-              :
-              <Text>No bonus qualifier was set.</Text>
-            }
+              {
+                bonus_qualifier && agent_bonus
+                ?
+                <AgentPool agent={agent} bonusQualifier={bonus_qualifier} bonusPool={bonus_pool} />
+                :
+                <Text>No bonus qualifier was set.</Text>
+              }
             </>
           </Page>
         )})

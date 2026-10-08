@@ -4,7 +4,7 @@ import ReportPDF from '../report-file/report';
 import { createBonusDistribution, generateReport, getQuarter } from '@/app/lib/utils';
 import { useState } from 'react';
 import postgres from 'postgres';
-import { Agents, BonusQualifers, PayPeriods, Transactions } from '@/app/lib/definitions';
+import { Agents, BonusQualifers, PayPeriods, ReserveBalancesTable, Transactions } from '@/app/lib/definitions';
 
 // Credit to thomasbabuj for the following importation method for PDFDownloadLInk
 import dynamic from "next/dynamic";
@@ -21,6 +21,7 @@ export const report_filters = {
   agent_id: 'all',
   type: 'pay_period',
   pay_period: '',
+  all_agents: true,
 }
 
 export default function GenerateReport(
@@ -28,14 +29,16 @@ export default function GenerateReport(
     agents,
     payPeriods,
     transactions,
-    bonusQualifiers
+    bonusQualifiers,
+    reserveBalances
   }
     :
     {
       agents: postgres.RowList<Agents[]>,
       payPeriods: postgres.RowList<PayPeriods[]>,
-      transactions: postgres.RowList<Transactions[]>
-      bonusQualifiers: postgres.RowList<BonusQualifers[]>
+      transactions: postgres.RowList<Transactions[]>,
+      bonusQualifiers: postgres.RowList<BonusQualifers[]>,
+      reserveBalances: postgres.RowList<ReserveBalancesTable[]>
     }
 ) {
 
@@ -49,7 +52,15 @@ export default function GenerateReport(
         <div>
           <label className="block text-sm font-semibold mb-2">Select Agent</label>
           <select
-            onChange={(e) => setReportFilters({ ...reportFilters, agent_id: e.target.value })}
+            onChange={(e) => 
+
+              setReportFilters({ 
+                ...reportFilters, 
+                agent_id: e.target.value,
+                all_agents: e.target.value == 'all' ? true : false
+              }
+
+              )}
             className="w-full border rounded px-3 py-2"
           >
             <option key={null} value='all'>All Agents</option>
@@ -102,6 +113,7 @@ export default function GenerateReport(
                 payPeriods={payPeriods}
                 transactions={transactions}
                 bonusQualifiers={bonusQualifiers}
+                reserveBalances={reserveBalances}
               />
             }
             fileName="platinum.pdf"

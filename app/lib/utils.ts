@@ -16,7 +16,7 @@ export const getSummedProperty = (
   array: {[index: string]:any},
   property: string,
 ) => {
-  // Credit to Gruff Bunny and Claytronicon for this summing code (https://stackoverflow.com/a/23249575)
+  // Credit to Gruff Bunny and Claytronicon for this summing code: https://stackoverflow.com/a/23249575
   return getRoundedNumber(array.reduce(
     function(a: any, b: any){
       if (!isNaN(b[property])) { 
@@ -63,7 +63,7 @@ export const convertDateToNumber = (
   return days;
 }
 
-// Gets the quarter a given date falls in
+// Gets the quarter of a given date
 export const getQuarter = (
   date: Date,
 ) => {
@@ -74,23 +74,12 @@ export const getQuarter = (
 }
 
 // Calculates the commission of an agent's transition.
-export const calculateCommissionRate = (
+export const calculateCommission = (
   agent: Agents,
   transaction: Transactions,
 ) => {
-  const rate = (
-    agent.tier == 'Partner' ?
-    0.95 : 
-    agent.tier == 'Senior' ?
-    0.80 :
-    agent.tier == 'Junior' ?
-    0.70 :
-    0.60
-  )
-
-  var commission = transaction.earned_amount * rate 
-  // Credit to yuyicman for this rounding code
-  commission = Math.round((commission + Number.EPSILON) * 100) / 100
+  const rate = getAgentRate(agent)
+  const commission = getRoundedNumber(transaction.earned_amount * rate)
 
   return commission
 };
@@ -113,12 +102,14 @@ export const calculateReserve = (
   agent: Agents,
   transaction: Transactions
 ) => {  
-  var reserve = 0
-  if (agent.tier != 'Partner') {
-    const commission = calculateCommissionRate(agent, transaction);
-    reserve = commission * 0.10
-    reserve = Math.round((reserve + Number.EPSILON) * 100) / 100
-  }
+  const reserve = (
+    agent.tier != 'Partner'
+    ?
+    getRoundedNumber(calculateCommission(agent, transaction) * 0.10)
+    :
+    0
+  )
+
   return reserve;
 };
 
@@ -156,7 +147,7 @@ export const getDaysUntilDate = (
   return days
 };
 
-// Credit to T.J. Crowder for this function (https://stackoverflow.com/a/2536445)
+// Credit to T.J. Crowder for this function: https://stackoverflow.com/a/2536445
 export const getMonthsSinceDate = (
   date: Date,
 ) => {
@@ -173,18 +164,27 @@ export const getWithholdingPercentage = (
 ) => {
   // If agent's reserve balance is already 2500, ignore
   if (reserveBalance.balance >= 2500) {
-    return 0.00;
+    return 0;
   }
 
   // Agents that started within 3 months have 10% witholding, otherwise 25% witholding
-  return getMonthsSinceDate(agent.hire_date) < 3 ? 0.10 : 0.25;
+  const rate = (
+    getMonthsSinceDate(agent.hire_date) < 3 
+    ? 
+    0.10 
+    : 
+    0.25
+  )
+
+  return rate;
 };
 
+// Given a set of report filters and list of transactions, returns an appropriate list of transactions for the report
 export const generateReport = (
   reportFilters: any, 
-  transactions: any
+  transactions: Array<Transactions>
 ) => {
-  let filtered = transactions || []
+  let filtered = transactions
 
   // Filter agent data
   if(reportFilters.agent_id !== 'all') {

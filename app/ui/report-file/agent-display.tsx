@@ -1,19 +1,22 @@
 import { Page, Font, Text, View, Document } from '@react-pdf/renderer';
 import { styles } from './styles/styles';
 
-import { getSummedProperty, getAgentRate } from '@/app/lib/utils';
+import { getSummedProperty, getAgentRate, getWithholdingPercentage } from '@/app/lib/utils';
 
-import { Agents, PayPeriods, Transactions } from '@/app/lib/definitions';
+import { Agents, PayPeriods, ReserveBalancesTable, Transactions } from '@/app/lib/definitions';
+import { restoreFocus } from '@testing-library/user-event/dist/cjs/document/patchFocus.js';
 
 const AgentDisplay = (  
     {
         agent,
-        payPeriod
+        payPeriod,
+        reserveBalance
     }
     :
     {
         agent: Agents,
-        payPeriod: PayPeriods
+        payPeriod: PayPeriods,
+        reserveBalance: ReserveBalancesTable
     }
 ) => {
     
@@ -39,7 +42,7 @@ const AgentDisplay = (
       },
       { 
         name: 'Reserve Rate',
-        value: `25%` 
+        value: `${getWithholdingPercentage(agent, reserveBalance) * 100}` 
       },
     ]
 

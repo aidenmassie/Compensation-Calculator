@@ -7,8 +7,7 @@ import postgres from 'postgres';
 
 import { signIn } from '@/auth';
 import { AuthError } from 'next-auth';
-import { fetchAgentById } from './data';
-import { calculateCommissionRate, calculateBonusFunding, calculateReserve, convertDateToNumber } from './utils';
+import { convertDateToNumber } from './utils';
 import { Agents, ReserveBalancesTable } from './definitions';
 
 const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require' });

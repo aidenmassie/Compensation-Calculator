@@ -92,6 +92,13 @@ export type BonusQualifers = {
   qualifier_pc: number;
 };
 
+export type ReportFilters = {
+  agent_id: string,
+  type: string,
+  pay_period: string,
+  all_agents: boolean,
+}
+
 export type BonusPool = {
   name: string,
   tier: string,

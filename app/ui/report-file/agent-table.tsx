@@ -1,10 +1,10 @@
-import { Page, Font, Text, View, Document } from '@react-pdf/renderer';
+import { Text, View } from '@react-pdf/renderer';
 import { Table, TR, TH, TD } from '@ag-media/react-pdf-table';
 import { styles } from './styles/styles';
 
-import { calculateCommissionRate, convertNumberToDate, getRoundedNumber } from '@/app/lib/utils';
+import { calculateCommission, convertNumberToDate, getRoundedNumber } from '@/app/lib/utils';
 
-import { Agents, Transactions } from '@/app/lib/definitions';
+import { Agents, Transactions, ReportFilters } from '@/app/lib/definitions';
 
 const table_headers = [
     { name: 'Client ID' },
@@ -24,32 +24,34 @@ const table_headers = [
 const AgentTable = (
     {
         agent,
-        transactions
+        transactions,
+        reportFilters
     }
         :
         {
             agent: Agents,
             transactions: Array<Transactions>
+            reportFilters: ReportFilters
         }
 ) => {
 
     const table_cells = (transaction: Transactions) => [
-    { value: `${transaction.client_id}` },
-    { value: `${agent.name}` },
-    { value: `${transaction.trade_rep}` },
-    { value: `${convertNumberToDate(transaction.trade_date).toLocaleDateString()}` },
-    { value: `${convertNumberToDate(transaction.post_date).toLocaleDateString()}` },
-    { value: `${transaction.description}` },
-    { value: `${transaction.business}` },
-    { value: `$${Number(transaction.gdc).toLocaleString('en-US')}` },
-    { value: `$${Number(transaction.earned_amount.toLocaleString()).toLocaleString('en-US')}` },
-    { value: `$${Number(calculateCommissionRate(agent, transaction)).toLocaleString('en-US')}` },
-    { value: `${Number(transaction.production_credit).toLocaleString('en-US')}` },
-    { value: `${Number(transaction.policy_credit).toLocaleString('en-US')}` },
+        { value: `${transaction.client_id}` },
+        { value: `${agent.name}` },
+        { value: `${transaction.trade_rep}` },
+        { value: `${convertNumberToDate(transaction.trade_date).toLocaleDateString()}` },
+        { value: `${convertNumberToDate(transaction.post_date).toLocaleDateString()}` },
+        { value: `${transaction.description}` },
+        { value: `${transaction.business}` },
+        { value: `$${transaction.gdc.toLocaleString('en-US')}` },
+        { value: `$${transaction.earned_amount.toLocaleString('en-US')}` },
+        { value: `$${calculateCommission(agent, transaction).toLocaleString('en-US')}` },
+        { value: `${transaction.production_credit.toLocaleString('en-US')}` },
+        { value: `${transaction.policy_credit.toLocaleString('en-US')}` },
     ]
 
     const profit = (transaction: Transactions) => [
-        { value: `${getRoundedNumber(transaction.earned_amount - calculateCommissionRate(agent, transaction) - (transaction.earned_amount * 0.1))}` },
+        { value: `$${getRoundedNumber(transaction.earned_amount - calculateCommission(agent, transaction) - (transaction.earned_amount * 0.10))}` },
     ]
 
     return (
@@ -87,18 +89,27 @@ const AgentTable = (
 
                 <View style={{ width: '1%' }}></View>
 
-                <Table style={[styles.table, { width: '7%' }]}>
-                    <TH>
-                        <TD style={styles.td} key={null}>Profit</TD>
-                    </TH>
-                    {transactions.map((transaction) => (
-                        <TR>
-                            {profit(transaction).map((cell, idx) => (
-                                <TD key={idx} style={[styles.td, { color: 'black', backgroundColor: 'white', fontWeight: 'normal' }]}>{cell.value}</TD>
+                <>
+                    {
+                        reportFilters.all_agents
+                        ?
+                        <Table style={[styles.table, { width: '7%' }]}>
+                            <TH>
+                                <TD style={styles.td} key={null}>Profit</TD>
+                            </TH>
+                            {transactions.map((transaction) => (
+                                <TR>
+                                    {profit(transaction).map((cell, idx) => (
+                                        <TD key={idx} style={[styles.td, { color: 'black', backgroundColor: 'white', fontWeight: 'normal' }]}>{cell.value}</TD>
+                                    ))}
+                                </TR>
                             ))}
-                        </TR>
-                    ))}
-                </Table>
+                        </Table>
+                        :
+                        <>
+                        </>
+                    }
+                </>
             </View>
         </>
     )
