@@ -19,7 +19,7 @@ export default function Form() {
     return (
         <form action={formAction}>
                 <div className="bg-[#faf3ea] rounded-lg p-6 max-w-md w-full mx-4">
-                    {/* <h3 className="text-xl font-bold mb-4">Create Agent</h3> */}
+                    <h2 className="text-2xl text-white font-bold">Create Agent</h2>
                     <div className="space-y-4">
                         <div>
                             <label className="block text-sm font-medium mb-1">Agent ID</label>

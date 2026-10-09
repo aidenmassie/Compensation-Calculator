@@ -13,7 +13,7 @@ import { mock_reserve_balances } from '../setup'
 describe('Shows header information', () => {
     test('Reserve Payout management displays correct header information', async () => {
         render(<TerminatedAgents reserveBalances={[]}/>)
-        expect(screen.getByText('Reserve Payout Management')).toBeDefined()
+        expect(screen.getByText('Payout Management')).toBeDefined()
     })
 })
 

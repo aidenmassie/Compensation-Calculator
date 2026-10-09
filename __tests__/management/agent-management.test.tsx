@@ -7,9 +7,10 @@ import { expect, test } from 'vitest'
 import { render, screen } from '@testing-library/react'
 
 import AgentManagement from '../../app/ui/management/agent-management'
+import { mock_agents, mock_transactions } from '../setup'
 
 test('Agent management displays correct header information', () => {
-    render(<AgentManagement />)
+    render(<AgentManagement agent={mock_agents} transactions={mock_transactions}/>)
 
     expect(screen.getByText('Agent Management')).toBeDefined()
 })
