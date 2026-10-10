@@ -106,8 +106,8 @@ export const mock_transactions = [
         agent_id: 'A001',
         client_id: '0',
         transaction_type: '1P',
-        trade_date: 46030,
-        post_date: 46037,
+        trade_date: 46030, // 1/8/26
+        post_date: 46037, // 1/15/26
         description: 'This is a transaction.',
         gdc: 1800.0,
         earned_amount: 30000,
@@ -122,8 +122,8 @@ export const mock_transactions = [
         client_id: '0',
         agent_id: 'A002',
         transaction_type: '1P',
-        trade_date: 46030,
-        post_date: 46037,
+        trade_date: 46030, // 1/8/26
+        post_date: 46037, // 1/15/26
         description: 'This is a transaction.',
         gdc: 1800.0,
         earned_amount: 25000,
@@ -138,12 +138,76 @@ export const mock_transactions = [
         client_id: '0',
         agent_id: 'A004',
         transaction_type: '1P',
-        trade_date: 46030,
-        post_date: 46037,
+        trade_date: 46030, // 1/8/26
+        post_date: 46037, // 1/15/26
         description: 'This is a transaction.',
         gdc: 1800.0,
         earned_amount: 10000,
         production_credit: 16000,
+        pay_period_id: 'P000',
+        policy_credit: 0,
+        business: '',
+        trade_rep: '',
+    },
+    {
+        id: 'T004',
+        agent_id: 'A004',
+        client_id: '0',
+        transaction_type: '1P',
+        trade_date: 46030, // 1/8/26
+        post_date: 46037, // 1/15/26
+        description: 'This is a transaction.',
+        gdc: 1800.0,
+        earned_amount: 30000,
+        production_credit: 4000,
+        pay_period_id: 'P000',
+        policy_credit: 0,
+        business: '',
+        trade_rep: '',
+    },
+    {
+        id: 'T005',
+        agent_id: 'A002',
+        client_id: '0',
+        transaction_type: '1P',
+        trade_date: 46253, // 8/19/26
+        post_date: 46260, // 8/26/26
+        description: 'This is a transaction.',
+        gdc: 1800.0,
+        earned_amount: 30000,
+        production_credit: 5000,
+        pay_period_id: 'P000',
+        policy_credit: 0,
+        business: '',
+        trade_rep: '',
+    },
+    {
+        id: 'T006',
+        client_id: '0',
+        agent_id: 'A001',
+        transaction_type: '1P',
+        trade_date: 46253, // 8/19/26
+        post_date: 46260, // 8/26/26
+        description: 'This is a transaction.',
+        gdc: 1800.0,
+        earned_amount: 25000,
+        production_credit: 5,
+        pay_period_id: 'P000',
+        policy_credit: 0,
+        business: '',
+        trade_rep: '',
+    },
+    {
+        id: 'T007',
+        client_id: '0',
+        agent_id: 'A004',
+        transaction_type: '1P',
+        trade_date: 46253, // 8/19/26
+        post_date: 46260, // 8/26/26
+        description: 'This is a transaction.',
+        gdc: 1800.0,
+        earned_amount: 10000,
+        production_credit: 250,
         pay_period_id: 'P000',
         policy_credit: 0,
         business: '',

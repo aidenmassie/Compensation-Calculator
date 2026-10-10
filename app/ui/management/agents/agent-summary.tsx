@@ -1,5 +1,5 @@
 import { Agents, ReserveBalancesTable, Transactions } from '@/app/lib/definitions';
-import { getQuarter, getWithholdingPercentage, convertNumberToDate, calculateCommissionRate, calculateReserve, calculateBonusFunding } from '@/app/lib/utils';
+import { getQuarter, getWithholdingPercentage, convertNumberToDate, calculateCommission, calculateReserve, calculateBonusFunding } from '@/app/lib/utils';
 
 import postgres from 'postgres';
 
@@ -48,7 +48,7 @@ export default async function AgentSummary(
                     <div className="text-sm text-gray-600">Gross Commission</div>
                     <div className="text-2xl font-bold">${(transactions ? transactions.reduce(
               (accum, item) =>
-                Number(accum) + calculateCommissionRate(agent,item), 0) : 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
+                Number(accum) + calculateCommission(agent,item), 0) : 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
                   </div>
                   <div>
                     <div className="text-sm text-gray-600">Reserve Withheld</div>
@@ -62,7 +62,7 @@ export default async function AgentSummary(
                 <div className="text-sm text-gray-600">Net Commission</div>
                 <div className="text-3xl font-bold text-green-600">${(transactions ? transactions.reduce(
               (accum, item) =>
-                Number(accum) + (calculateCommissionRate(agent,item) - calculateReserve(agent,item) - calculateBonusFunding(agent,item)), 0) : 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
+                Number(accum) + (calculateCommission(agent,item) - calculateReserve(agent,item) - calculateBonusFunding(agent,item)), 0) : 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
               </div>
               {agent.tier !== 'Executive' && (
                 <div>

@@ -1,3 +1,4 @@
+// A component for displaying and managing all active agents.
 
 import { CreateAgent } from '@/app/ui/buttons';
 
