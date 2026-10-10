@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { createBonusDistribution } from '@/app/lib/utils';
+import { createBonusDistribution, getSummedProperty } from '@/app/lib/utils';
 import postgres from 'postgres';
 import { Agents, BonusQualifers, Transactions } from '@/app/lib/definitions';
 
@@ -25,7 +25,7 @@ export default function BonusPoolDistribution(
             <div className="bg-white rounded-lg shadow p-6">
                 <div className="flex justify-between items-center mb-6">
                     <h2 className="text-2xl font-bold">
-                        Q{bonus_qualifier.quarter} {bonus_qualifier.year} Bonus Pool Distribution
+                        {`Q${bonus_qualifier.quarter} ${bonus_qualifier.year} Bonus Pool Distribution`}
                     </h2>
                     <Link
                         href={'/compensation-calculator/bonus-pool/'}
@@ -40,8 +40,7 @@ export default function BonusPoolDistribution(
                     <div className="bg-blue-50 rounded-lg p-6">
                         <div className="text-sm text-gray-600">Total Bonus Pool</div>
                         <div className="text-3xl font-bold text-blue-600">
-                            {`$${bonus_pool_distribution.reduce((accum, item) => 
-                                Number(accum) + Number(item.payout), 0).toLocaleString(
+                            {`$${getSummedProperty(bonus_pool_distribution, 'payout').toLocaleString(
                                     undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
                         </div>
                     </div>

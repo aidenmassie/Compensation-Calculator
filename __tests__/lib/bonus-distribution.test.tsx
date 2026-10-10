@@ -20,7 +20,7 @@ test('Bonus distribution', () => {
                 pc: 48000,
                 contribution: 3000.0,
                 percentage: 0.545,
-                payout: 3542.50,
+                payout: 5177.50,
             },
             {
                 name: 'Agent 2',
@@ -28,13 +28,13 @@ test('Bonus distribution', () => {
                 pc: 40000,
                 contribution: 2500.0,
                 percentage: 0.455,
-                payout: 2957.50,
+                payout: 4322.50,
             },
             {
                 name: 'Agent 4',
                 tier: 'Junior',
-                pc: 16000,
-                contribution: 1000.0,
+                pc: 20000,
+                contribution: 4000.0,
                 percentage: 0,
                 payout: 0
             },

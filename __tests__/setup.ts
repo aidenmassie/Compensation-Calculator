@@ -6,7 +6,7 @@ export const mock_bonus_qualifiers = [
         id: 'A',
         quarter: 1,
         year: 2026,
-        qualifier_pc: 20000
+        qualifier_pc: 21000
     },
     {
         id: 'B',
