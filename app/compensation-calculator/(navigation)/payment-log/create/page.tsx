@@ -6,6 +6,9 @@ export default async function Page() {
     const payPeriods = await fetchPayPeriods()
 
     return (
-        <Form agents={agents} payPeriods={payPeriods}/>
+        <div className="container mx-auto p-6 space-y-6">
+            <h3 className="bg-[#1c2e4c] rounded-lg shadow p-6 text-3xl font-bold text-white">Management</h3>
+            <Form agents={agents} payPeriods={payPeriods}/>
+        </div>
     )
 }

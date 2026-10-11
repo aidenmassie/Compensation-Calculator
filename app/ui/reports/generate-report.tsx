@@ -97,7 +97,7 @@ export default function GenerateReport(
               >
                 <option key={null} value=''>Select a Pay Period</option>
                 {payPeriods?.map((pay_period, idx) => (
-                  <option key={idx} value={pay_period.id}>{pay_period.label} - Pay Date: {pay_period.pay_date.toLocaleDateString('en-US')}</option>
+                  <option key={idx} value={pay_period.id}>{pay_period.label} - Pay Date: {pay_period.pay_date.toISOString().split('T')[0]}</option>
                 ))}
               </select>
             </div>

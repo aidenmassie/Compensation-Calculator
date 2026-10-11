@@ -43,7 +43,6 @@ export type UpdateState = {
 
 export async function createPayment(prevState: CreateState, formData: FormData) {
 
-    console.log(FormData)
     const validatedFields = CreatePayment.safeParse({
         agent_id: formData.get('agent_id'),
         pay_period_id: formData.get('pay_period_id'),
@@ -61,11 +60,13 @@ export async function createPayment(prevState: CreateState, formData: FormData) 
     }
 
     const { agent_id, pay_period_id, amount, date, method, notes } = validatedFields.data;
+    // Need to do this to ensure "empty" pay period ids properly pass into the database
+    const id = pay_period_id == '' ? null : pay_period_id
 
     try {
         await sql`
       INSERT INTO payments (agent_id, pay_period_id, amount, date, method, notes)
-      VALUES (${agent_id}, ${pay_period_id}, ${amount}, ${date}, ${method}, ${notes})
+      VALUES (${agent_id}, ${id}, ${amount}, ${date}, ${method}, ${notes})
       `;
     } catch (error) {
         return {

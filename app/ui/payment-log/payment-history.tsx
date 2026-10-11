@@ -49,7 +49,7 @@ export default async function PaymentHistory({
                 <tbody className="divide-y">
                   {payments?.map((payment, idx) => (
                     <tr key={idx} className="hover:bg-gray-50">
-                      <td className="px-4 py-3 text-sm">{`${payment.date.toLocaleString()}`}</td>
+                      <td className="px-4 py-3 text-sm">{`${payment.date.toISOString().split('T')[0]}`}</td>
                       <td className="px-4 py-3 text-sm font-semibold">{`${payment.name}`}</td>
                       <td className="px-4 py-3 text-sm">{`${payment.label || 'N/A'}`}</td>
                       <td className="px-4 py-3 text-right text-sm font-bold text-green-600">
