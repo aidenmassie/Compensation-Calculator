@@ -88,10 +88,6 @@ export default function GenerateReport(
               <select
                 onChange={(e) => { 
                   setReportFilters({ ...reportFilters, pay_period: e.target.value });
-                  const payPeriod = payPeriods.filter(payPeriod => 
-                    payPeriod.id == e.target.value
-                  )[0]
-                  
                 }}
                 className="w-full border rounded px-3 py-2"
               >

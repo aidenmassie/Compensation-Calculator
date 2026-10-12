@@ -2,7 +2,7 @@ import { Text, View } from '@react-pdf/renderer';
 import { Table, TR, TH, TD } from '@ag-media/react-pdf-table';
 import { styles } from './styles/styles';
 
-import { calculateCommission, convertNumberToDate, getRoundedNumber } from '@/app/lib/utils';
+import { calculateCommission, calculateBonusFunding, convertNumberToDate, getRoundedNumber } from '@/app/lib/utils';
 
 import { Agents, Transactions, ReportFilters } from '@/app/lib/definitions';
 
@@ -39,19 +39,25 @@ const AgentTable = (
         { value: `${transaction.client_id}` },
         { value: `${agent.name}` },
         { value: `${transaction.trade_rep}` },
-        { value: `${convertNumberToDate(transaction.trade_date).toLocaleDateString()}` },
-        { value: `${convertNumberToDate(transaction.post_date).toLocaleDateString()}` },
+        { value: `${convertNumberToDate(transaction.trade_date).toISOString().split('T')[0]}` },
+        { value: `${convertNumberToDate(transaction.post_date).toISOString().split('T')[0]}` },
         { value: `${transaction.description}` },
         { value: `${transaction.business}` },
-        { value: `$${transaction.gdc.toLocaleString('en-US')}` },
-        { value: `$${transaction.earned_amount.toLocaleString('en-US')}` },
-        { value: `$${calculateCommission(agent, transaction).toLocaleString('en-US')}` },
-        { value: `${transaction.production_credit.toLocaleString('en-US')}` },
-        { value: `${transaction.policy_credit.toLocaleString('en-US')}` },
+        { value: `$${transaction.gdc.toLocaleString(
+            undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` },
+        { value: `$${transaction.earned_amount.toLocaleString(
+            undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` },
+        { value: `$${calculateCommission(agent, transaction).toLocaleString(
+            undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` },
+        { value: `${transaction.production_credit.toLocaleString(
+            undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` },
+        { value: `${transaction.policy_credit.toLocaleString(
+            undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` },
     ]
 
     const profit = (transaction: Transactions) => [
-        { value: `$${getRoundedNumber(transaction.earned_amount - calculateCommission(agent, transaction) - (transaction.earned_amount * 0.10))}` },
+        { value: `$${getRoundedNumber(transaction.earned_amount - calculateCommission(agent, transaction) - calculateBonusFunding(agent, transaction)).toLocaleString(
+            undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` },
     ]
 
     return (
@@ -80,9 +86,10 @@ const AgentTable = (
                     <TH>
                         <TD style={styles.td} key={null}>Bonus Pool</TD>
                     </TH>
-                    {transactions.map((data, idx) => (
+                    {transactions.map((transaction, idx) => (
                         <TR>
-                            <TD style={[styles.td, { color: 'black', backgroundColor: 'white', fontWeight: 'normal' }]} key={idx}>{(Math.round(((data.earned_amount * 0.10) + Number.EPSILON) * 100) / 100).toLocaleString('en-US')}</TD>
+                            <TD style={[styles.td, { color: 'black', backgroundColor: 'white', fontWeight: 'normal' }]} key={idx}>${calculateBonusFunding(agent,transaction).toLocaleString(
+            undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</TD>
                         </TR>
                     ))}
                 </Table>

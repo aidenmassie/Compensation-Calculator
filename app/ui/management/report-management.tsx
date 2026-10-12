@@ -51,7 +51,7 @@ export default function ReportManagement(
 
   function handleFileUpload() {
     if (file) {
-      for (let i = 1; i < file.length; i++) {
+      for (let i = 0; i < file.length; i++) {
         if (!file[i].every((v : any) => v === '')) {
           createTransaction(payPeriod, agents, reserve_balances, file[i]);
         }

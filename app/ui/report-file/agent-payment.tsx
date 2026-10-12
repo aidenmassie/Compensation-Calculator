@@ -58,7 +58,7 @@ const AgentPayment = (
             0
         )
         ).toLocaleString(
-        undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}}`
+        undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
     }
     ]
 

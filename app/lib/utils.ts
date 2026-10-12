@@ -105,8 +105,7 @@ export const calculateBonusFunding = (
 ) => {  
   var fund = 0
   if (transaction.production_credit > 0 && agent.tier != 'Partner') {
-    fund = transaction.earned_amount * 0.10
-    fund = Math.round((fund + Number.EPSILON) * 100) / 100
+    fund = getRoundedNumber(transaction.earned_amount * 0.10)
   }
   return fund
 };
@@ -198,21 +197,24 @@ export const generateReport = (
   reportFilters: any, 
   transactions: Array<Transactions>
 ) => {
+  console.log(reportFilters)
+  console.log(transactions)
   let filtered = transactions
 
   // Filter agent data
   if(reportFilters.agent_id !== 'all') {
-    filtered = filtered.filter((transaction : any) => transaction.agent_id == reportFilters.agent_id)
+    filtered = filtered.filter((transaction) => transaction.agent_id == reportFilters.agent_id)
   }
 
-  switch (reportFilters.reportType) {
+  switch (reportFilters.type) {
     case 'pay_period':
-      if (reportFilters.selectedPayPeriods != '') {
-        filtered = filtered.filter((transaction : any) => transaction.pay_period_id == reportFilters.pay_period);
+      if (reportFilters.pay_period != '') {
+        filtered = filtered.filter((transaction) => transaction.pay_period_id == reportFilters.pay_period);
       }
       break;
     }
   
+  console.log(filtered)
   return filtered
 }
 
@@ -234,12 +236,9 @@ export const createBonusDistribution = (
       (accum, item) => Number(accum) + Number(item.earned_amount), 0) * 0.10
     var qualified_pc = 0
 
-
     for (let index = 0; index < agents.length; index++) {
-      const qtd_PC = transactions.filter(
-        transaction => transaction.agent_id == agents[index].agent_id).reduce(
-          (accum, item) => 
-            Number(accum) + Number(item.production_credit), 0)
+      const qtd_PC = getSummedProperty(transactions.filter(
+        transaction => transaction.agent_id == agents[index].agent_id), 'production_credit')
 
       qualified_pc += (qtd_PC >= bonus_qualifier.qualifier_pc ? qtd_PC : 0.00)
     }

@@ -4,7 +4,6 @@ import { styles } from './styles/styles';
 import { getSummedProperty, getAgentRate, getWithholdingPercentage } from '@/app/lib/utils';
 
 import { Agents, PayPeriods, ReserveBalancesTable, Transactions } from '@/app/lib/definitions';
-import { restoreFocus } from '@testing-library/user-event/dist/cjs/document/patchFocus.js';
 
 const AgentDisplay = (  
     {
@@ -42,22 +41,22 @@ const AgentDisplay = (
       },
       { 
         name: 'Reserve Rate',
-        value: `${getWithholdingPercentage(agent, reserveBalance) * 100}` 
+        value: `${getWithholdingPercentage(agent, reserveBalance) * 100}%` 
       },
     ]
 
     const right_column = [
         { 
             name: 'Start Date', 
-            value: `${ payPeriod ? payPeriod.start_date : 'N/A'}` 
+            value: `${ payPeriod ? payPeriod.start_date.toISOString().split('T')[0] : 'N/A'}` 
         },
         { 
             name: 'End Date', 
-            value: `${ payPeriod ? payPeriod.end_date : 'N/A'}` 
+            value: `${ payPeriod ? payPeriod.end_date.toISOString().split('T')[0] : 'N/A'}` 
         },
         { 
             name: 'Pay Date', 
-            value:`${ payPeriod ? payPeriod.pay_date : 'N/A'}` 
+            value:`${ payPeriod ? payPeriod.pay_date.toISOString().split('T')[0] : 'N/A'}` 
         },
     ]
 
