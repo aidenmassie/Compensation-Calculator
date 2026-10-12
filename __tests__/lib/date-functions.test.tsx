@@ -8,12 +8,10 @@ import { convertNumberToDate, convertDateToNumber, getFirstPayoutDate, getSecond
 
 describe('Tests for Excel calculations', () => {
     test('Converts a number to a date', () => {
-        expect(convertNumberToDate(44948)).toStrictEqual(new Date(2023, 1, 22))
-        expect(convertNumberToDate(44134)).toStrictEqual(new Date(2020, 10, 30))
+        expect(convertNumberToDate(46293)).toStrictEqual(new Date('2026-09-28'))
     })
     test('Converts a date to a number', () => {
-        expect(convertDateToNumber(new Date(2023, 1, 22))).toStrictEqual(44948)
-        expect(convertDateToNumber(new Date(2020, 10, 30))).toStrictEqual(44134)
+        expect(convertDateToNumber(new Date('2026-09-28'))).toStrictEqual(46293)
     })
 })
 

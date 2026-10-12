@@ -1,21 +1,5 @@
 import { match } from "assert";
 import { Agents, BonusQualifers, Transactions, PayPeriods, ReserveBalancesTable, BonusPool } from "./definitions";
-import { fetchTransactions } from "./data";
-import { BoundFunction } from "@testing-library/react";
-
-export const formatDateToLocal = (
-  dateStr: string,
-  locale: string = 'en-US',
-) => {
-  const date = new Date(dateStr);
-  const options: Intl.DateTimeFormatOptions = {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  };
-  const formatter = new Intl.DateTimeFormat(locale, options);
-  return formatter.format(date);
-};
 
 // Returns a number rounded to two decimal places.
 export const getRoundedNumber = (
@@ -61,8 +45,8 @@ export const getAgentRate = (
 export const convertNumberToDate = (
   number: number,
 ) => {
-  var date = new Date(1899, 12, 30);
-  date.setDate(date.getDate() + number);
+  var date = new Date('1899-12-30');
+  date.setUTCDate(date.getUTCDate() + number);
 
   return date;
 }
@@ -71,7 +55,7 @@ export const convertNumberToDate = (
 export const convertDateToNumber = (
   date: Date,
 ) => {
-  const diff = (date.valueOf() - new Date(1899, 12, 30).valueOf())
+  const diff = (date.valueOf() - new Date('1899-12-30').valueOf())
   const days = Math.floor(diff / (1000 * 60 * 60 * 24));
 
   return days;
