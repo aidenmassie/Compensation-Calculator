@@ -181,8 +181,7 @@ export const generateReport = (
   reportFilters: any, 
   transactions: Array<Transactions>
 ) => {
-  console.log(reportFilters)
-  console.log(transactions)
+
   let filtered = transactions
 
   // Filter agent data
@@ -197,8 +196,7 @@ export const generateReport = (
       }
       break;
     }
-  
-  console.log(filtered)
+
   return filtered
 }
 

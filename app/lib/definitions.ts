@@ -43,7 +43,7 @@ export type PayPeriods = {
   start_date: Date;
   end_date: Date;
   pay_date: Date;
-  label: string | null;
+  label: string;
   creation_date: Date;
 };
 

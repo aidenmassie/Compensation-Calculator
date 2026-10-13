@@ -43,6 +43,11 @@ export default function GenerateReport(
 ) {
 
   const [reportFilters, setReportFilters] = useState(report_filters);
+  const [reportName, setReportName] = useState({
+    header: 'plantinum', 
+    agent: '_all', 
+    date: ''
+  })
 
   return (
     <div className="bg-[#1c2e4c] rounded-lg shadow p-6">
@@ -52,15 +57,19 @@ export default function GenerateReport(
         <div>
           <label className="block text-sm font-semibold mb-2">Select Agent</label>
           <select
-            onChange={(e) => 
-
+            onChange={(e) => {
               setReportFilters({ 
                 ...reportFilters, 
                 agent_id: e.target.value,
                 all_agents: e.target.value == 'all' ? true : false
-              }
-
-              )}
+              })
+              const firstName = e.target.value == 'all' ? '_all' : '_' + agents?.filter(agent => 
+                agent.agent_id == e.target.value)[0].name.split(" ")[0].toLowerCase()
+              setReportName({ 
+                ...reportName, 
+                agent: firstName
+              })
+            }}
             className="w-full border rounded px-3 py-2"
           >
             <option key={null} value='all'>All Agents</option>
@@ -87,7 +96,16 @@ export default function GenerateReport(
               <label className="block text-sm font-semibold mb-2">Select Pay Period</label>
               <select
                 onChange={(e) => { 
-                  setReportFilters({ ...reportFilters, pay_period: e.target.value });
+                  setReportFilters({ ...reportFilters, pay_period: e.target.value })
+                  const startDate = e.target.value == '' ? '' : payPeriods?.filter(pay_period => 
+                    pay_period.id == e.target.value)[0].start_date.toISOString().split('T')[0]
+                  const endDate = e.target.value == '' ? '' : payPeriods?.filter(pay_period => 
+                    pay_period.id == e.target.value)[0].end_date.toISOString().split('T')[0]
+                  const date = startDate + endDate !== '' ? '_' + startDate + '_to_' + endDate : ''
+                  setReportName({ 
+                    ...reportName, 
+                    date: date
+                  })
                 }}
                 className="w-full border rounded px-3 py-2"
               >
@@ -112,7 +130,7 @@ export default function GenerateReport(
                 reserveBalances={reserveBalances}
               />
             }
-            fileName="platinum.pdf"
+            fileName={`${reportName.header + reportName.agent + reportName.date }.pdf`}
             onClick={() => {
               // Validate inputs based on report type
               if (reportFilters.type === 'pay_period' && reportFilters.pay_period === '') {
