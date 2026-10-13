@@ -4,7 +4,6 @@ import { DeletePayment } from '@/app/ui/buttons';
 import { PaymentsTable } from '@/app/lib/definitions';
 import { CreatePayment } from '@/app/ui/buttons';
 import postgres from 'postgres';
-import { formatDateToLocal } from '@/app/lib/utils';
 
 export default async function PaymentHistory({
   payments,
