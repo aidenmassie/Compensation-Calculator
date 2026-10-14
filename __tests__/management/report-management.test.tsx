@@ -30,7 +30,7 @@ describe('Excel file uploading process', async () => {
 
         render(<ReportManagement payPeriods={mock_pay_periods}/>)
 
-        await user.selectOptions(screen.getByRole('combobox'), 'A')
+        await user.selectOptions(screen.getByRole('combobox'), 'Pay Period 1')
 
         expect(screen.getByText('Click to upload your weekly Allstate report.')).toBeDefined()
     })

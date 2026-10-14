@@ -1,27 +1,27 @@
-import { beforeEach, afterEach, vi } from 'vitest'
+import { beforeEach, afterEach, vi, beforeAll } from 'vitest'
 import { cleanup } from '@testing-library/react'
 
 export const mock_bonus_qualifiers = [
     {
-        id: 'A',
+        id: 'Q000',
         quarter: 1,
         year: 2026,
         qualifier_pc: 21000
     },
     {
-        id: 'B',
+        id: 'Q001',
         quarter: 2,
         year: 2026,
         qualifier_pc: 25000
     },
     {
-        id: 'C',
+        id: 'Q002',
         quarter: 3,
         year: 2026,
         qualifier_pc: 22000
     },
     {
-        id: 'D',
+        id: 'Q003',
         quarter: 4,
         year: 2026,
         qualifier_pc: 18000
@@ -75,7 +75,7 @@ export const mock_reserve_balances = [
         tier: 'Junior',
         balance: 2500,
         payout: 1250,
-        termination_date: new Date(2026, 6, 14),
+        termination_date: new Date('2026-07-14'),
         first_payout_date: null,
         second_payout_date: null,
     }
@@ -83,20 +83,28 @@ export const mock_reserve_balances = [
 
 export const mock_pay_periods = [
     {
-        id: 'A000',
-        start_date: new Date(2026, 0, 1),
-        end_date: new Date(2026, 0, 7),
-        pay_date: new Date(2026, 0, 8),
-        label: 'A',
-        creation_date: new Date(2026, 1, 1),
+        id: 'P000',
+        start_date: new Date('2026-01-01'),
+        end_date: new Date('2026-01-07'),
+        pay_date: new Date('2026-01-08'),
+        label: 'Pay Period 1',
+        creation_date: new Date('2026-01-01'),
     },
     {
-        id: 'B000',
-        start_date: new Date(2026, 0, 8),
-        end_date: new Date(2026, 0, 14),
-        pay_date: new Date(2026, 0, 15),
-        label: 'B',
-        creation_date: new Date(2026, 1, 1),
+        id: 'P001',
+        start_date: new Date('2026-01-08'),
+        end_date: new Date('2026-01-14'),
+        pay_date: new Date('2026-01-15'),
+        label: 'Pay Period 2',
+        creation_date: new Date('2026-01-01'),
+    },
+    {
+        id: 'P003',
+        start_date: new Date('2026-06-08'),
+        end_date: new Date('2026-06-14'),
+        pay_date: new Date('2026-06-15'),
+        label: 'Pay Period 3',
+        creation_date: new Date('2026-06-01'),
     },
 ]
 
@@ -256,6 +264,11 @@ export const mock_YTD = [
         sum: 20000
     },
 ]
+
+beforeAll(() => {
+    // Credit to felixbores for this fix regarding userEvent timeouts: https://github.com/testing-library/user-event/issues/1115#issuecomment-2392754702
+    vi.stubGlobal('jest', { advanceTimersByTime: vi.advanceTimersByTime.bind(vi) });
+})
 
 beforeEach(() => {
 })

@@ -1,21 +1,21 @@
 'use client'
 
-import ReportPDF from '../report-file/report';
-import { createBonusDistribution, generateReport, getQuarter } from '@/app/lib/utils';
+// import ReportPDF from '../report-file/report';
 import { useState } from 'react';
 import postgres from 'postgres';
+import { getQuarter } from '@/app/lib/utils';
 import { Agents, BonusQualifers, PayPeriods, ReserveBalancesTable, Transactions } from '@/app/lib/definitions';
 
-// Credit to thomasbabuj for the following importation method for PDFDownloadLInk
-import dynamic from "next/dynamic";
+// Credit to thomasbabuj for the following importation method for PDFDownloadLink: https://stackoverflow.com/a/78064865
+// import dynamic from "next/dynamic";
 
-const PDFDownloadLink = dynamic(
-  () => import("@react-pdf/renderer").then((mod) => mod.PDFDownloadLink),
-  {
-    ssr: false,
-    loading: () => <p>Loading...</p>,
-  },
-);
+// const PDFDownloadLink = dynamic(
+//   () => import("@react-pdf/renderer").then((mod) => mod.PDFDownloadLink),
+//   {
+//     ssr: false,
+//     loading: () => <p>Loading...</p>,
+//   },
+// );
 
 export const report_filters = {
   agent_id: 'all',
@@ -48,6 +48,12 @@ export default function GenerateReport(
     agent: '_all', 
     date: ''
   })
+  const [payPeriodDisplay, setPayPeriodDisplay] = useState('quarter')
+
+  const quarter = getQuarter(new Date())
+
+  // Credit to Gal for the sorting method for dates: https://stackoverflow.com/a/18246278
+  const sortedPayPeriods = payPeriods.sort((a ,b) => a.pay_date.getTime() - b.pay_date.getTime())
 
   return (
     <div className="bg-[#1c2e4c] rounded-lg shadow p-6">
@@ -63,6 +69,7 @@ export default function GenerateReport(
                 agent_id: e.target.value,
                 all_agents: e.target.value == 'all' ? true : false
               })
+
               const firstName = e.target.value == 'all' ? '_all' : '_' + agents?.filter(agent => 
                 agent.agent_id == e.target.value)[0].name.split(" ")[0].toLowerCase()
               setReportName({ 
@@ -94,9 +101,30 @@ export default function GenerateReport(
           {reportFilters.type === 'pay_period' && (
             <div>
               <label className="block text-sm font-semibold mb-2">Select Pay Period</label>
+              <div>
+                <label>
+                  <input
+                    onChange={(e) => setPayPeriodDisplay(e.target.value)}
+                    type='radio'
+                    value='quarter'
+                    name='pay-period-display'
+                    checked={payPeriodDisplay === 'quarter'} 
+                  /> Current Quarter Only
+                </label>
+                <label>
+                  <input
+                    onChange={(e) => setPayPeriodDisplay(e.target.value)}
+                    type='radio'
+                    value='all'
+                    name='pay-period-display'
+                    checked={payPeriodDisplay === 'all'} 
+                  /> All
+                </label>
+              </div>
               <select
                 onChange={(e) => { 
                   setReportFilters({ ...reportFilters, pay_period: e.target.value })
+
                   const startDate = e.target.value == '' ? '' : payPeriods?.filter(pay_period => 
                     pay_period.id == e.target.value)[0].start_date.toISOString().split('T')[0]
                   const endDate = e.target.value == '' ? '' : payPeriods?.filter(pay_period => 
@@ -110,8 +138,9 @@ export default function GenerateReport(
                 className="w-full border rounded px-3 py-2"
               >
                 <option key={null} value=''>Select a Pay Period</option>
-                {payPeriods?.map((pay_period, idx) => (
-                  <option key={idx} value={pay_period.id}>{pay_period.label} - Pay Date: {pay_period.pay_date.toISOString().split('T')[0]}</option>
+                {(payPeriodDisplay == 'all' ? sortedPayPeriods : sortedPayPeriods.filter(pay_period => 
+                  getQuarter(pay_period.pay_date) == quarter))?.map((pay_period, idx) => (
+                    <option key={idx} value={pay_period.id}>{pay_period.label} - Pay Date: {pay_period.pay_date.toISOString().split('T')[0]}</option>
                 ))}
               </select>
             </div>
@@ -119,7 +148,7 @@ export default function GenerateReport(
         </div>
 
         <div className="mt-6">
-          <PDFDownloadLink
+          {/* <PDFDownloadLink
             document={
               <ReportPDF
                 agents={agents}
@@ -141,7 +170,7 @@ export default function GenerateReport(
             className="bg-indigo-600 text-white px-6 py-3 rounded-lg hover:bg-indigo-700 font-semibold"
           >
             Generate Report
-          </PDFDownloadLink>
+          </PDFDownloadLink> */}
         </div>
       </div>
     </div>

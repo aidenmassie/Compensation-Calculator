@@ -23,6 +23,15 @@ export const getSummedProperty = (
     }, 0));
 }
 
+// Returns an array of Javascript objects sorted by the value of a given property
+export const getSortedObjectArray = (
+  array: {[index: string]:any},
+  property: string,
+) => {
+  // Credit to Stober for this code: https://stackoverflow.com/a/979289
+
+  return array.sort((a: any, b: any) => parseFloat(a[property]) - parseFloat(b[property]));
+}
 
 // Returns the rate of an agent
 export const getAgentRate = (
