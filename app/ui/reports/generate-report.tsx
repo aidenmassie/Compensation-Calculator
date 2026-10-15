@@ -1,21 +1,21 @@
 'use client'
 
-// import ReportPDF from '../report-file/report';
+import ReportPDF from '../report-file/report';
 import { useState } from 'react';
 import postgres from 'postgres';
 import { getQuarter } from '@/app/lib/utils';
 import { Agents, BonusQualifers, PayPeriods, ReserveBalancesTable, Transactions } from '@/app/lib/definitions';
 
 // Credit to thomasbabuj for the following importation method for PDFDownloadLink: https://stackoverflow.com/a/78064865
-// import dynamic from "next/dynamic";
+import dynamic from "next/dynamic";
 
-// const PDFDownloadLink = dynamic(
-//   () => import("@react-pdf/renderer").then((mod) => mod.PDFDownloadLink),
-//   {
-//     ssr: false,
-//     loading: () => <p>Loading...</p>,
-//   },
-// );
+const PDFDownloadLink = dynamic(
+  () => import("@react-pdf/renderer").then((mod) => mod.PDFDownloadLink),
+  {
+    ssr: false,
+    loading: () => <p>Loading...</p>,
+  },
+);
 
 export const report_filters = {
   agent_id: 'all',
@@ -148,7 +148,7 @@ export default function GenerateReport(
         </div>
 
         <div className="mt-6">
-          {/* <PDFDownloadLink
+          <PDFDownloadLink
             document={
               <ReportPDF
                 agents={agents}
@@ -170,7 +170,7 @@ export default function GenerateReport(
             className="bg-indigo-600 text-white px-6 py-3 rounded-lg hover:bg-indigo-700 font-semibold"
           >
             Generate Report
-          </PDFDownloadLink> */}
+          </PDFDownloadLink>
         </div>
       </div>
     </div>

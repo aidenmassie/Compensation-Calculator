@@ -3,7 +3,7 @@ import { styles } from './styles/styles';
 
 import { getSummedProperty, getAgentRate } from '@/app/lib/utils';
 
-import { Agents, BonusQualifers, PayPeriods, Transactions } from '@/app/lib/definitions';
+import { Agents, BonusQualifers } from '@/app/lib/definitions';
 
 const AgentPool = (  
     {

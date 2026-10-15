@@ -6,21 +6,6 @@ import { calculateCommission, calculateBonusFunding, convertNumberToDate, getRou
 
 import { Agents, Transactions, ReportFilters } from '@/app/lib/definitions';
 
-const table_headers = [
-    { name: 'Client ID' },
-    { name: 'Rep Name' },
-    { name: 'Trade Rep. Code' },
-    { name: 'Trade Date' },
-    { name: 'Post Date' },
-    { name: 'Description' },
-    { name: 'Business Category' },
-    { name: 'GDC' },
-    { name: 'PAC' },
-    { name: 'Earned Comm.' },
-    { name: 'Prod. Credit' },
-    { name: 'Policy Credit' },
-]
-
 const AgentTable = (
     {
         agent,
@@ -34,6 +19,21 @@ const AgentTable = (
             reportFilters: ReportFilters
         }
 ) => {
+
+    const table_headers = [
+        { name: 'Client ID' },
+        { name: 'Rep Name' },
+        { name: 'Trade Rep. Code' },
+        { name: 'Trade Date' },
+        { name: 'Post Date' },
+        { name: 'Description' },
+        { name: 'Business Category' },
+        { name: 'GDC' },
+        { name: 'PAC' },
+        { name: 'Earned Comm.' },
+        { name: 'Prod. Credit' },
+        { name: 'Policy Credit' },
+    ]
 
     const table_cells = (transaction: Transactions) => [
         { value: `${transaction.client_id}` },

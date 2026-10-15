@@ -106,12 +106,13 @@ export const calculateBonusFunding = (
 // Calculates the reserve of an agent's transaction.
 export const calculateReserve = (
   agent: Agents,
-  transaction: Transactions
+  transaction: Transactions,
+  reserveBalance: ReserveBalancesTable
 ) => {  
   const reserve = (
     agent.tier != 'Partner'
     ?
-    getRoundedNumber(calculateCommission(agent, transaction) * 0.10)
+    getRoundedNumber(calculateCommission(agent, transaction) * getWithholdingPercentage(agent, reserveBalance))
     :
     0
   )
@@ -168,9 +169,9 @@ export const getWithholdingPercentage = (
   agent: Agents,
   reserveBalance: ReserveBalancesTable,
 ) => {
-  // If agent's reserve balance is already 2500, ignore
-  if (reserveBalance.balance >= 2500) {
-    return 0;
+  // If agent's reserve balance is already 2500, or agent is partner tier, ignore
+  if (reserveBalance.balance >= 2500 || agent.tier == 'Partner') {
+    return 0.0;
   }
 
   // Agents that started within 3 months have 10% witholding, otherwise 25% witholding
@@ -223,6 +224,7 @@ export const createBonusDistribution = (
       && 
       convertNumberToDate(transaction.post_date).getFullYear() == bonus_qualifier.year)
 
+    console.log(transactions)
     const bonus_pool = transactions.reduce(
       (accum, item) => Number(accum) + Number(item.earned_amount), 0) * 0.10
     var qualified_pc = 0

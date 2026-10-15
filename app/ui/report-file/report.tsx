@@ -11,6 +11,7 @@ import AgentDisplay from './agent-display';
 import AgentPayment from './agent-payment';
 import AgentTable from './agent-table';
 import AgentPool from './agent.pool';
+import AgentReserve from './agent-reserve';
 
 Font.registerHyphenationCallback((word) => [word]);
 
@@ -80,7 +81,7 @@ const ReportPDF = (
             <AgentTable agent={agent} transactions={agent_transactions} reportFilters={reportFilters} />
 
             {/* The payments */}
-            <AgentPayment transactions={agent_transactions} />
+            <AgentPayment agent={agent} transactions={agent_transactions} reserveBalance={agent_reserve} />
 
             {/* The bonus pool */}
             <>
@@ -91,11 +92,18 @@ const ReportPDF = (
                 ?
                 <AgentPool agent={agent} bonusQualifier={bonus_qualifier} bonusPool={bonus_pool} />
                 :
-                <Text>Agent not part of bonus pool.</Text>
+                <View>
+                  <Text>Agent not part of bonus pool.</Text>
+                </View>
                 :
-                <Text>No bonus qualifier was set.</Text>
+                <View>
+                < Text>No bonus qualifier was set.</Text>
+                </View>
               }
             </>
+
+            {/* The reserve */}
+            <AgentReserve agent={agent} transactions={agent_transactions} reserveBalance={agent_reserve}/>
           </Page>
         )})
       }

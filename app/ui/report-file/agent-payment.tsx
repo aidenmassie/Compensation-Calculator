@@ -1,19 +1,23 @@
 import { Page, Font, Text, View, Document } from '@react-pdf/renderer';
 import { styles } from './styles/styles';
 
-import { getSummedProperty } from '@/app/lib/utils';
+import { getAgentRate, getSummedProperty, getWithholdingPercentage } from '@/app/lib/utils';
 
-import { Agents, Transactions } from '@/app/lib/definitions';
+import { Agents, ReserveBalancesTable, Transactions } from '@/app/lib/definitions';
 
 
 
 const AgentPayment = (
     {
-        transactions
+        agent,
+        transactions,
+        reserveBalance
     }
     :
     {
+        agent: Agents
         transactions: Array<Transactions>
+        reserveBalance: ReserveBalancesTable
     }
 ) => {
 
@@ -24,12 +28,12 @@ const AgentPayment = (
     const payments1 = [
     {
         text: 'Gross Commissions',
-        value: `${earned_amount.toLocaleString(
+        value: `${(getAgentRate(agent) * earned_amount).toLocaleString(
             undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
     },
     {
         text: 'Deposit to Reserves',
-        value: `${(earned_amount * -0.25).toLocaleString(
+        value: `-${(getWithholdingPercentage(agent, reserveBalance) * (getAgentRate(agent) * earned_amount)).toLocaleString(
             undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
     },
     {
@@ -65,11 +69,13 @@ const AgentPayment = (
     const payments2 = [
     {
         text: 'Total Production Credit for Commission Period',
-        value: `${production_credit}`
+        value: `${production_credit.toLocaleString(
+            undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
     },
     {
         text: 'Total Item Policy Credit for Commission Period',
-        value: `${policy_credit}`
+        value: `${policy_credit.toLocaleString(
+            undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
     },
     ]
 
