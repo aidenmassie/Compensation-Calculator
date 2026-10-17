@@ -36,11 +36,13 @@ export default async function AgentSummary(
                 <div className="text-sm text-gray-600">Total PC</div>
                 <div className="text-2xl font-bold">{(transactions ? transactions.reduce(
               (accum, item) =>
-                Number(accum) + Number(item.production_credit), 0) : 0).toLocaleString()}</div>
+                Number(accum) + Number(item.production_credit), 0) : 0).toLocaleString(
+                  undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
               </div>
               <div>
                 <div className="text-sm text-gray-600">Transactions</div>
-                <div className="text-2xl font-bold">{transactions.length.toLocaleString()}</div>
+                <div className="text-2xl font-bold">{transactions.length.toLocaleString(
+                  undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
               </div>
               {agent.tier !== 'Executive' && (
                 <>
@@ -48,13 +50,15 @@ export default async function AgentSummary(
                     <div className="text-sm text-gray-600">Gross Commission</div>
                     <div className="text-2xl font-bold">${(transactions ? transactions.reduce(
               (accum, item) =>
-                Number(accum) + calculateCommission(agent,item), 0) : 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
+                Number(accum) + calculateCommission(agent,item), 0) : 0).toLocaleString(
+                  undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
                   </div>
                   <div>
                     <div className="text-sm text-gray-600">Reserve Withheld</div>
                     <div className="text-2xl font-bold text-amber-600">-${(transactions ? transactions.reduce(
               (accum, item) =>
-                Number(accum) + calculateReserve(agent,item), 0) : 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
+                Number(accum) + calculateReserve(agent, item, reserveBalance), 0) : 0).toLocaleString(
+                  undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
                   </div>
                 </>
               )}
@@ -62,7 +66,7 @@ export default async function AgentSummary(
                 <div className="text-sm text-gray-600">Net Commission</div>
                 <div className="text-3xl font-bold text-green-600">${(transactions ? transactions.reduce(
               (accum, item) =>
-                Number(accum) + (calculateCommission(agent,item) - calculateReserve(agent,item) - calculateBonusFunding(agent,item)), 0) : 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
+                Number(accum) + (calculateCommission(agent,item) - calculateReserve(agent, item, reserveBalance) - calculateBonusFunding(agent,item)), 0) : 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
               </div>
               {agent.tier !== 'Executive' && (
                 <div>
