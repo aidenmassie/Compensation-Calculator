@@ -74,7 +74,7 @@ export const convertDateToNumber = (
 export const getQuarter = (
   date: Date,
 ) => {
-  const month = date.getMonth()
+  const month = date.getUTCMonth()
 
   // Credit to paxdiablo for the quarter code: https://stackoverflow.com/a/11981653
   return Math.floor((month + 3) / 3)
@@ -124,7 +124,7 @@ export const calculateReserve = (
 export const getFirstPayoutDate = (
   terminationDate: Date,
 ) => {
-  terminationDate.setMonth(terminationDate.getMonth() + 6);
+  terminationDate.setUTCMonth(terminationDate.getUTCMonth() + 6);
 
   return terminationDate;
 };
@@ -133,13 +133,12 @@ export const getFirstPayoutDate = (
 export const getSecondPayoutDate = (
   terminationDate: Date,
 ) => {
-  console.log(terminationDate)
   // Handle leap date scenario
-  if (terminationDate.getMonth() == 1 && terminationDate.getDate() == 29) {
-    terminationDate.setFullYear(terminationDate.getFullYear() + 1);
-    terminationDate.setDate(terminationDate.getDate() - 1);
+  if (terminationDate.getUTCMonth() == 1 && terminationDate.getUTCDate() == 29) {
+    terminationDate.setUTCFullYear(terminationDate.getUTCFullYear() + 1);
+    terminationDate.setUTCDate(terminationDate.getUTCDate() - 1);
   } else {
-    terminationDate.setFullYear(terminationDate.getFullYear() + 1);
+    terminationDate.setUTCFullYear(terminationDate.getUTCFullYear() + 1);
   }
   return terminationDate;
 };
@@ -159,7 +158,7 @@ export const getMonthsSinceDate = (
   date: Date,
 ) => {
   const today = new Date();
-  const months = ((today.getFullYear() - date.getFullYear()) * 12) + (today.getMonth() - date.getMonth());
+  const months = ((today.getUTCFullYear() - date.getUTCFullYear()) * 12) + (today.getUTCMonth() - date.getUTCMonth());
 
   return months
 };
