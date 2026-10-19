@@ -60,9 +60,11 @@ export default function AgentPayout(
       <div className="grid grid-cols-2 gap-4">
         {payout_types?.map((type, idx) => {
           return (
-            <div key={idx} className={`border-2 rounded-lg p-4 ${type.payout_date != null ? 'bg-green-50 border-green-300' :
-              days_until_first_payout <= 0 ? 'bg-red-50 border-red-300' :
-                days_until_first_payout <= 30 ? 'bg-yellow-50 border-yellow-300' :
+            <div key={idx} className={`border-2 rounded-lg p-4 ${
+              type.payout_date != null ? 'bg-green-50 border-green-300' :
+              (idx == 1 && payout_types[0].payout_date == null) ? 'bg-gray-100 border-gray-300' :
+              type.days <= 0 ? 'bg-red-50 border-red-300' :
+                type.days <= 30 ? 'bg-yellow-50 border-yellow-300' :
                   'bg-gray-50 border-gray-200'
               }`}>
               <div className="font-semibold mb-2">{`${type.months}-Month Payout (50%)`}</div>

@@ -50,9 +50,9 @@ const AgentPayment = (
     {
         text: 'Net Pay',
         value: `${(
-        earned_amount
+        (getAgentRate(agent) * earned_amount)
         +
-        earned_amount * -0.25
+        (getWithholdingPercentage(agent, reserveBalance) * (getAgentRate(agent) * earned_amount))
         +
         (
             earned_amount < 0

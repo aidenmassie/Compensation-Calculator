@@ -1,7 +1,7 @@
 import { Page, Font, Text, View, Document } from '@react-pdf/renderer';
 import { styles } from './styles/styles';
 
-import { getSummedProperty, getWithholdingPercentage } from '@/app/lib/utils';
+import { getAgentRate, getSummedProperty, getWithholdingPercentage } from '@/app/lib/utils';
 
 import { Agents, BonusQualifers, Transactions, ReserveBalancesTable } from '@/app/lib/definitions';
 
@@ -24,7 +24,7 @@ const AgentReserve = (
     const reserve = [
       {
         text: 'Net Reserve Change',
-        value: `${(earned_amount * getWithholdingPercentage(agent,reserveBalance)).toLocaleString(
+        value: `${(getWithholdingPercentage(agent,reserveBalance) * (getAgentRate(agent) * earned_amount)).toLocaleString(
             undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
       },
     ]
