@@ -124,23 +124,25 @@ export const calculateReserve = (
 export const getFirstPayoutDate = (
   terminationDate: Date,
 ) => {
-  terminationDate.setUTCMonth(terminationDate.getUTCMonth() + 6);
+  const date = new Date(terminationDate)
+  date.setUTCMonth(date.getUTCMonth() + 6);
 
-  return terminationDate;
+  return date;
 };
 
 // Calculates the second reserve payout date for an agent.
 export const getSecondPayoutDate = (
   terminationDate: Date,
 ) => {
+  const date = new Date(terminationDate)
   // Handle leap date scenario
-  if (terminationDate.getUTCMonth() == 1 && terminationDate.getUTCDate() == 29) {
-    terminationDate.setUTCFullYear(terminationDate.getUTCFullYear() + 1);
-    terminationDate.setUTCDate(terminationDate.getUTCDate() - 1);
+  if (date.getUTCMonth() == 1 && date.getUTCDate() == 29) {
+    date.setUTCFullYear(date.getUTCFullYear() + 1);
+    date.setUTCDate(date.getUTCDate() - 1);
   } else {
-    terminationDate.setUTCFullYear(terminationDate.getUTCFullYear() + 1);
+    date.setUTCFullYear(date.getUTCFullYear() + 1);
   }
-  return terminationDate;
+  return date;
 };
 
 export const getDaysUntilDate = (
@@ -223,7 +225,6 @@ export const createBonusDistribution = (
       && 
       convertNumberToDate(transaction.post_date).getFullYear() == bonus_qualifier.year)
 
-    console.log(transactions)
     const bonus_pool = transactions.reduce(
       (accum, item) => Number(accum) + Number(item.earned_amount), 0) * 0.10
     var qualified_pc = 0
