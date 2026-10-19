@@ -1,5 +1,6 @@
 'use client'
 
+import ReportPDF from '../report-file/report';
 import { useState } from 'react';
 import postgres from 'postgres';
 import { getQuarter } from '@/app/lib/utils';
@@ -15,12 +16,12 @@ const PDFDownloadLink = dynamic(
     loading: () => <p>Loading...</p>,
   },
 );
-const ReportPDF = dynamic(
-  () => import('../report-file/report'),
-  {
-    ssr: false,
-  },
-);
+// const ReportPDF = dynamic(
+//   () => import('../report-file/report'),
+//   {
+//     ssr: false,
+//   },
+// );
 
 export const report_filters = {
   agent_id: 'all',
