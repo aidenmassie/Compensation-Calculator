@@ -78,7 +78,7 @@ export type ReserveBalancesTable = {
   agent_id: string;
   name: string;
   tier: string;
-  termination_date: Date;
+  termination_date: Date | null;
   balance: number;
   payout: number;
   first_payout_date: Date | null;

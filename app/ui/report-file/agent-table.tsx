@@ -43,15 +43,38 @@ const AgentTable = (
         { value: `${convertNumberToDate(transaction.post_date).toISOString().split('T')[0]}` },
         { value: `${transaction.description}` },
         { value: `${transaction.business}` },
-        { value: `$${transaction.gdc.toLocaleString(
+        { value: `${
+            transaction.gdc < 0
+            ?
+            '-'
+            :
+            ''
+        }$${Math.abs(transaction.gdc).toLocaleString(
             undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` },
-        { value: `$${transaction.earned_amount.toLocaleString(
+        { value: `${
+            transaction.earned_amount < 0
+            ?
+            '-'
+            :
+            ''
+        }$${Math.abs(transaction.earned_amount).toLocaleString(
             undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` },
-        { value: `$${calculateCommission(agent, transaction).toLocaleString(
+        { value: `${
+            transaction.earned_amount < 0
+            ?
+            '-'
+            :
+            ''
+        }$${Math.abs(calculateCommission(agent, transaction)).toLocaleString(
             undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` },
         { value: `${transaction.production_credit.toLocaleString(
             undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` },
         { value: `${transaction.policy_credit.toLocaleString(
+            undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` },
+    ]
+
+    const bonus_pool = (transaction: Transactions) => [
+        { value: `$${calculateBonusFunding(agent, transaction).toLocaleString(
             undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` },
     ]
 
@@ -88,8 +111,9 @@ const AgentTable = (
                     </TH>
                     {transactions.map((transaction, idx) => (
                         <TR>
-                            <TD style={[styles.td, { color: 'black', backgroundColor: 'white', fontWeight: 'normal' }]} key={idx}>${calculateBonusFunding(agent,transaction).toLocaleString(
-            undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</TD>
+                            {bonus_pool(transaction).map((cell, idx) => (
+                                <TD key={idx} style={[styles.td, { color: 'black', backgroundColor: 'white', fontWeight: 'normal' }]}>{cell.value}</TD>
+                            ))}
                         </TR>
                     ))}
                 </Table>

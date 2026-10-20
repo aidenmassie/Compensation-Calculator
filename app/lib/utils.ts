@@ -85,10 +85,13 @@ export const calculateCommission = (
   agent: Agents,
   transaction: Transactions,
 ) => {
-  const rate = getAgentRate(agent)
-  const commission = getRoundedNumber(transaction.earned_amount * rate)
-
-  return commission
+  return (
+    agent.agent_id == transaction.agent_id
+    ?
+    getRoundedNumber(transaction.earned_amount * getAgentRate(agent))
+    :
+    0
+  )
 };
 
 // Calculates the bonus funding of an agent's transition.
@@ -96,11 +99,13 @@ export const calculateBonusFunding = (
   agent: Agents,
   transaction: Transactions
 ) => {  
-  var fund = 0
-  if (transaction.production_credit > 0 && agent.tier != 'Partner') {
-    fund = getRoundedNumber(transaction.earned_amount * 0.10)
-  }
-  return fund
+  return (
+    agent.agent_id == transaction.agent_id && (transaction.production_credit != 0 && agent.tier != 'Partner')
+    ?
+    getRoundedNumber(transaction.earned_amount * 0.10)
+    :
+    0
+  )
 };
 
 // Calculates the reserve of an agent's transaction.
@@ -109,15 +114,13 @@ export const calculateReserve = (
   transaction: Transactions,
   reserveBalance: ReserveBalancesTable
 ) => {  
-  const reserve = (
-    agent.tier != 'Partner'
+  return (
+    (agent.agent_id == transaction.agent_id && agent.agent_id == reserveBalance.agent_id) && (agent.tier != 'Partner')
     ?
     getRoundedNumber(calculateCommission(agent, transaction) * getWithholdingPercentage(agent, reserveBalance))
     :
     0
   )
-
-  return reserve;
 };
 
 // Calculates the first reserve payout date for an agent.
