@@ -74,7 +74,13 @@ const AgentTable = (
     ]
 
     const bonus_pool = (transaction: Transactions) => [
-        { value: `$${calculateBonusFunding(agent, transaction).toLocaleString(
+        { value: `${
+            transaction.earned_amount < 0
+            ?
+            '-'
+            :
+            ''
+        }$${Math.abs(calculateBonusFunding(agent, transaction)).toLocaleString(
             undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` },
     ]
 

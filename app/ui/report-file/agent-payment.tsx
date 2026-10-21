@@ -25,23 +25,31 @@ const AgentPayment = (
     const production_credit = getSummedProperty(transactions, 'production_credit')
     const policy_credit = getSummedProperty(transactions, 'policy_credit')
 
+    const commissions = earned_amount * getAgentRate(agent)
+    const reserve_deposit = commissions * getWithholdingPercentage(agent, reserveBalance)
+
     const payments1 = [
     {
         text: 'Gross Commissions',
-        value: `${(getAgentRate(agent) * earned_amount).toLocaleString(
+        value: `${commissions.toLocaleString(
             undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
     },
     {
         text: 'Deposit to Reserves',
-        value: `-${(getWithholdingPercentage(agent, reserveBalance) * (getAgentRate(agent) * earned_amount)).toLocaleString(
+        value: `${(
+            commissions > 0
+            ?
+            -1 * reserve_deposit
+            :
+            0).toLocaleString(
             undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
     },
     {
         text: 'Withdrawl from Reserves',
         value: `${(
-            earned_amount < 0
+            commissions < 0
             ?
-            earned_amount * -1
+            -1 * commissions
             :
             0
         ).toLocaleString(
@@ -50,14 +58,20 @@ const AgentPayment = (
     {
         text: 'Net Pay',
         value: `${(
-        (getAgentRate(agent) * earned_amount)
-        +
-        (getWithholdingPercentage(agent, reserveBalance) * (getAgentRate(agent) * earned_amount))
+        commissions
         +
         (
-            earned_amount < 0
+            commissions > 0
             ?
-            earned_amount * -1
+            -1 * reserve_deposit
+            :
+            0
+        )
+        +
+        (
+            commissions < 0
+            ?
+            -1 * commissions
             :
             0
         )
@@ -85,7 +99,7 @@ const AgentPayment = (
             payments1.map((payment, idx) => (
                 <View key={idx} style={[styles.inline, { width: '80%' }, idx == 0 || idx == 3 ? styles.header3 : { padding: '4px' }]}>
                     <Text>{payment.text}:</Text>
-                    <Text style={{ marginLeft: 'auto', marginRight: 0 }}>{Number(payment.value) !== 0 ? `$${payment.value}` : '--'}</Text>
+                    <Text style={{ marginLeft: 'auto', marginRight: 0 }}>{`${payment.value}`}</Text>
                 </View>
             ))
         }
@@ -94,7 +108,7 @@ const AgentPayment = (
             payments2.map((payment, idx) => (
                 <View key={idx} style={[styles.inline, { width: '80%' }, { padding: '4px' }]}>
                     <Text>{payment.text}:</Text>
-                    <Text style={{ marginLeft: 'auto', marginRight: 0 }}>{Number(payment.value) !== 0 ? `${payment.value}` : '--'}</Text>
+                    <Text style={{ marginLeft: 'auto', marginRight: 0 }}>{`${payment.value}`}</Text>
                 </View>
             ))
         } 
