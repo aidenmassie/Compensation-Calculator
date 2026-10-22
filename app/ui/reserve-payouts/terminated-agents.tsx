@@ -31,7 +31,7 @@ export default function TerminatedAgents(
                   <h3 className="text-xl font-bold">{reserveBalance.name}</h3>
                   <p className="text-gray-600">{`Agent ID: ${reserveBalance.agent_id} • ${reserveBalance.tier}`}</p>
                   <p className="text-sm text-gray-500 mt-1">
-                    {`Terminated: ${reserveBalance.termination_date.toISOString().split('T')[0]}`}
+                    {`Terminated: ${reserveBalance.termination_date ? reserveBalance.termination_date.toISOString().split('T')[0] : new Date().toISOString().split('T')[0]}`}
                   </p>
                 </div>
                 <div className="text-right">
