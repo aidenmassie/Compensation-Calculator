@@ -107,3 +107,11 @@ export type BonusPool = {
   percentage: number,
   payout: number,
 }
+
+export type ReserveLogs = {
+  id: string,
+  balance: number,
+  balance_change: number,
+  pay_period_id: string,
+  agent_id: string,
+}

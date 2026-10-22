@@ -1,6 +1,6 @@
 import postgres from 'postgres';
 import {
-  Agents, BonusQualifers, Payments, PaymentsTable, PayPeriods, ReserveBalancesTable, Transactions
+  Agents, BonusQualifers, Payments, PaymentsTable, PayPeriods, ReserveBalancesTable, Transactions, ReserveLogs
 } from '@/app/lib/definitions';
 
 import { convertDateToNumber, convertNumberToDate } from './utils';
@@ -360,6 +360,7 @@ export async function fetchQuarterlyTransactions(bonus_qualifier: BonusQualifers
   }
 }
 
+// Fetches all bonus qualifiers
 export async function fetchBonusQualifiers() {
   try {
     const data = await sql<BonusQualifers[]>`SELECT * FROM bonus_qualifiers`;
@@ -367,5 +368,41 @@ export async function fetchBonusQualifiers() {
   } catch (error) {
     console.error('Database Error:', error);
     throw new Error('Failed to fetch bonus qualifier data.');
+  }
+}
+
+// Fetches all reserve logs
+export async function fetchReserveLogs() {
+  try {
+    const data = await sql<ReserveLogs[]>`SELECT * FROM reserve_logs`;
+    return data;
+  } catch (error) {
+    console.error('Database Error:', error);
+    throw new Error('Failed to fetch reserve log data.');
+  }
+}
+
+// Fetches all reserve logs with a given pay period id
+export async function fetchReserveLogsById(id: string) {
+  try {
+    const data = await sql<ReserveLogs[]>`
+      SELECT
+        reserve_logs.id,
+        reserve_logs.balance,
+        reserve_logs.balance_change,
+        reserve_logs.pay_period_id,
+        reserve_logs.agent_id
+      FROM reserve_logs
+      WHERE reserve_logs.pay_period_id = ${id};
+    `;
+
+    const qualifier = data.map((qualifier) => ({
+      ...qualifier,
+    }));
+
+    return qualifier[0];
+  } catch (error) {
+    console.error('Database Error:', error);
+    throw new Error('Failed to fetch reserve log.');
   }
 }
