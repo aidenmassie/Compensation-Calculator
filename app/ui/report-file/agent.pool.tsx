@@ -1,7 +1,7 @@
-import { Page, Font, Text, View, Document } from '@react-pdf/renderer';
+import { Text, View } from '@react-pdf/renderer';
 import { styles } from './styles/styles';
 
-import { getSummedProperty, getAgentRate } from '@/app/lib/utils';
+import { getSummedProperty } from '@/app/lib/utils';
 
 import { Agents, BonusQualifers } from '@/app/lib/definitions';
 
@@ -48,7 +48,7 @@ const AgentPool = (
         <>
         {
             pool.map((pool, idx) => (
-                <View key={idx} style={[styles.inline, { width: '80%' }, { padding: '4px' }]}>
+                <View key={idx} style={[styles.inline, { width: '80%' }, idx == 0 ? styles.header3 : { padding: '4px' }]}>
                     <Text>{pool.text}:</Text>
                     <Text style={{ marginLeft: 'auto', marginRight: 0 }}>{pool.value}</Text>
                 </View>

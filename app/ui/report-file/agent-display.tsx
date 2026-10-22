@@ -1,9 +1,9 @@
-import { Page, Font, Text, View, Document } from '@react-pdf/renderer';
+import { Text, View } from '@react-pdf/renderer';
 import { styles } from './styles/styles';
 
-import { getSummedProperty, getAgentRate, getWithholdingPercentage } from '@/app/lib/utils';
+import { getAgentRate, getWithholdingPercentage } from '@/app/lib/utils';
 
-import { Agents, PayPeriods, ReserveBalancesTable, Transactions } from '@/app/lib/definitions';
+import { Agents, PayPeriods, ReserveBalancesTable } from '@/app/lib/definitions';
 
 const AgentDisplay = (  
     {

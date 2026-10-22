@@ -92,11 +92,11 @@ const ReportPDF = (
                 ?
                 <AgentPool agent={agent} bonusQualifier={bonus_qualifier} bonusPool={bonus_pool} />
                 :
-                <View>
+                <View style={[styles.inline, { width: '80%' }, styles.header3]}>
                   <Text>Agent not part of bonus pool.</Text>
                 </View>
                 :
-                <View>
+                <View style={[styles.inline, { width: '80%' }, styles.header3]}>
                 < Text>No bonus qualifier was set.</Text>
                 </View>
               }

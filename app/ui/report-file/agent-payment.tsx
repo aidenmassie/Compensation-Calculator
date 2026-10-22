@@ -1,11 +1,9 @@
-import { Page, Font, Text, View, Document } from '@react-pdf/renderer';
+import { Text, View } from '@react-pdf/renderer';
 import { styles } from './styles/styles';
 
-import { getAgentRate, getSummedProperty, getWithholdingPercentage } from '@/app/lib/utils';
+import { getRoundedNumber, getAgentRate, getSummedProperty, getWithholdingPercentage } from '@/app/lib/utils';
 
 import { Agents, ReserveBalancesTable, Transactions } from '@/app/lib/definitions';
-
-
 
 const AgentPayment = (
     {
@@ -21,6 +19,7 @@ const AgentPayment = (
     }
 ) => {
 
+    const gdc = getSummedProperty(transactions, 'gdc')
     const earned_amount = getSummedProperty(transactions, 'earned_amount')
     const production_credit = getSummedProperty(transactions, 'production_credit')
     const policy_credit = getSummedProperty(transactions, 'policy_credit')
@@ -77,6 +76,12 @@ const AgentPayment = (
         )
         ).toLocaleString(
         undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+    },
+    {
+        text: 'Profit',
+        value: `${(gdc - getRoundedNumber(commissions) - (0.10 * earned_amount)
+        ).toLocaleString(
+        undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
     }
     ]
 
@@ -97,7 +102,7 @@ const AgentPayment = (
         <>
         {
             payments1.map((payment, idx) => (
-                <View key={idx} style={[styles.inline, { width: '80%' }, idx == 0 || idx == 3 ? styles.header3 : { padding: '4px' }]}>
+                <View key={idx} style={[styles.inline, { width: '80%' }, idx == 0 || idx == 3 || idx == 4 ? styles.header3 : { padding: '4px' }]}>
                     <Text>{payment.text}:</Text>
                     <Text style={{ marginLeft: 'auto', marginRight: 0 }}>{`${payment.value}`}</Text>
                 </View>
