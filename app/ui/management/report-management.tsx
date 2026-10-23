@@ -3,6 +3,7 @@
 import * as XLSX from 'xlsx';
 
 import { PayPeriods, Agents, ReserveBalancesTable } from '@/app/lib/definitions';
+import { handleFileUpload } from '@/app/lib/utils';
 import { createTransaction, CreateState } from '@/app/lib/actions';
 import { useActionState, useState } from 'react';
 
@@ -46,19 +47,8 @@ export default function ReportManagement(
         setFile(dataParse);
       };
       reader.readAsBinaryString(f)
-    }
-  }
 
-  function handleFileUpload() {
-    if (file) {
-      for (let i = 0; i < file.length; i++) {
-        if (!file[i].every((v : any) => v === '')) {
-          createTransaction(payPeriod, agents, reserve_balances, file[i]);
-        }
-      }
-      setFile(null);
     }
-    return;
   }
 
   return (
@@ -86,11 +76,7 @@ export default function ReportManagement(
           </select>
           <CreatePayPeriod />
         </div>
-        {/* {selectedPayPeriod && (
-                  <p className="text-xs text-green-700 mt-2">
-                    ✓ Transactions will be tagged to: {payPeriods.find(pp => pp.id === selectedPayPeriod)?.label}
-                  </p>
-                )} */}
+
         {
         payPeriod == ''
           ?
@@ -121,7 +107,14 @@ export default function ReportManagement(
                 </label>
               </div>
               <button
-                onClick={handleFileUpload}
+                onClick={() => {
+                  if (file) {
+                    handleFileUpload(file, payPeriod, agents, reserve_balances);
+                    setFile(null);
+                  }
+                  
+                }
+                }
                 disabled={file==''}
                 className="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700 whitespace-nowrap"
               >
@@ -146,4 +139,5 @@ export default function ReportManagement(
               )} */}
     </div>
   );
+  
 }

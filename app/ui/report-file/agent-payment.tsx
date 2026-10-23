@@ -79,7 +79,7 @@ const AgentPayment = (
     },
     {
         text: 'Profit',
-        value: `${(gdc - getRoundedNumber(commissions) - (0.10 * earned_amount)
+        value: `${(earned_amount - getRoundedNumber(commissions) - (0.10 * earned_amount)
         ).toLocaleString(
         undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
     }

@@ -1,5 +1,6 @@
 import { match } from "assert";
 import { Agents, BonusQualifers, Transactions, PayPeriods, ReserveBalancesTable, BonusPool } from "./definitions";
+import { createBonusLog, createTransaction } from "./actions";
 
 // Returns a number rounded to two decimal places.
 export const getRoundedNumber = (
@@ -85,6 +86,7 @@ export const calculateCommission = (
   agent: Agents,
   transaction: Transactions,
 ) => {
+
   return (
     agent.agent_id == transaction.agent_id
     ?
@@ -189,6 +191,71 @@ export const getWithholdingPercentage = (
 
   return rate;
 };
+
+export const handleFileUpload = (
+  file: any,
+  id: string,
+  agents: Array<Agents>,
+  reserveBalances: Array<ReserveBalancesTable>
+) => {
+  if (file) {
+    var reserve_logs = Array();
+
+    // Loop through each transaction row. For each transaction, upload the data and create/update the respective reserve log.
+    for (let i = 0; i < file.length; i++) {
+        if (!file[i].every((v : any) => v === '') && (file[i][0] !== "Client Reference ID")) {
+
+          const mock_transaction = {
+            id: '',
+            agent_id: file[i][1],
+            client_id: file[i][0],
+            transaction_type: file[i][4],
+            trade_date: file[i][5] instanceof Date ? convertDateToNumber(file[i][5]) : file[i][5],
+            post_date: file[i][6] instanceof Date ? convertDateToNumber(file[i][6]) : file[i][6],
+            description: file[i][8],
+            gdc: file[i][11],
+            earned_amount: file[i][17],
+            production_credit: file[i][20],
+            pay_period_id: id,
+            policy_credit: file[i][21],
+            business: file[i][9],
+            trade_rep: file[i][3]
+          }
+
+          createTransaction(id, agents, reserveBalances, file[i]);
+
+          const agent = agents.filter(agent => agent.agent_id == mock_transaction.agent_id)[0]
+          const agent_id = agent.agent_id
+
+          const reserve_balance = reserveBalances.filter(reserve => reserve.agent_id == agent_id)[0]
+          const balance = reserve_balance.balance
+
+          const reserve_fund = (calculateReserve(agent, mock_transaction, reserve_balance))
+
+          if (reserve_logs.filter(log => log.agent_id == agent_id)[0]) {
+            reserve_logs.filter(log => log.agent_id == agent_id)[0].balance_change = 
+            getRoundedNumber(reserve_logs.filter(log => log.agent_id == agent_id)[0].balance_change + reserve_fund)
+          }
+          else {
+            reserve_logs.push(
+              {
+                balance: balance,
+                balance_change: reserve_fund,
+                pay_period_id: id,
+                agent_id: agent_id,
+              }
+            );
+          }
+        }
+    }
+
+    // Loop through each reserve log and upload it.
+    for (let i = 0; i < reserve_logs.length; i++) {
+      createBonusLog(reserve_logs[i])
+    }
+  }
+
+} 
 
 // Given a set of report filters and list of transactions, returns an appropriate list of transactions for the report
 export const generateReport = (

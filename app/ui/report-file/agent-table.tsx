@@ -84,8 +84,9 @@ const AgentTable = (
             undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` },
     ]
 
+
     const profit = (transaction: Transactions) => [
-        { value: `$${getRoundedNumber(transaction.gdc - calculateCommission(agent, transaction) - calculateBonusFunding(agent, transaction)).toLocaleString(
+        { value: `$${getRoundedNumber(transaction.earned_amount - calculateCommission(agent, transaction) - calculateBonusFunding(agent, transaction)).toLocaleString(
             undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` },
     ]
 

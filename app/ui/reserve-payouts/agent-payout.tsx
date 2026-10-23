@@ -15,7 +15,7 @@ export default function AgentPayout(
 ) {
 
 
-  const termination_date_string = reserveBalance.termination_date ? reserveBalance.termination_date.toISOString().split('T')[0] : new Date().toISOString().split('T')[0]
+  const termination_date_string = (reserveBalance.termination_date || new Date()).toISOString().split('T')[0]
   const termination_date_utc = new Date(termination_date_string)
 
   const payout_types = [

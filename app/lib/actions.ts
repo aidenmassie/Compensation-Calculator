@@ -29,7 +29,16 @@ const FormSchema = z.object({
   trade_rep: z.string(),
 });
 
+const LogSchema = z.object({
+  id: z.string(),
+  balance: z.coerce.number(),
+  balance_change: z.coerce.number(),
+  pay_period_id: z.string(),
+  agent_id: z.string(),
+});
+
 const CreateTransaction = FormSchema.omit({ id: true, });
+const CreateLog = LogSchema.omit({ id: true, });
 
 export type CreateState = {
     errors?: {
@@ -47,6 +56,17 @@ export type CreateState = {
         policy_credit?: string[];
         business?: string[];
         trade_rep?: string[];
+    };
+    message?: string | null;
+};
+
+export type CreateLogState = {
+    errors?: {
+      id?: string[];
+      balance?: string[];
+      balance_change?: string[];
+      pay_period_id?: string[];
+      agent_id?: string[];
     };
     message?: string | null;
 };
@@ -77,52 +97,13 @@ export async function createTransaction(id: string, agents: Array<Agents>, reser
         };
     }
 
-  // const mock_transaction = {
-  //   id: '',
-  //   agent_id: formData[1],
-  //   client_id: formData[0],
-  //   transaction_type: formData[4],
-  //   trade_date: formData[5] instanceof Date ? convertDateToNumber(formData[5]) : formData[5],
-  //   post_date: formData[6] instanceof Date ? convertDateToNumber(formData[6]) : formData[6],
-  //   description: formData[8],
-  //   gdc: formData[11],
-  //   earned_amount: formData[17],
-  //   production_credit: formData[20],
-  //   pay_period_id: id,
-  //   policy_credit: formData[21],
-  //   business: formData[9],
-  //   trade_rep: formData[3]
-  // }
-
   const { agent_id, client_id, trade_rep, transaction_type, trade_date, post_date, description, business, gdc, earned_amount,
     production_credit, policy_credit
    } = validatedFields.data;
 
   const actual_trade_date = formData[5] instanceof Date ? convertDateToNumber(formData[5]) : formData[5]
   const actual_post_date = formData[6] instanceof Date ? convertDateToNumber(formData[6]) : formData[6]
-  // const agent_id = formData[1]; // rep code from reference in excel table
-  // const client_id = formData[0]; // client reference in excel table
-  // const trade_rep = formData[3]; // trade rep code reference in excel table
-  // const transaction_type = formData[4]; // trans type in excel table
-  // const trade_date = formData[5]; // trade/activity date in excel table
-  // const post_date = formData[6]; // post date in excel table
-  // const description = formData[8] // description date in excel table
-  // const business = formData[9] // business category in excel table
-  // const gdc = formData[11] // gross dealer commission in excel table
-  // const earned_amount = formData[17] // earned_amount in excel table
-  // const production_credit = formData[20] // production credit in excel table
-  // const policy_credit = formData[21] // policy credit in excel table
 
-
-  // const agent = agents.filter(agent => agent.agent_id == agent_id)[0]
-  // const reserve_balance = reserve_balances.filter(balance => balance.agent_id == agent_id)[0]
-  // var to_add = 0;
-
-  // if (reserve_balance.balance < 2500) {
-  //   to_add = calculateReserve(agent, mock_transaction)
-  // }
-
-  // console.log(mock_transaction)
   try {
     await sql`
       INSERT INTO transactions (pay_period_id, agent_id, client_id, trade_rep, transaction_type, post_date, trade_date, description, business, gdc, earned_amount, production_credit, policy_credit)
@@ -138,6 +119,39 @@ export async function createTransaction(id: string, agents: Array<Agents>, reser
   // redirect('/compensation/management');
 }
 
+
+export async function createBonusLog(formData: any) {
+
+    // const validatedFields = CreateLog.safeParse({
+    //     balance: formData.get('balance'),
+    //     balance_change: formData.get('balance_change'),
+    //     pay_period_id: formData.get('pay_period_id'),
+    //     agent_id: formData.get('agent_id'),
+    // });
+
+    // if (!validatedFields.success) {
+    //     return {
+    //         errors: validatedFields.error.flatten().fieldErrors,
+    //         message: 'Missing fields. Failed to create bonus log.',
+    //     };
+    // }
+
+    const balance = formData.balance
+    const balance_change = formData.balance_change
+    const pay_period_id = formData.pay_period_id
+    const agent_id = formData.agent_id
+
+    try {
+        await sql`
+      INSERT INTO reserve_logs (balance, balance_change, pay_period_id, agent_id)
+      VALUES (${balance}, ${balance_change}, ${pay_period_id}, ${agent_id})
+      `;
+    } catch (error) {
+        return {
+            message: 'Database error: Failed to create bonus log.',
+        };
+    }
+}
 
 export async function authenticate(
   prevState: string | undefined,
