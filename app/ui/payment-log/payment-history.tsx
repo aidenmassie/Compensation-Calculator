@@ -5,7 +5,7 @@ import { PaymentsTable } from '@/app/lib/definitions';
 import { CreatePayment } from '@/app/ui/buttons';
 import postgres from 'postgres';
 
-export default async function PaymentHistory({
+export default function PaymentHistory({
   payments,
 }
   :
@@ -27,7 +27,7 @@ export default async function PaymentHistory({
         (
           <div className="text-center py-12 text-gray-500">
             <DocumentTextIcon className="w-16 h-16 mx-auto mb-4 opacity-50" />
-            <p className="text-lg">No payments logged yet!</p>
+            <p className="text-lg">No payments logged!</p>
           </div>
         )
           :

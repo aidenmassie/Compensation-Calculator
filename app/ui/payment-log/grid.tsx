@@ -15,11 +15,11 @@ export default function GridNotes(
       payments: postgres.RowList<PaymentsTable[]>
     }
 ) {
-  const year = new Date().getFullYear();
-  const month = new Date().getMonth();
+  const year = new Date().getUTCFullYear();
+  const month = new Date().getUTCMonth();
 
-  const yearly_payments = payments.filter(payment => payment.date.getFullYear() == year);
-  const monthly_payments = yearly_payments.filter(payment => payment.date.getMonth() == month);
+  const yearly_payments = payments.filter(payment => payment.date.getUTCFullYear() == year);
+  const monthly_payments = yearly_payments.filter(payment => payment.date.getUTCMonth() == month);
   // Credit to Russell Vea for the below line of code: https://stackoverflow.com/a/33512273
   const unique_agents = [...new Set(payments.map(payment => payment.agent_id))];
 
