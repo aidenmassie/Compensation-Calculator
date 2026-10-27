@@ -18,7 +18,6 @@ export default function BonusPoolDistribution(
     ) {
 
     const bonus_pool_distribution = createBonusDistribution(agents, transactions, bonus_qualifier)
-    console.log(bonus_pool_distribution)
 
     return (
         <div className="container mx-auto p-6 space-y-6">

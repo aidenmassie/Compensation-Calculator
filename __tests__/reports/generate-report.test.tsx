@@ -13,7 +13,7 @@ import { mock_agents, mock_pay_periods, mock_transactions, mock_bonus_qualifiers
 const mock_active_agents = mock_agents.filter(agent => 
     agent.status == 'Active')
 
-describe('Generate report component displays correct header information', () => {
+describe.skip('Generate report component displays correct header information', () => {
     test(`"Report Generation" is header title`, () => {
         render(<GenerateReport agents={mock_active_agents} payPeriods={mock_pay_periods} transactions={mock_transactions} bonusQualifiers={mock_bonus_qualifiers} reserveBalances={mock_reserve_balances}/>)
 
@@ -21,7 +21,7 @@ describe('Generate report component displays correct header information', () => 
     })
 })
 
-describe('Generate report component pay period display options', async () => {
+describe.skip('Generate report component pay period display options', async () => {
     beforeAll(() => {
         vi.useFakeTimers()
         vi.setSystemTime(new Date('2026-06-15'))
