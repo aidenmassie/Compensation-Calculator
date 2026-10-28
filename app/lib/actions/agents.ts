@@ -118,17 +118,15 @@ export async function payoutAgent(id: string, payout: number) {
     if (payout == 1) {
     await sql`
       UPDATE reserve_balances
-        SET first_payout_date = ${date}
-        SET balance /= 2
-      WHERE id = ${id}
+        SET first_payout_date = ${date}, balance = balance - payout
+      WHERE agent_id = ${id}
     `;
     }
     else {
     await sql`
       UPDATE reserve_balances
-        SET second_payout_date = ${date}
-        SET balance = 0
-      WHERE id = ${id}
+        SET second_payout_date = ${date}, balance = balance - payout
+      WHERE agent_id = ${id}
       `;
     }
 

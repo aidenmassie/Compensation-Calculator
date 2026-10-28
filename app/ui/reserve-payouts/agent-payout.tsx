@@ -37,20 +37,7 @@ export default function AgentPayout(
 
   return (
     <div>
-      <div className="flex justify-between items-start mb-4">
-        <div>
-          <h3 className="text-xl font-bold">{reserveBalance.name}</h3>
-          <p className="text-gray-600">{`Agent ID: ${reserveBalance.agent_id} • ${reserveBalance.tier}`}</p>
-          <p className="text-sm text-gray-500 mt-1">{`Terminated: ${termination_date_utc.toISOString().split('T')[0]}`}</p>
-        </div>
-        <div className="text-right">
-          <div className="text-sm text-gray-600">Reserve Balance</div>
-          <div className="text-2xl font-bold text-purple-600">
-            {`$${reserveBalance.balance.toLocaleString(
-              undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
-          </div>
-        </div>
-      </div>
+
       <div className="grid grid-cols-2 gap-4">
         {payout_types?.map((type, idx) => {
           return (
