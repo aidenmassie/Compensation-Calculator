@@ -298,10 +298,6 @@ export const mock_YTD = [
     },
 ]
 
-beforeAll(() => {
-    // Credit to felixbores for this fix regarding userEvent timeouts: https://github.com/testing-library/user-event/issues/1115#issuecomment-2392754702
-    vi.stubGlobal('jest', { advanceTimersByTime: vi.advanceTimersByTime.bind(vi) });
-})
 
 beforeEach(() => {
 })
