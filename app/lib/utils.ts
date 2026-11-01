@@ -10,7 +10,7 @@ export const getRoundedNumber = (
   return Math.round((number + Number.EPSILON) * 100) / 100
 }
 
-// Returns the sum of a given object property over an array of Javascript objects
+// Calculates the sum of a given object property over an array of Javascript objects
 export const getSummedProperty = (
   array: {[index: string]:any},
   property: string,
@@ -20,6 +20,20 @@ export const getSummedProperty = (
     function(a: any, b: any){
       if (!isNaN(b[property])) { 
         return Number(a) + Number(b[property])
+      };
+    }, 0));
+}
+
+// Calculates the sum of a given object property over an array of Javascript objects, with a modifer applied to each property
+export const getSummedPropertyWithModifier = (
+  array: {[index: string]:any},
+  property: string,
+  modifier: number,
+) => {
+  return getRoundedNumber(array.reduce(
+    function(a: any, b: any){
+      if (!isNaN(b[property])) { 
+        return Number(a) + (Number(b[property] * modifier))
       };
     }, 0));
 }

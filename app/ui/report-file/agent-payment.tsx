@@ -1,7 +1,7 @@
 import { Text, View } from '@react-pdf/renderer';
 import { styles } from './styles/styles';
 
-import { getRoundedNumber, getAgentRate, getSummedProperty, getWithholdingPercentage } from '@/app/lib/utils';
+import { getRoundedNumber, getAgentRate, getSummedProperty, getSummedPropertyWithModifier, getWithholdingPercentage } from '@/app/lib/utils';
 
 import { Agents, ReserveBalancesTable, Transactions } from '@/app/lib/definitions';
 
@@ -19,13 +19,14 @@ const AgentPayment = (
     }
 ) => {
 
-    const gdc = getSummedProperty(transactions, 'gdc')
     const earned_amount = getSummedProperty(transactions, 'earned_amount')
     const production_credit = getSummedProperty(transactions, 'production_credit')
     const policy_credit = getSummedProperty(transactions, 'policy_credit')
 
     const commissions = earned_amount * getAgentRate(agent)
     const reserve_deposit = commissions * getWithholdingPercentage(agent, reserveBalance)
+
+    const profit = earned_amount - getRoundedNumber(commissions) - (0.10 * earned_amount)
 
     const payments1 = [
     {
@@ -79,7 +80,7 @@ const AgentPayment = (
     },
     {
         text: 'Profit',
-        value: `${(earned_amount - getRoundedNumber(commissions) - (0.10 * earned_amount)
+        value: `${(profit
         ).toLocaleString(
         undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
     }
