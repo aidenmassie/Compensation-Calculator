@@ -1,4 +1,4 @@
-// Test suite for the payment log grid components.
+// Test suite for the dashboard payment log components.
 // The focus for the tests are:
 // 1. Does the component show the correct information displayed for each sub-components?
 
