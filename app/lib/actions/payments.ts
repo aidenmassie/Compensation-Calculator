@@ -1,3 +1,5 @@
+// Actions for managing the payments database
+
 'use server';
 
 import { z } from 'zod';
@@ -41,6 +43,7 @@ export type UpdateState = {
     message?: string | null;
 };
 
+// Creates a new payment
 export async function createPayment(prevState: CreateState, formData: FormData) {
 
     const validatedFields = CreatePayment.safeParse({
@@ -78,6 +81,7 @@ export async function createPayment(prevState: CreateState, formData: FormData) 
     redirect('/compensation-calculator/payment-log');
 }
 
+// Updates an existing payment
 export async function updatePayment(id: string, prevState: UpdateState, formData: FormData) {
   const validatedFields = UpdatePayment.safeParse({
     amount: formData.get('amount'),

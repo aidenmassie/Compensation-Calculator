@@ -1,8 +1,12 @@
+// A component that displays data related to pay periods.
 
-import postgres from 'postgres';
+import { getAgentRate, getSummedProperty } from '@/app/lib/utils';
+
 import { Agents, PayPeriods, Transactions } from '@/app/lib/definitions';
 
-export default async function DataOverview(
+import postgres from 'postgres';
+
+export default function DataOverview(
     {
         agents, 
         payPeriods, 
@@ -13,8 +17,15 @@ export default async function DataOverview(
         agents: postgres.RowList<Agents[]>, 
         payPeriods: postgres.RowList<PayPeriods[]>, 
         transactions: postgres.RowList<Transactions[]>
-    }) 
-    {
+    }
+) {
+
+    var commissions = 0
+
+    for (let index = 0; index < transactions.length; index++) {
+        commissions += (transactions[index].earned_amount * getAgentRate(agents.filter(
+            agent => agent.agent_id == transactions[index].agent_id)[0]))
+    }
 
     return (
         <div className="bg-[#1c2e4c] rounded-lg shadow p-6">
@@ -34,9 +45,10 @@ export default async function DataOverview(
                 </div>
                 <div>
                     <div className="text-sm text-gray-600">Total Commissions</div>
-                    {/* <div className="text-2xl font-bold">
-                        ${transactions.reduce((s, t) => s + t.commission, 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}
-                    </div> */}
+                    <div className="text-2xl font-bold">
+                        {`$${commissions.toLocaleString(
+                            undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+                    </div>
                 </div>
             </div>
         </div>

@@ -30,7 +30,7 @@ describe('Agent payout shows correct agent and balance information', () => {
         expect(screen.getByText('Terminated: 2026-07-14')).toBeDefined()
     })
     test('Agent balance is shown', async () => {
-        render(<TerminatedAgents reserveBalances={mock_reserve_balances}/>)
+        render(<TerminatedAgents reserveBalances={mock_terminationed_reserves}/>)
 
         expect(screen.getByText('$2,500.00')).toBeDefined()
         expect(screen.getAllByText('$1,250.00')).toBeDefined()

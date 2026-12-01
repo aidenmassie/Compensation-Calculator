@@ -1,9 +1,11 @@
 'use client'
 
-import Link from 'next/link';
-import { createPayment, CreateState } from '@/app/lib/actions/payments';
-import { useActionState } from 'react';
 import { Agents, PayPeriods } from '@/app/lib/definitions';
+
+import { createPayment, CreateState } from '@/app/lib/actions/payments';
+
+import Link from 'next/link';
+import { useActionState } from 'react';
 
 const paymentMethods = [
     { name: 'Direct Deposit' },
@@ -18,11 +20,11 @@ export default function Form(
         agents,
         payPeriods
     }
-        :
-        {
-            agents: Agents[],
-            payPeriods: PayPeriods[]
-        }
+    :
+    {
+        agents: Agents[],
+        payPeriods: PayPeriods[]
+    }
 ) {
     const initialState: CreateState = { message: null, errors: {} };
     const [state, formAction] = useActionState(createPayment, initialState);

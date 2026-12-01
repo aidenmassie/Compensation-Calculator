@@ -1,13 +1,27 @@
-import { DocumentTextIcon } from '@heroicons/react/24/outline';
-import Link from 'next/link';
-import { DeletePayment } from '@/app/ui/buttons';
+// A component for displaying the history of payments.
+
 import { PaymentsTable } from '@/app/lib/definitions';
-import { CreatePayment } from '@/app/ui/buttons';
+import { CreatePayment, DeletePayment } from '@/app/ui/buttons';
+
+import { DocumentTextIcon } from '@heroicons/react/24/outline';
+
+import Link from 'next/link';
 import postgres from 'postgres';
 
-export default function PaymentHistory({
-  payments,
-}
+const headers = [
+  { name: 'Date' },
+  { name: 'Agent' },
+  { name: 'Pay Period' },
+  { name: 'Amount' },
+  { name: 'Method' },
+  { name: 'Notes' },
+  { name: 'Actions' }
+];
+
+export default function PaymentHistory(
+  {
+    payments
+  }
   :
   {
     payments: postgres.RowList<PaymentsTable[]>,
@@ -22,27 +36,23 @@ export default function PaymentHistory({
       </div>
       <div className="bg-[#faf3ea] rounded-lg p-4 overflow-x-auto">
         {
-        payments.length === 0 
-        ? 
-        (
-          <div className="text-center py-12 text-gray-500">
-            <DocumentTextIcon className="w-16 h-16 mx-auto mb-4 opacity-50" />
-            <p className="text-lg">No payments logged!</p>
-          </div>
-        )
+          payments.length === 0 
+          ? 
+          (
+            <div className="text-center py-12 text-gray-500">
+              <DocumentTextIcon className="w-16 h-16 mx-auto mb-4 opacity-50" />
+              <p className="text-lg">No payments logged!</p>
+            </div>
+          )
           :
           (
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead className="bg-gray-50">
                   <tr>
-                    <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700">Date</th>
-                    <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700">Agent</th>
-                    <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700">Pay Period</th>
-                    <th className="px-4 py-3 text-right text-sm font-semibold text-gray-700">Amount</th>
-                    <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700">Method</th>
-                    <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700">Notes</th>
-                    <th className="px-4 py-3 text-center text-sm font-semibold text-gray-700">Actions</th>
+                    {headers?.map((header, idx) => (
+                      <th key={idx} className="px-4 py-3 text-left text-sm font-semibold text-gray-700">{header.name}</th>
+                    ))}
                   </tr>
                 </thead>
                 <tbody className="divide-y">
@@ -51,7 +61,7 @@ export default function PaymentHistory({
                       <td className="px-4 py-3 text-sm">{`${payment.date.toISOString().split('T')[0]}`}</td>
                       <td className="px-4 py-3 text-sm font-semibold">{`${payment.name}`}</td>
                       <td className="px-4 py-3 text-sm">{`${payment.label || 'N/A'}`}</td>
-                      <td className="px-4 py-3 text-right text-sm font-bold text-green-600">
+                      <td className="px-4 py-3 text-sm text-sm font-bold text-green-600">
                         {`$${payment.amount.toLocaleString(
                           undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
                       </td>

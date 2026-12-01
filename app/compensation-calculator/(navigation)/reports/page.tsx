@@ -1,7 +1,9 @@
-import { fetchActiveAgents, fetchActiveReserveBalances, fetchBonusQualifiers, fetchPayPeriods, fetchTransactions } from "@/app/lib/data"
+// A page that generates .pdf report files for pay periods.
 
-import DataOverview from "@/app/ui/reports/data-overview"
-import GenerateReport from "@/app/ui/reports/generate-report"
+import DataOverview from '@/app/ui/reports/data-overview'
+import GenerateReport from '@/app/ui/reports/generate-report'
+
+import { fetchActiveAgents, fetchActiveReserveBalances, fetchBonusQualifiers, fetchPayPeriods, fetchTransactions } from '@/app/lib/data'
 
 export default async function Page() {
     const agents = await fetchActiveAgents()

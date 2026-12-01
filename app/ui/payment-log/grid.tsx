@@ -2,6 +2,7 @@
 
 import { PaymentsTable } from '@/app/lib/definitions';
 import { getSummedProperty } from '@/app/lib/utils';
+
 import { UserIcon, ArrowTrendingUpIcon, TrophyIcon, DocumentTextIcon } from '@heroicons/react/24/outline';
 
 import postgres from 'postgres';
@@ -10,18 +11,18 @@ export default function GridNotes(
   {
     payments
   }
-    :
-    {
-      payments: postgres.RowList<PaymentsTable[]>
-    }
+  :
+  {
+    payments: postgres.RowList<PaymentsTable[]>
+  }
 ) {
+
   const year = new Date().getUTCFullYear();
   const month = new Date().getUTCMonth();
 
   const yearly_payments = payments.filter(payment => payment.date.getUTCFullYear() == year);
   const monthly_payments = yearly_payments.filter(payment => payment.date.getUTCMonth() == month);
-  // Credit to Russell Vea for the below line of code: https://stackoverflow.com/a/33512273
-  const unique_agents = [...new Set(payments.map(payment => payment.agent_id))];
+  const unique_agents = new Set(payments.map(payment => payment.agent_id));
 
   const notes = [
     {
@@ -33,7 +34,7 @@ export default function GridNotes(
           undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
     },
     { title: 'Total Payments', icon: ArrowTrendingUpIcon, value: `${payments.length}` },
-    { title: 'Unique Agents Paid', icon: UserIcon, value: `${unique_agents.length}` },
+    { title: 'Unique Agents Paid', icon: UserIcon, value: `${unique_agents.size}` },
   ];
 
   return (

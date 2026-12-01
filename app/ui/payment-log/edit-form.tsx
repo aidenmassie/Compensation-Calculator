@@ -1,11 +1,29 @@
 'use client';
 
 import { Payments } from '@/app/lib/definitions';
-import Link from 'next/link';
+
 import { updatePayment, UpdateState } from '@/app/lib/actions/payments';
+
+import Link from 'next/link';
 import { useActionState } from 'react'
 
-export default function Form({ payment, }: { payment: Payments; }) {
+const paymentMethods = [
+    { name: 'Direct Deposit' },
+    { name: 'Check' },
+    { name: 'Wire Transfer' },
+    { name: 'Cash' },
+    { name: 'Other' },
+];
+
+export default function Form(
+  {
+    payment 
+  }
+  : 
+  { 
+    payment: Payments 
+  }
+) {
   const initialState: UpdateState = { message: null, errors: {} };
   const updatePaymentWithId = updatePayment.bind(null, payment.id);
   const [state, formAction] = useActionState(updatePaymentWithId, initialState);
@@ -32,9 +50,20 @@ export default function Form({ payment, }: { payment: Payments; }) {
                   defaultValue={payment.amount}
                   className="w-full border rounded px-3 py-2 pl-7"
                   placeholder="0.00"
+                  aria-describedby='amount-error'
                 />
               </div>
-              
+            </div>
+            <div id="agent_id-error" aria-live="polite" aria-atomic="true">
+              {
+                state.errors?.amount
+                &&
+                state.errors.amount.map((error: string) => (
+                  <p className="mt-2 text-sm text-red-500" key={error}>
+                    {error}
+                  </p>
+                ))
+              }
             </div>
 
           </div>
@@ -45,15 +74,27 @@ export default function Form({ payment, }: { payment: Payments; }) {
               name="method"
               defaultValue={payment.method}
               className="w-full border rounded px-3 py-2"
+              aria-describedby='method-error'
             >
-              <option value="Direct Deposit">Direct Deposit</option>
-              <option value="Check">Check</option>
-              <option value="Wire Transfer">Wire Transfer</option>
-              <option value="Cash">Cash</option>
-              <option value="Other">Other</option>
+            {paymentMethods.map((method, idx) => (
+              <option key={idx} value={method.name}>
+                {method.name}
+              </option>
+            ))}
             </select>
           </div>
-
+          <div id="method-error" aria-live="polite" aria-atomic="true">
+            {
+              state.errors?.method
+              &&
+              state.errors.method.map((error: string) => (
+                <p className="mt-2 text-sm text-red-500" key={error}>
+                  {error}
+                </p>
+              ))
+            }
+          </div>
+        
           <div>
             <label className="block text-sm font-medium mb-1">Notes</label>
             <textarea
@@ -63,7 +104,19 @@ export default function Form({ payment, }: { payment: Payments; }) {
               className="w-full border rounded px-3 py-2"
               rows={3}
               placeholder="Add any relevant notes about this payment..."
+              aria-describedby='notes-error'
             />
+          </div>
+          <div id="notes-error" aria-live="polite" aria-atomic="true">
+            {
+              state.errors?.notes
+              &&
+              state.errors.notes.map((error: string) => (
+                <p className="mt-2 text-sm text-red-500" key={error}>
+                  {error}
+                </p>
+              ))
+            }
           </div>
         </div>
         <div className="flex gap-3 mt-6">

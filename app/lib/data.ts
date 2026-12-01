@@ -40,6 +40,7 @@ export async function fetchTerminatedAgents() {
   }
 }
 
+// Fetches all agents with active status and junior/senior tier only
 export async function fetchQualifyingAgents() {
   try {
     const data = await sql<Agents[]>`
@@ -198,6 +199,30 @@ export async function fetchReserveBalanceById(id: string) {
   }
 }
 
+// Fetches all payments
+export async function fetchPayments() {
+  try {
+    const data = await sql<PaymentsTable[]>`
+      SELECT
+        payments.id,
+        payments.agent_id,
+        agents.name,
+        pay_periods.label,
+        payments.amount,
+        payments.date,
+        payments.method,
+        payments.notes
+      FROM payments
+      LEFT JOIN agents ON payments.agent_id = agents.agent_id
+      LEFT JOIN pay_periods ON payments.pay_period_id = pay_periods.id
+    `;
+    return data;
+  } catch (error) {
+    console.error('Database Error:', error);
+    throw new Error('Failed to fetch payment data.');
+  }
+}
+
 // Fetches a payment with a given id, if available
 export async function fetchPaymentById(id: string) {
   try {
@@ -222,29 +247,6 @@ export async function fetchPaymentById(id: string) {
   } catch (error) {
     console.error('Payment Error:', error);
     throw new Error('Failed to fetch payment.');
-  }
-}
-// Fetches all payments
-export async function fetchPayments() {
-  try {
-    const data = await sql<PaymentsTable[]>`
-      SELECT
-        payments.id,
-        payments.agent_id,
-        agents.name,
-        pay_periods.label,
-        payments.amount,
-        payments.date,
-        payments.method,
-        payments.notes
-      FROM payments
-      LEFT JOIN agents ON payments.agent_id = agents.agent_id
-      LEFT JOIN pay_periods ON payments.pay_period_id = pay_periods.id
-    `;
-    return data;
-  } catch (error) {
-    console.error('Database Error:', error);
-    throw new Error('Failed to fetch payment data.');
   }
 }
 

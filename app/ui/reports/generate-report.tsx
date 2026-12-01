@@ -2,9 +2,11 @@
 
 import ReportPDF from '../report-file/report';
 import { useState } from 'react';
-import postgres from 'postgres';
+
 import { getQuarter } from '@/app/lib/utils';
 import { Agents, BonusQualifers, PayPeriods, ReserveBalancesTable, Transactions } from '@/app/lib/definitions';
+
+import postgres from 'postgres';
 
 // Credit to thomasbabuj for the following importation method for PDFDownloadLink: https://stackoverflow.com/a/78064865
 import dynamic from "next/dynamic";

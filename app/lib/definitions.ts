@@ -1,5 +1,4 @@
 // Users
-
 export type Users = {
   id: string;
   name: string;
@@ -9,19 +8,17 @@ export type Users = {
 };
 
 // Agents
-
 export type Agents = {
   id: string;
   agent_id: string;
   name: string;
-  tier: string;
+  tier: 'Staff' | 'Associate' | 'Junior' | 'Senior' | 'Partner';
   hire_date: Date;
   status: 'Active' | 'Terminated';
   termination_date: Date | null;
 };
 
 // Payments
-
 export type Payments = {
   id: string;
   agent_id: string;
@@ -35,7 +32,6 @@ export type Payments = {
 export type PaymentsTable = Payments & { name: string; label: string | null };
 
 // Pay periods
-
 export type PayPeriods = {
   id: string;
   start_date: Date;
@@ -47,7 +43,6 @@ export type PayPeriods = {
 
 
 // Transactions
-
 export type Transactions = {
   id: string;
   agent_id: string;
@@ -66,7 +61,6 @@ export type Transactions = {
 };
 
 // Reserve balances
-
 export type ReserveBalances = {
   id: string;
   agent_id: string;
@@ -88,7 +82,6 @@ export type ReserveLogs = {
 };
 
 // Bonus pool
-
 export type BonusQualifers = {
   id: string;
   quarter: number;
@@ -106,7 +99,6 @@ export type BonusPool = {
 };
 
 // Reports
-
 export type ReportFilters = {
   agent_id: string,
   type: string,
