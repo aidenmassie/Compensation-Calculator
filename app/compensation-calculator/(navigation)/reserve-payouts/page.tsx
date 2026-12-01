@@ -1,8 +1,12 @@
-import { fetchReserveBalances } from "@/app/lib/data";
-import TerminatedAgents from "@/app/ui/reserve-payouts/terminated-agents"
+// A page that displays and manages the reserves and payouts of terminated agents.
+
+import TerminatedAgents from '@/app/ui/reserve-payouts/terminated-agents'
+
+import { fetchTerminatedReserveBalances } from '@/app/lib/data';
+
 
 export default async function Page() {
-    const reserveBalances = await fetchReserveBalances();
+    const reserveBalances = await fetchTerminatedReserveBalances();
 
     return (
         <div className="container mx-auto p-6 space-y-6">

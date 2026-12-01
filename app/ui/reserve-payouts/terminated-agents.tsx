@@ -1,26 +1,30 @@
+// A component that displays the reserves of terminated agents.
 
-import { ReserveBalancesTable } from "@/app/lib/definitions";
-import AgentPayout from "./agent-payout";
+import AgentPayout from './agent-payout';
 
-import postgres from "postgres";
+import { TerminatedReserveBalancesTable } from '@/app/lib/definitions';
+
+import postgres from 'postgres';
 
 export default function TerminatedAgents(
   {
     reserveBalances
   }
-    :
-    {
-      reserveBalances: postgres.RowList<ReserveBalancesTable[]>
-    }
+  :
+  {
+    reserveBalances: postgres.RowList<TerminatedReserveBalancesTable[]>
+  }
 ) {
 
   return (
     <div className="bg-[#1c2e4c] rounded-lg shadow p-6">
       <h2 className="text-2xl text-white font-bold">Payout Management</h2>
-      {reserveBalances.length === 0
+      {
+        reserveBalances.length === 0
         ?
+        // Leave a message if no agents are terminated.
         <div className="text-center py-12 bg-gray-50 rounded-lg">
-          <p className="text-gray-600 text-lg">No terminated agents with reserve balances!</p>
+          <p className="text-gray-600 text-lg">No terminated agents!</p>
         </div>
         :
         <div className="space-y-4">
@@ -31,7 +35,7 @@ export default function TerminatedAgents(
                   <h3 className="text-xl font-bold">{reserveBalance.name}</h3>
                   <p className="text-gray-600">{`Agent ID: ${reserveBalance.agent_id} • ${reserveBalance.tier}`}</p>
                   <p className="text-sm text-gray-500 mt-1">
-                    {`Terminated: ${(reserveBalance.termination_date || new Date()).toISOString().split('T')[0]}`}
+                    {`Terminated: ${(reserveBalance.termination_date).toISOString().split('T')[0]}`}
                   </p>
                 </div>
                 <div className="text-right">

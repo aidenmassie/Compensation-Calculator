@@ -1,6 +1,6 @@
 import postgres from 'postgres';
 import {
-  Agents, BonusQualifers, Payments, PaymentsTable, PayPeriods, ReserveBalancesTable, Transactions, ReserveLogs
+  Agents, BonusQualifers, Payments, PaymentsTable, PayPeriods, ReserveBalancesTable, TerminatedReserveBalancesTable, Transactions, ReserveLogs
 } from '@/app/lib/definitions';
 
 import { convertDateToNumber, convertNumberToDate } from './utils';
@@ -56,9 +56,9 @@ export async function fetchQualifyingAgents() {
 }
 
 // Fetches all reserve balances for terminated agents only
-export async function fetchReserveBalances() {
+export async function fetchTerminatedReserveBalances() {
   try {
-    const data = await sql<ReserveBalancesTable[]>`
+    const data = await sql<TerminatedReserveBalancesTable[]>`
     SELECT
         reserve_balances.id,
         agents.agent_id,

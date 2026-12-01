@@ -1,5 +1,8 @@
+// A page that displays and manages payments.
+
 import GridNotes from "@/app/ui/payment-log/grid"
 import PaymentHistory from "@/app/ui/payment-log/payment-history"
+
 import { fetchPayments } from "@/app/lib/data"
 
 export default async function Page() {

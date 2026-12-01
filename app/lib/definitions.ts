@@ -1,3 +1,5 @@
+// Users
+
 export type Users = {
   id: string;
   name: string;
@@ -6,15 +8,19 @@ export type Users = {
   type: 'Agent' | 'Management';
 };
 
+// Agents
+
 export type Agents = {
   id: string;
   agent_id: string;
   name: string;
   tier: string;
   hire_date: Date;
-  status: string;
+  status: 'Active' | 'Terminated';
   termination_date: Date | null;
 };
+
+// Payments
 
 export type Payments = {
   id: string;
@@ -26,17 +32,9 @@ export type Payments = {
   notes: string | null;
 };
 
-export type PaymentsTable = {
-  id: string;
-  agent_id: string;
-  name: string;
-  pay_period_id: string | null;
-  label: string | null;
-  amount: number;
-  date: Date;
-  method: 'Direct Deposit' | 'Check' | 'Wire Transfer' | 'Cash' | 'Other';
-  notes: string | null;
-};
+export type PaymentsTable = Payments & { name: string; label: string | null };
+
+// Pay periods
 
 export type PayPeriods = {
   id: string;
@@ -46,6 +44,9 @@ export type PayPeriods = {
   label: string;
   creation_date: Date;
 };
+
+
+// Transactions
 
 export type Transactions = {
   id: string;
@@ -64,6 +65,8 @@ export type Transactions = {
   trade_rep: string;
 };
 
+// Reserve balances
+
 export type ReserveBalances = {
   id: string;
   agent_id: string;
@@ -71,19 +74,20 @@ export type ReserveBalances = {
   payout: number;
   first_payout_date: Date | null;
   second_payout_date: Date | null;
-}
+};
 
-export type ReserveBalancesTable = {
-  id: string;
-  agent_id: string;
-  name: string;
-  tier: string;
-  termination_date: Date | null;
-  balance: number;
-  payout: number;
-  first_payout_date: Date | null;
-  second_payout_date: Date | null;
-}
+export type ReserveBalancesTable = ReserveBalances & { name: string; tier: string; termination_date: Date | null; };
+export type TerminatedReserveBalancesTable = Omit<ReserveBalancesTable, 'termination_date'> & { termination_date: Date };
+
+export type ReserveLogs = {
+  id: string,
+  balance: number,
+  balance_change: number,
+  pay_period_id: string,
+  agent_id: string,
+};
+
+// Bonus pool
 
 export type BonusQualifers = {
   id: string;
@@ -92,13 +96,6 @@ export type BonusQualifers = {
   qualifier_pc: number;
 };
 
-export type ReportFilters = {
-  agent_id: string,
-  type: string,
-  pay_period: string,
-  all_agents: boolean,
-}
-
 export type BonusPool = {
   name: string,
   tier: string,
@@ -106,12 +103,13 @@ export type BonusPool = {
   contribution: number,
   percentage: number,
   payout: number,
-}
+};
 
-export type ReserveLogs = {
-  id: string,
-  balance: number,
-  balance_change: number,
-  pay_period_id: string,
+// Reports
+
+export type ReportFilters = {
   agent_id: string,
-}
+  type: string,
+  pay_period: string,
+  all_agents: boolean,
+};

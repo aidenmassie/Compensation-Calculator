@@ -1,21 +1,23 @@
+// A sub-component of TerminatedAgents that manages the payout logic for a terminated agent.
+
 'use client'
 
-import { ReserveBalancesTable } from '@/app/lib/definitions';
-import { getFirstPayoutDate, getSecondPayoutDate, getDaysUntilDate } from "@/app/lib/utils";
+import { TerminatedReserveBalancesTable } from '@/app/lib/definitions';
+import { getFirstPayoutDate, getSecondPayoutDate, getDaysUntilDate } from '@/app/lib/utils';
 import { PayoutAgent } from '../buttons';
 
 export default function AgentPayout(
   {
     reserveBalance
   }
-    :
-    {
-      reserveBalance: ReserveBalancesTable
-    }
+  :
+  {
+    reserveBalance: TerminatedReserveBalancesTable
+  }
 ) {
 
 
-  const termination_date_string = (reserveBalance.termination_date || new Date()).toISOString().split('T')[0]
+  const termination_date_string = (reserveBalance.termination_date).toISOString().split('T')[0]
   const termination_date_utc = new Date(termination_date_string)
 
   const payout_types = [
@@ -37,15 +39,14 @@ export default function AgentPayout(
 
   return (
     <div>
-
       <div className="grid grid-cols-2 gap-4">
         {payout_types?.map((type, idx) => {
           return (
             <div key={idx} className={`border-2 rounded-lg p-4 ${type.payout_date != null ? 'bg-green-50 border-green-300' :
-                (idx == 1 && payout_types[0].payout_date == null) ? 'bg-gray-100 border-gray-300' :
-                  type.days <= 0 ? 'bg-red-50 border-red-300' :
-                    type.days <= 30 ? 'bg-yellow-50 border-yellow-300' :
-                      'bg-gray-50 border-gray-200'
+              (idx == 1 && payout_types[0].payout_date == null) ? 'bg-gray-100 border-gray-300' :
+                type.days <= 0 ? 'bg-red-50 border-red-300' :
+                  type.days <= 30 ? 'bg-yellow-50 border-yellow-300' :
+                    'bg-gray-50 border-gray-200'
               }`}>
               <div className="font-semibold mb-2">{`${type.months}-Month Payout (50%)`}</div>
               <div className="text-2xl font-bold mb-2">
@@ -59,8 +60,8 @@ export default function AgentPayout(
                   &&
                   (
                     <div className={`font-semibold ${type.days <= 0 ? 'text-red-600' :
-                        type.days <= 30 ? 'text-yellow-700' :
-                          'text-gray-600'
+                      type.days <= 30 ? 'text-yellow-700' :
+                        'text-gray-600'
                       }`}>
                       {type.days < 0
                         ? `Overdue by ${Math.abs(type.days)} days`
@@ -98,12 +99,14 @@ export default function AgentPayout(
 
       </div>
       {
-        (payout_types[0].payout_date != null && payout_types[1].payout_date) && (
-      <div className="flex justify-between items-start mb-4">
-        <div className="mt-2 font-semibold text-green-700">
-          All payouts complete!
-        </div>
-      </div>)
+        (
+          payout_types[0].payout_date != null && payout_types[1].payout_date) && (
+          <div className="flex justify-between items-start mb-4">
+            <div className="mt-2 font-semibold text-green-700">
+              All payouts complete!
+            </div>
+          </div>
+          )
       }
     </div>
   )
