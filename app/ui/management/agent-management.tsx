@@ -56,10 +56,16 @@ export default function AgentManagement(
                   <td className="px-4 py-3">{agent.agent_id}</td>
                   <td className="px-4 py-3">{agent.name}</td>
                   <td className="px-4 py-3">
-                    <span className={`px-2 py-1 text-xs rounded-full ${agent.tier === 'Executive' ? 'bg-amber-100 text-amber-800' :
-                      agent.tier === 'Senior' ? 'bg-purple-100 text-purple-800' :
-                        'bg-blue-100 text-blue-800'
-                      }`}>
+                    <span className={`px-2 py-1 text-xs rounded-full ${
+                      agent.tier === 'Staff' 
+                      ? 'bg-amber-100 text-amber-800' 
+                      :
+                      agent.tier === 'Senior' 
+                      ? 
+                      'bg-purple-100 text-purple-800' 
+                      :
+                      'bg-blue-100 text-blue-800'
+                    }`}>
                       {agent.tier}
                     </span>
                   </td>

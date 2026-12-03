@@ -38,7 +38,7 @@ export default function AgentInformation(
             && getQuarter(convertNumberToDate(transaction.post_date)) == quarter).reduce(
               (accum, item) =>
                 Number(accum) + Number(item.production_credit), 0) : 0}</div>
-        {agent.tier !== 'Executive' && (
+        {agent.tier !== 'Staff' && (
           <>
             <div>
               <span className="font-semibold">Reserve Balance:</span>
